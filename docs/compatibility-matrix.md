@@ -35,7 +35,7 @@ de déploiement réel, qui relève de #122.
 
 ## Debug, Release et options du consommateur
 
-- La suite complète tourne en Release sur les quatre combinaisons ; Debug est exercé avec les
+- La suite complète tourne en Release sur les combinaisons du tableau ; Debug est exercé avec les
   sanitizers sur Linux et macOS. Windows Debug n’est pas exercé en CI : preset disponible, non qualifié.
 - Une bibliothèque installée en Release sert un consommateur Debug avec GCC et Clang
   (`InstallTreeConsumer`, `InstallTreeCoreConsumer`) ; avec MSVC, même configuration.
