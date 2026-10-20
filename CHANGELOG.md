@@ -16,6 +16,10 @@ is a certification, a validation for medical-device use, or a production-readine
   warnings-as-errors: `SinkRegistry`'s deliberate use of the deprecated `shared_ptr` atomic free
   functions is now silenced for Clang too, including clang-cl on MSVC's STL. The core was not
   affected (#150).
+- Exercise Clang 20 with GCC 16.1's libstdc++ in CI under warnings-as-errors, including the full
+  suite and independent package consumers (#151). The inventory lifecycle example now uses
+  bounded producer/consumer handoffs instead of an aggregate throughput deadline; Windows CI
+  repeats the scenario twenty times (#150).
 
 - Propose the 1.0 compatibility commitments in
   [ADR-007](docs/adr/ADR-007-compatibility-and-distribution.md): surface tiers recorded in a

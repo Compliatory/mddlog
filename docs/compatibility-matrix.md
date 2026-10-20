@@ -11,16 +11,23 @@ candidate jusqu’au gel 1.0 après #122.
 | Plateforme | Compilateur / bibliothèque standard | CMake | Configurations | Consommateurs indépendants | Épinglage |
 | --- | --- | --- | --- | --- | --- |
 | Linux x86_64 | GCC 16.1.0 / libstdc++ (conteneur `gcc:16.1.0`) | 4.1.1 | Release (suite complète) ; Debug ASan/UBSan et TSan (`sanitizers.yml`) | installés complet et cœur, sous-répertoire, archive | exact |
+| Linux x86_64 | Clang 20 amont / libstdc++ de GCC 16.1.0 (conteneur `gcc:16.1.0`) | 4.3.1 | Release, avertissements en erreurs, exemples et suite complète (`clang-build.yml`) | installés complet et cœur, sous-répertoire, archive | majeure Clang 20 contrôlée, GCC exact |
 | Linux x86_64 — **profil de référence** | Clang 21 amont / libc++ (apt.llvm.org) | 4.3.1 | Release avec outil CLI ; Debug ASan/UBSan ; fuzzing ; campagnes | installés complet et cœur, sous-répertoire, archive | majeure 21 contrôlée, correctif flottant |
 | macOS 15 arm64 | Clang 21.1.8 amont / libc++ (Homebrew `llvm@21`) | 4.3.1 | Release ; Debug ASan/UBSan | installés complet et cœur, sous-répertoire, archive | exact (refus sinon) |
 | Windows x64 | MSVC de l’image `windows-latest` | 4.1.1 | Release | installés complet et cœur, sous-répertoire, archive | version de l’image flottante |
 
-Les deux combinaisons à correctif ou image flottants sont **exercées**, non figées. Avant le
+Les combinaisons à correctif ou image flottants sont **exercées**, non figées. Avant le
 gel 1.0, il faut soit épingler leur version exacte, soit conserver par exécution le
 `mddlog-build-info.json` du paquet testé, que `InstallTreeConsumer` imprime. Le signalement
 TSan de Clang/libc++ ([#147](https://github.com/ambroise-leclerc/mddlog/issues/147),
 [source conservée](validation/audit-robustness/tsan-libcxx/README.md)) reste ouvert : ce tuple
 n’est pas qualifié pour TSan ; le TSan qualifié est GCC/libstdc++.
+
+Le preset `ninja-clang20-libstdcxx` couvre le plancher Clang et la bibliothèque standard
+qui déclenchait #150. Il sélectionne explicitement GCC 16.1 et son manifeste de modules ;
+`MDDLOG_LLVM_ROOT` et `MDDLOG_GCC_ROOT` permettent d'indiquer d'autres racines d'installation.
+Le job vérifie aussi `_GLIBCXX_RELEASE == 16` avant de construire. L'ajout du job ne constitue
+une preuve pour une révision qu'après sa configuration, sa construction et ses tests réussis.
 
 Le profil de référence est celui qui active tout : adaptateurs fichiers Linux, outil
 `mddlog-audit`, sanitizers, fuzzing et campagnes de robustesse. Il ne remplace pas le profil

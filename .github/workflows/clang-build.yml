@@ -19,10 +19,74 @@ concurrency:
 permissions:
   contents: read
 
-# Three independent jobs instead of one sequential one: the Release build and its tests, the
-# clang-tidy analysis (sharded), and the ASan/UBSan Debug configuration. Each sets up the same
-# toolchain through .github/actions/setup-clang21, so they cannot drift apart.
+# The reference build, analysis and sanitizers share setup-clang21. A separate job exercises
+# the admitted Clang 20 floor with GCC 16.1's libstdc++ instead of libc++ (#150/#151).
 jobs:
+  clang20-libstdcxx:
+    name: Linux (Clang 20, libstdc++ GCC 16.1)
+    runs-on: ubuntu-latest
+    container: gcc:16.1.0
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+
+    - name: Install Clang 20 and host tools
+      run: |
+        set -eu
+        apt-get update
+        apt-get install -y ca-certificates curl gnupg ninja-build python3
+        curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key -o /tmp/llvm-snapshot.asc
+        gpg --show-keys --with-colons --fingerprint /tmp/llvm-snapshot.asc \
+          | awk -F: '/^fpr:/ {print $10}' | grep -qx '6084F3CF814B57C1CF12EFD515CF4D18AF4F7421'
+        install -d -m 0755 /etc/apt/keyrings
+        gpg --dearmor < /tmp/llvm-snapshot.asc > /etc/apt/keyrings/llvm.gpg
+        codename="$(. /etc/os-release && echo "$VERSION_CODENAME")"
+        echo "deb [signed-by=/etc/apt/keyrings/llvm.gpg] https://apt.llvm.org/${codename}/ llvm-toolchain-${codename}-20 main" \
+          > /etc/apt/sources.list.d/llvm20.list
+        apt-get update
+        apt-get install -y clang-20 clang-tools-20 llvm-20
+        git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+    - name: Setup pinned CMake
+      uses: jwlawson/actions-setup-cmake@v2
+      with:
+        cmake-version: '4.3.1'
+
+    - name: Verify Clang and selected standard library
+      run: |
+        set -eu
+        test "$(g++ -dumpfullversion)" = '16.1.0'
+        clang++-20 --version
+        clang++-20 --version | grep -E 'clang version 20\.'
+        printf '#include <bits/c++config.h>\nstatic_assert(_GLIBCXX_RELEASE == 16);\n' \
+          | clang++-20 --gcc-toolchain=/usr/local -stdlib=libstdc++ -std=c++23 -x c++ -fsyntax-only -
+        cmake --version
+        ninja --version
+
+    - name: Configure CMake with warnings as errors
+      run: cmake --preset ninja-clang20-libstdcxx
+
+    - name: Build both libraries, examples and tests
+      run: cmake --build --preset ninja-clang20-libstdcxx
+
+    - name: Verify governed boundary and negative controls
+      run: ctest --preset ninja-clang20-libstdcxx -L governed --verbose --no-tests=error --timeout 120
+
+    - name: Run full suite and independent consumers
+      run: ctest --preset ninja-clang20-libstdcxx -LE governed --parallel --output-on-failure --no-tests=error --timeout 120
+
+    - name: Verify no source-tree writes
+      run: |
+        status="$(git status --porcelain)"
+        if [ -n "$status" ]; then
+          echo "Build wrote into the source tree:"
+          echo "$status"
+          exit 1
+        fi
+
   clang-build:
     name: Linux (Clang 21, libc++)
     runs-on: ubuntu-latest

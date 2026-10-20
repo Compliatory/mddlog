@@ -99,9 +99,10 @@ Le scénario `lifecycle` crée deux composants, chacun avec un anneau diagnostic
 audit de capacité 4, et des identités de flux distinctes. Des chaînes temporaires alimentent
 les factories avant le démarrage ; les liaisons et composants sont copiés dans les producteurs.
 Deux `jthread` produisent pendant qu'un seul consommateur d'application draine les quatre
-anneaux. Un acquittement atomique par producteur organise la prochaine commande à l'extérieur
-du métier ; la méthode d'émission n'attend pas. Le délai de garde arrête l'essai en cas de défaut.
-Les tokens d'arrêt permettent aussi aux producteurs de sortir pendant une exception de l'hôte.
+anneaux. Deux sémaphores par producteur signalent la publication complète et son acquittement
+à l'extérieur du métier ; la méthode d'émission n'attend pas. Chaque attente a un délai de garde
+de dix secondes. Les tokens d'arrêt empêchent une nouvelle commande pendant une exception
+de l'hôte ; une attente déjà engagée reste bornée par son délai.
 
 200 mutations par producteur donnent 400 diagnostics et 800 événements d'audit. Les multiples
 réutilisations des slots vérifient les copies avant acquittement, les séquences propres à
@@ -110,6 +111,13 @@ supposé. Les producteurs sont joints, les derniers drains sont terminés, puis 
 liaisons et destinations sortent de portée dans cet ordre. Les copies conservées par le
 consommateur sont examinées après réutilisation des slots ; aucune vue acquittée n'est utilisée.
 Ce scénario exerce une ordonnance particulière et ne remplace pas #120.
+
+Suivi de PR #153 (#150/#151) : le job Windows avait échoué après 10,60 s dans `lifecycle`.
+La boucle d'attente active avec `yield()` et le délai global de dix secondes sont remplacés
+par les rendez-vous ci-dessus : le test ne fixe plus un débit minimal de 200 échanges sous
+l'ordonnanceur de l'hôte. Les contrôles de comptage, de phases, de liens et de copies restent
+actifs. Le job Windows répète désormais ce scénario vingt fois. Cette correction ultérieure
+ne modifie ni les révisions ni les résultats des campagnes historiques ci-dessous.
 
 ## Critères C de #113
 

@@ -23,8 +23,8 @@ set(CMAKE_CXX_COMPILER "${_mddlog_llvm_root}/bin/clang++" CACHE FILEPATH "" FORC
 set(CMAKE_AR "${_mddlog_llvm_root}/bin/llvm-ar" CACHE FILEPATH "" FORCE)
 set(CMAKE_RANLIB "${_mddlog_llvm_root}/bin/llvm-ranlib" CACHE FILEPATH "" FORCE)
 
-# libc++ rather than libstdc++: the `std` module is shipped by the standard library, and only
-# libc++ ships one this project builds against on Linux/Clang.
+# Select libc++ for the reference Clang profile; linux-clang20-libstdcxx.cmake exercises
+# Clang's admitted floor with GCC's separate standard library and module manifest.
 set(CMAKE_CXX_FLAGS_INIT "-stdlib=libc++")
 
 # Where Debian/Ubuntu put `libc++.modules.json` is not fixed across LLVM packagings, so search the
