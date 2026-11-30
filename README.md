@@ -29,11 +29,11 @@ int main() {
 - **Cœur borné, sans allocation** : capacité fixe, refus explicite plutôt qu'écrasement silencieux.
 - **Journal d'audit** : événements distincts des logs, persistés, chaînés et vérifiables contre un ancrage indépendant.
 
-[Décisions d'architecture](docs/adr/README.md) · [Validation de la persistance d'audit](docs/audit-persistence-validation.md) · [Guide d'admission d'audit](docs/migration/audit-admission.md) · [Guide du registre d'audit](docs/migration/audit-ledger.md) · [Preuves du cœur gouverné](docs/governed-evidence.md) · [Journal des modifications](CHANGELOG.md) · [Versions](https://github.com/ambroise-leclerc/mddlog/releases)
+[Décisions d'architecture](docs/adr/README.md) · [Validation de la persistance d'audit](docs/audit-persistence-validation.md) · [Guide d'admission d'audit](docs/migration/audit-admission.md) · [Guide du registre d'audit](docs/migration/audit-ledger.md) · [Preuves du cœur gouverné](docs/governed-evidence.md) · [Journal des modifications](CHANGELOG.md) · [Versions](https://github.com/Compliatory/mddlog/releases)
 
 ## Nouveautés de la version 0.3.0
 
-La v0.3.0 livre l’API contextualisée de [#113](https://github.com/ambroise-leclerc/mddlog/issues/113), conçue dans [ADR-005](docs/adr/ADR-005-contextual-logging-api.md). La configuration reste au point de composition ; les fonctions métier reçoivent une liaison réutilisable.
+La v0.3.0 livre l’API contextualisée de [#113](https://github.com/Compliatory/mddlog/issues/113), conçue dans [ADR-005](docs/adr/ADR-005-contextual-logging-api.md). La configuration reste au point de composition ; les fonctions métier reçoivent une liaison réutilisable.
 
 - **Diagnostic** : `DiagnosticContext` possède composant, opération et corrélation ; `DiagnosticBinding` conserve la source du véritable appelant avec `SimpleLogger` ou `TextLogger`.
 - **Messages coûteux** : `debugLazy(factory)` et `logLazy(level, factory)` construisent le message après le filtre de l’adaptateur.
@@ -200,8 +200,8 @@ Ces normes décrivent des processus et des responsabilités du développement de
 La [note de preuves](docs/governed-evidence.md) énonce ce que couvrent les contrôles du graphe de modules, des sources et des symboles d'allocation et d'exception. Les [preuves de scénarios](docs/audit-scenario-validation.md) décrivent les cas d'audit testés. Ce sont des contrôles d'ingénierie, pas un dossier de certification.
 
 Le [dossier de développement logiciel](software_development_file/README.md) établit la base
-documentaire initiale acceptée pour le jalon 0 de [#112](https://github.com/ambroise-leclerc/mddlog/issues/112)
-et son préalable [#124](https://github.com/ambroise-leclerc/mddlog/issues/124). Il distingue les
+documentaire initiale acceptée pour le jalon 0 de [#112](https://github.com/Compliatory/mddlog/issues/112)
+et son préalable [#124](https://github.com/Compliatory/mddlog/issues/124). Il distingue les
 contrats implémentés, la couverture existante et les lacunes de qualification, avec un registre
 unique et des modèles en français pour les intégrateurs. L’acceptation de projet conserve des
 limites explicites et les qualifications futures ouvertes ; les modèles doivent être complétés
@@ -209,11 +209,11 @@ pour le dispositif et son profil réel.
 
 ### Livraisons et feuille de route
 
-- **Livré (v0.1.0) :** cœur de journalisation borné sans allocation ([ADR-001](docs/adr/ADR-001-allocation-free-governed-logging-core.md) ; épique [#8](https://github.com/ambroise-leclerc/mddlog/issues/8)).
-- **Livré (v0.2.0) :** admission d'audit bornée, séquence par flux, refus explicite et transmission avec santé ([ADR-002](docs/adr/ADR-002-regulatory-audit-event-model.md) ; épique [#9](https://github.com/ambroise-leclerc/mddlog/issues/9)).
-- **Livré (v0.2.0) :** registre de sinks synchronisé, consommateur de transport borné et journal texte, avec WebFront comme consommateur de référence ([ADR-003](docs/adr/ADR-003-application-integration-and-sink-ownership.md) ; épique [#10](https://github.com/ambroise-leclerc/mddlog/issues/10)).
-- **Livré (v0.2.0), preuves en revue :** confirmation durable sur un support éligible, détection d'altération relative à un ancrage indépendant, redémarrage, rotation et rétention ([ADR-004](docs/adr/ADR-004-audit-persistence-and-tamper-evidence.md) ; épique [#11](https://github.com/ambroise-leclerc/mddlog/issues/11)). L'acceptation de ces preuves est une décision de revue distincte.
-- **Livré (v0.3.0) :** contextes et liaisons de diagnostic/audit, filtrage paresseux et usages vérifiés ([ADR-005](docs/adr/ADR-005-contextual-logging-api.md) ; [#113](https://github.com/ambroise-leclerc/mddlog/issues/113)). L’intégration du composant local est acceptée ; application indépendante #122, robustesse #120 et gel #121 restent ouverts ; les [budgets logiciels #117](docs/audit-resource-budgets.md) sont proposés pour revue.
+- **Livré (v0.1.0) :** cœur de journalisation borné sans allocation ([ADR-001](docs/adr/ADR-001-allocation-free-governed-logging-core.md) ; épique [#8](https://github.com/Compliatory/mddlog/issues/8)).
+- **Livré (v0.2.0) :** admission d'audit bornée, séquence par flux, refus explicite et transmission avec santé ([ADR-002](docs/adr/ADR-002-regulatory-audit-event-model.md) ; épique [#9](https://github.com/Compliatory/mddlog/issues/9)).
+- **Livré (v0.2.0) :** registre de sinks synchronisé, consommateur de transport borné et journal texte, avec WebFront comme consommateur de référence ([ADR-003](docs/adr/ADR-003-application-integration-and-sink-ownership.md) ; épique [#10](https://github.com/Compliatory/mddlog/issues/10)).
+- **Livré (v0.2.0), preuves en revue :** confirmation durable sur un support éligible, détection d'altération relative à un ancrage indépendant, redémarrage, rotation et rétention ([ADR-004](docs/adr/ADR-004-audit-persistence-and-tamper-evidence.md) ; épique [#11](https://github.com/Compliatory/mddlog/issues/11)). L'acceptation de ces preuves est une décision de revue distincte.
+- **Livré (v0.3.0) :** contextes et liaisons de diagnostic/audit, filtrage paresseux et usages vérifiés ([ADR-005](docs/adr/ADR-005-contextual-logging-api.md) ; [#113](https://github.com/Compliatory/mddlog/issues/113)). L’intégration du composant local est acceptée ; application indépendante #122, robustesse #120 et gel #121 restent ouverts ; les [budgets logiciels #117](docs/audit-resource-budgets.md) sont proposés pour revue.
 - **Implémenté, en revue (#114) :** support fichiers Linux optionnel, suite commune de conformité et exemple de réouverture. Qualification matérielle, campagnes de coupure et clôture de #114 restent ouvertes ([contrat](docs/file-storage.md)).
 - **Différé :** signature et gestion des clés ([ADR-004, décision 11](docs/adr/ADR-004-audit-persistence-and-tamper-evidence.md)).
 
@@ -243,7 +243,7 @@ cmake --build --preset ninja-gcc
 ctest --preset ninja-gcc --output-on-failure
 ```
 
-Les tests récupèrent une révision figée de [SpecLab](https://github.com/ambroise-leclerc/SpecLab), seulement lorsqu'ils sont activés. `SourceTreeCoreConsumer` et `InstallTreeCoreConsumer` exercent séparément la cible du cœur seul. Un projet consommateur indépendant est construit contre le paquet installé (complet et cœur seul), contre ce dépôt ajouté en sous-répertoire et contre une archive source (label CTest `consumer`).
+Les tests récupèrent une révision figée de [SpecLab](https://github.com/Compliatory/SpecLab), seulement lorsqu'ils sont activés. `SourceTreeCoreConsumer` et `InstallTreeCoreConsumer` exercent séparément la cible du cœur seul. Un projet consommateur indépendant est construit contre le paquet installé (complet et cœur seul), contre ce dépôt ajouté en sous-répertoire et contre une archive source (label CTest `consumer`).
 
 ### Consommer mddlog
 
@@ -256,7 +256,7 @@ Le consommateur fixe lui-même C++23 sans extensions et la porte `import std` av
 
 ## Licence et participation
 
-mddlog est proposé sous la [Licence publique de l'Union européenne 1.2](LICENSE) ou sous conditions commerciales séparées ; voir [LICENSING.md](LICENSING.md). [CONTRIBUTING.md](CONTRIBUTING.md) décrit le processus de contribution sur invitation et les règles de revue. Pour une question ou un défaut, utilisez les [issues GitHub](https://github.com/ambroise-leclerc/mddlog/issues).
+mddlog est proposé sous la [Licence publique de l'Union européenne 1.2](LICENSE) ou sous conditions commerciales séparées ; voir [LICENSING.md](LICENSING.md). [CONTRIBUTING.md](CONTRIBUTING.md) décrit le processus de contribution sur invitation et les règles de revue. Pour une question ou un défaut, utilisez les [issues GitHub](https://github.com/Compliatory/mddlog/issues).
 
 Les lecteurs et la reprise d’audit acceptent des limites centralisées dans
 `StorageConfig::resources` et `VerifierConfig::resources`. Les inventaires, volumes,

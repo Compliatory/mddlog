@@ -85,7 +85,12 @@ jobs:
   thread-sanitize:
     name: TSan rings and audit observers (GCC 16.1, Debug)
     runs-on: ubuntu-latest
-    container: gcc:16.1.0
+    # Recent runner kernels use a vm.mmap_rnd_bits value that this ThreadSanitizer cannot map
+    # around. It must re-exec with ASLR disabled, which Docker's default seccomp profile forbids
+    # (personality(ADDR_NO_RANDOMIZE)), hence "unable to disable ASLR".
+    container:
+      image: gcc:16.1.0
+      options: --security-opt seccomp=unconfined
 
     steps:
     - name: Checkout repository

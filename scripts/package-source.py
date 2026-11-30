@@ -101,7 +101,7 @@ def build_tar(prefix, entries, mtime):
 
 def dependencies(tests_text):
     """Pinned build/test dependencies read from the CMake files that pin them."""
-    speclab = re.search(r'GITHUB_REPOSITORY\s+ambroise-leclerc/SpecLab\s+#\s*(SpecLab\s+\S+)\s+GIT_TAG\s+([0-9a-f]{40})',
+    speclab = re.search(r'GITHUB_REPOSITORY\s+Compliatory/SpecLab\s+#\s*(SpecLab\s+\S+)\s+GIT_TAG\s+([0-9a-f]{40})',
                         tests_text)
     if not speclab:
         raise ValueError('tests/CMakeLists.txt: pinned SpecLab revision not found')
