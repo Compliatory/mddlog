@@ -29,13 +29,13 @@ int main() {
 - **Núcleo acotado, sin asignación de memoria**: capacidad fija, rechazo explícito en lugar de sobrescritura silenciosa.
 - **Registro de auditoría**: eventos separados de los logs, persistidos, encadenados y verificables frente a un anclaje independiente.
 
-[Decisiones de arquitectura](docs/adr/README.md) · [Validación de la persistencia de auditoría](docs/audit-persistence-validation.md) · [Guía de admisión de auditoría](docs/migration/audit-admission.md) · [Guía del libro de registro de auditoría](docs/migration/audit-ledger.md) · [Evidencias del núcleo gobernado](docs/governed-evidence.md) · [Registro de cambios](CHANGELOG.md) · [Versiones](https://github.com/ambroise-leclerc/mddlog/releases)
+[Decisiones de arquitectura](docs/adr/README.md) · [Validación de la persistencia de auditoría](docs/audit-persistence-validation.md) · [Guía de admisión de auditoría](docs/migration/audit-admission.md) · [Guía del libro de registro de auditoría](docs/migration/audit-ledger.md) · [Evidencias del núcleo gobernado](docs/governed-evidence.md) · [Registro de cambios](CHANGELOG.md) · [Versiones](https://github.com/Compliatory/mddlog/releases)
 
 La versión de referencia es la francesa ([README](README.md)); los documentos enlazados están en inglés.
 
 ## Novedades de la versión 0.3.0
 
-La v0.3.0 entrega la API contextual de [#113](https://github.com/ambroise-leclerc/mddlog/issues/113), diseñada en [ADR-005](docs/adr/ADR-005-contextual-logging-api.md). La configuración permanece en el punto de composición; las funciones de negocio reciben un vínculo reutilizable.
+La v0.3.0 entrega la API contextual de [#113](https://github.com/Compliatory/mddlog/issues/113), diseñada en [ADR-005](docs/adr/ADR-005-contextual-logging-api.md). La configuración permanece en el punto de composición; las funciones de negocio reciben un vínculo reutilizable.
 
 - **Diagnóstico**: `DiagnosticContext` posee componente, operación y correlación; `DiagnosticBinding` conserva el origen del llamante real con `SimpleLogger` o `TextLogger`.
 - **Mensajes costosos**: `debugLazy(factory)` y `logLazy(level, factory)` construyen el mensaje después del filtro del adaptador.
@@ -196,11 +196,11 @@ La [nota de evidencias](docs/governed-evidence.md) indica qué cubren los contro
 
 ### Entregas y hoja de ruta
 
-- **Entregado (v0.1.0):** núcleo de registro acotado sin asignación de memoria ([ADR-001](docs/adr/ADR-001-allocation-free-governed-logging-core.md); épica [#8](https://github.com/ambroise-leclerc/mddlog/issues/8)).
-- **Entregado (v0.2.0):** admisión de auditoría acotada, secuencia por flujo, rechazo explícito y entrega con estado ([ADR-002](docs/adr/ADR-002-regulatory-audit-event-model.md); épica [#9](https://github.com/ambroise-leclerc/mddlog/issues/9)).
-- **Entregado (v0.2.0):** registro de sinks sincronizado, consumidor de transporte acotado y registro de texto, con WebFront como consumidor de referencia ([ADR-003](docs/adr/ADR-003-application-integration-and-sink-ownership.md); épica [#10](https://github.com/ambroise-leclerc/mddlog/issues/10)).
-- **Entregado (v0.2.0), evidencias en revisión:** confirmación duradera en un soporte apto, detección de alteraciones relativa a un anclaje independiente, reinicio, rotación y retención ([ADR-004](docs/adr/ADR-004-audit-persistence-and-tamper-evidence.md); épica [#11](https://github.com/ambroise-leclerc/mddlog/issues/11)). La aceptación de estas evidencias es una decisión de revisión aparte.
-- **Entregado (v0.3.0):** contextos y vínculos de diagnóstico/auditoría, filtrado perezoso y usos verificados ([ADR-005](docs/adr/ADR-005-contextual-logging-api.md) ; [#113](https://github.com/ambroise-leclerc/mddlog/issues/113)). La integración del componente local está aceptada; la aplicación independiente #122, los presupuestos #117, la robustez #120 y la congelación #121 siguen abiertos.
+- **Entregado (v0.1.0):** núcleo de registro acotado sin asignación de memoria ([ADR-001](docs/adr/ADR-001-allocation-free-governed-logging-core.md); épica [#8](https://github.com/Compliatory/mddlog/issues/8)).
+- **Entregado (v0.2.0):** admisión de auditoría acotada, secuencia por flujo, rechazo explícito y entrega con estado ([ADR-002](docs/adr/ADR-002-regulatory-audit-event-model.md); épica [#9](https://github.com/Compliatory/mddlog/issues/9)).
+- **Entregado (v0.2.0):** registro de sinks sincronizado, consumidor de transporte acotado y registro de texto, con WebFront como consumidor de referencia ([ADR-003](docs/adr/ADR-003-application-integration-and-sink-ownership.md); épica [#10](https://github.com/Compliatory/mddlog/issues/10)).
+- **Entregado (v0.2.0), evidencias en revisión:** confirmación duradera en un soporte apto, detección de alteraciones relativa a un anclaje independiente, reinicio, rotación y retención ([ADR-004](docs/adr/ADR-004-audit-persistence-and-tamper-evidence.md); épica [#11](https://github.com/Compliatory/mddlog/issues/11)). La aceptación de estas evidencias es una decisión de revisión aparte.
+- **Entregado (v0.3.0):** contextos y vínculos de diagnóstico/auditoría, filtrado perezoso y usos verificados ([ADR-005](docs/adr/ADR-005-contextual-logging-api.md) ; [#113](https://github.com/Compliatory/mddlog/issues/113)). La integración del componente local está aceptada; la aplicación independiente #122, los presupuestos #117, la robustez #120 y la congelación #121 siguen abiertos.
 - **Aplazado:** firma y gestión de claves ([ADR-004, decisión 11](docs/adr/ADR-004-audit-persistence-and-tamper-evidence.md)); la aceptación de los formatos de exportación sigue pendiente ([ADR-006](docs/adr/ADR-006-audit-tools-and-export.md)).
 
 ## Compilar y verificar
@@ -229,7 +229,7 @@ cmake --build --preset ninja-gcc
 ctest --preset ninja-gcc --output-on-failure
 ```
 
-Las pruebas descargan una revisión fijada de [SpecLab](https://github.com/ambroise-leclerc/SpecLab), solo cuando están activadas. `SourceTreeCoreConsumer` e `InstallTreeCoreConsumer` comprueban por separado el objetivo del núcleo solo. Un proyecto consumidor independiente se compila contra el paquete instalado (completo y solo núcleo), contra este repositorio añadido como subdirectorio y contra un archivo de fuentes (etiqueta CTest `consumer`).
+Las pruebas descargan una revisión fijada de [SpecLab](https://github.com/Compliatory/SpecLab), solo cuando están activadas. `SourceTreeCoreConsumer` e `InstallTreeCoreConsumer` comprueban por separado el objetivo del núcleo solo. Un proyecto consumidor independiente se compila contra el paquete instalado (completo y solo núcleo), contra este repositorio añadido como subdirectorio y contra un archivo de fuentes (etiqueta CTest `consumer`).
 
 ### Consumir mddlog
 
@@ -242,7 +242,7 @@ El consumidor fija él mismo C++23 sin extensiones y la puerta `import std` ante
 
 ## Licencia y participación
 
-mddlog se ofrece bajo la [Licencia Pública de la Unión Europea 1.2](LICENSE) o bajo condiciones comerciales separadas; véase [LICENSING.md](LICENSING.md). [CONTRIBUTING.md](CONTRIBUTING.md) describe el proceso de contribución por invitación y las reglas de revisión. Para preguntas o defectos, utilice las [issues de GitHub](https://github.com/ambroise-leclerc/mddlog/issues).
+mddlog se ofrece bajo la [Licencia Pública de la Unión Europea 1.2](LICENSE) o bajo condiciones comerciales separadas; véase [LICENSING.md](LICENSING.md). [CONTRIBUTING.md](CONTRIBUTING.md) describe el proceso de contribución por invitación y las reglas de revisión. Para preguntas o defectos, utilice las [issues de GitHub](https://github.com/Compliatory/mddlog/issues).
 
 ### Herramientas de auditoría opcionales (#119)
 

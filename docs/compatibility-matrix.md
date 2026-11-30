@@ -18,7 +18,7 @@ candidate jusqu’au gel 1.0 après #122.
 Les deux combinaisons à correctif ou image flottants sont **exercées**, non figées. Avant le
 gel 1.0, il faut soit épingler leur version exacte, soit conserver par exécution le
 `mddlog-build-info.json` du paquet testé, que `InstallTreeConsumer` imprime. Le signalement
-TSan de Clang/libc++ ([#147](https://github.com/ambroise-leclerc/mddlog/issues/147),
+TSan de Clang/libc++ ([#147](https://github.com/Compliatory/mddlog/issues/147),
 [source conservée](validation/audit-robustness/tsan-libcxx/README.md)) reste ouvert : ce tuple
 n’est pas qualifié pour TSan ; le TSan qualifié est GCC/libstdc++.
 
