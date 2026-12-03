@@ -1,5 +1,8 @@
 cmake_minimum_required(VERSION 4.0.0)
 
+# Consumed from source after the parent enabled CXX: refuse what the settings below cannot repair.
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/CheckParentProject.cmake")
+
 # CMake still gates import std behind an experimental UUID that is specific to a CMake release
 # series. Fail explicitly when this project has not reviewed a newer series instead of silently
 # accepting an unknown gate value - mirrors MduX's root CMakeLists.txt (the reference support
@@ -460,6 +463,24 @@ if(MDDLOG_BUILD_TESTS)
     )
     set_tests_properties(build.package.refusals PROPERTIES LABELS "build;consumer" TIMEOUT 600
         RESOURCE_LOCK mddlog_install_tree)
+
+    # Configure-time refusals of a parent project that consumes the source tree without the settings
+    # it owns (#152). MSVC is not checked (cmake/CheckParentProject.cmake).
+    if(NOT MSVC)
+        add_test(NAME build.source.parent-refusals
+            COMMAND "${CMAKE_COMMAND}"
+            -D "BUILD_DIR=${CMAKE_BINARY_DIR}"
+            -D "SOURCE_DIR=${CMAKE_SOURCE_DIR}"
+            -D "CXX_COMPILER=${CMAKE_CXX_COMPILER}"
+            -D "CXX_COMPILER_ID=${CMAKE_CXX_COMPILER_ID}"
+            -D "CXX_FLAGS=${CMAKE_CXX_FLAGS}"
+            -D "STDLIB_MODULES_JSON=${CMAKE_CXX_STDLIB_MODULES_JSON}"
+            -D "OSX_SYSROOT=${CMAKE_OSX_SYSROOT}"
+            -D "GENERATOR=${CMAKE_GENERATOR}"
+            -P "${CMAKE_SOURCE_DIR}/cmake/TestParentProjectRefusals.cmake"
+        )
+        set_tests_properties(build.source.parent-refusals PROPERTIES LABELS "build;consumer" TIMEOUT 600)
+    endif()
 endif()
 
 # Installation. The package installs mddlog::core, mddlog::mddlog, the link-only mddlog::mddlog_options

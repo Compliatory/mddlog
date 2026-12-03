@@ -12,6 +12,10 @@ is a certification, a validation for medical-device use, or a production-readine
 
 ## Unreleased
 
+- Consuming the source tree from a project that already enabled CXX now fails at configuration with
+  the missing parent setting (`import std` gate, or GNU extensions left on with Clang) instead of a
+  later toolchain or module error, and the README documents the settings required before
+  `project()` (#152).
 - Fix `mddlog::mddlog` failing to compile with Clang on libstdc++ (Clang's Linux default) under
   warnings-as-errors: `SinkRegistry`'s deliberate use of the deprecated `shared_ptr` atomic free
   functions is now silenced for Clang too, including clang-cl on MSVC's STL. The core was not

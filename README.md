@@ -170,10 +170,23 @@ const LogReport report = verifier.verify();
 
 Un consommateur CMake qui n'a besoin que du cœur se lie à `mddlog::core` ; pour l'audit transmis et persisté, la journalisation de diagnostic et l'intégration, à `mddlog::mddlog`. La cible complète dépend du cœur ; le cœur n'importe ni adaptateur ni sink.
 
+Depuis les sources (`add_subdirectory` ou `FetchContent`), trois réglages appartiennent au projet parent et doivent précéder son `project()` ; mddlog ne peut plus les appliquer ensuite. Après les avoir ajoutés, configurez un répertoire de build neuf : la détection de la chaîne est mise en cache.
+
 ```cmake
+cmake_minimum_required(VERSION 4.0.0)
+# Identifiant propre à la série de CMake : celui-ci vaut pour 4.3.
+set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD "451f2fe2-a8a2-47c3-bc32-94786d8fc91b") # 4.0-4.2 : "d0edc3af-4c50-42ea-a356-e2862fe7a444"
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_EXTENSIONS OFF)
+project(application LANGUAGES CXX)
+
 add_subdirectory(mddlog)
+add_executable(your_target main.cpp)
 target_link_libraries(your_target PRIVATE mddlog::mddlog)
+set_target_properties(your_target PROPERTIES CXX_MODULE_STD ON) # si vos sources font `import std`
 ```
+
+Voir [consommation depuis les sources](docs/consumer-requirements.md#consommation-depuis-les-sources).
 
 Pour aller plus loin : [admission et transmission d'audit](docs/migration/audit-admission.md), [registre, redémarrage, rotation et rétention](docs/migration/audit-ledger.md), [journal texte](docs/migration/text-logger.md), [consommateur de transport](docs/migration/transport-consumer.md), [cœur gouverné](docs/migration/governed-core.md), et l'exemple [basic_usage.cpp](examples/basic_usage.cpp).
 
