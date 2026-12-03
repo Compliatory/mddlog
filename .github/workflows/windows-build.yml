@@ -6,7 +6,8 @@ on:
   push:
     branches: [ master, develop ]
   pull_request:
-    branches: [ master, develop ]
+    # '[0-9]+-*' covers stacked pull requests, whose base is another issue branch.
+    branches: [ master, develop, '[0-9]+-*' ]
     # Markdown changes nothing this workflow builds or tests; pushes to develop/master still run.
     paths-ignore: [ '**.md' ]
 
@@ -77,6 +78,10 @@ jobs:
     # -LE governed: the step above already ran (and verbosely logged) every governed test.
     - name: Run tests
       run: ctest --preset ninja-msvc -LE governed --parallel --output-on-failure --no-tests=error --timeout 120
+      shell: cmd
+
+    - name: Repeat producer and consumer lifecycle
+      run: ctest --preset ninja-msvc -R "^examples\.contextualInventory\.lifecycle$" --repeat until-fail:20 --output-on-failure --no-tests=error --timeout 60
       shell: cmd
 
     - name: Verify no source-tree writes
