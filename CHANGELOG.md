@@ -12,6 +12,9 @@ is a certification, a validation for medical-device use, or a production-readine
 
 ## Unreleased
 
+- Add the reference adoption protocol template for the independent integration of #122
+  ([docs/adoption/protocol.md](docs/adoption/protocol.md)); no integration or acceptance is recorded.
+
 - Propose a private security reporting channel ([SECURITY.md](SECURITY.md)) and a support and
   anomaly policy ([docs/support-policy.md](docs/support-policy.md)), and keep the
   `mddlog-build-info.json` of the package tested by the floating Linux Clang and Windows CI legs
