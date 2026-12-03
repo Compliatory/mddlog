@@ -21,11 +21,11 @@ clang++-21 -std=c++23 -stdlib=libc++ -fsanitize=thread -g -O1 -pthread Repro.cpp
 TSAN_OPTIONS=halt_on_error=1 /tmp/mddlog-tsan-libcxx-repro
 ```
 
-Reste à figer et construire libc++/libc++abi instrumentées, reproduire et comparer
-les contrôles sur le même hôte, puis conserver sources, commandes, versions et logs
-dans un nouveau jeu de preuves Git. La revue doit classer le signalement et décider
-de son incidence sur la matrice #121 et la candidate #122 avant de revendiquer la
-qualification de ce tuple. Aucune suppression globale ni qualification implicite.
+La reproduction avec libc++ instrumentée et les contrôles sur le même hôte sont conservés dans
+le [jeu du 3 décembre 2026](2026-12-03/README.md), reproductible par
+[`run-comparison.sh`](run-comparison.sh). Le classement qui y est proposé et son incidence sur la
+matrice #121 et la candidate #122 restent à décider par le mainteneur avant toute qualification
+de ce tuple. Aucune suppression globale ni qualification implicite.
 
 #118 a remplacé ce mécanisme du logger par une condition de complétion. Le TSan
 GCC de la révision livrée par #146 passe ; son log est conservé dans le

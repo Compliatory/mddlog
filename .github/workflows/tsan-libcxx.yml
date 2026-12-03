@@ -1,0 +1,61 @@
+name: TSan libc++ comparison
+
+# Evidence run for #147, not a gate on the library: it rebuilds libc++ with TSan, so it only runs on
+# demand and when its own inputs change.
+
+on:
+  pull_request:
+    branches: [ master, develop, '[0-9]+-*' ]
+    paths:
+      - .github/workflows/tsan-libcxx.yml
+      - docs/validation/audit-robustness/tsan-libcxx/Repro.cpp
+      - docs/validation/audit-robustness/tsan-libcxx/run-comparison.sh
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    name: promise/future, packaged and instrumented libc++ against libstdc++
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # As in sanitizers.yml: TSan re-executes with ASLR disabled, which Docker's default seccomp
+    # profile blocks on runner kernels with a high vm.mmap_rnd_bits.
+    container:
+      image: gcc:16.1.0
+      options: --security-opt seccomp=unconfined
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+
+    - name: Install Clang 21 and libc++ from apt.llvm.org
+      shell: bash
+      run: |
+        set -euo pipefail
+        apt-get update
+        apt-get install -y ca-certificates curl gnupg cmake ninja-build git python3
+        curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key -o /tmp/llvm-snapshot.asc
+        gpg --show-keys --with-colons --fingerprint /tmp/llvm-snapshot.asc \
+          | awk -F: '/^fpr:/ {print $10}' | grep -qx '6084F3CF814B57C1CF12EFD515CF4D18AF4F7421'
+        install -d -m 0755 /etc/apt/keyrings
+        gpg --dearmor < /tmp/llvm-snapshot.asc > /etc/apt/keyrings/llvm.gpg
+        codename="$(. /etc/os-release && echo "$VERSION_CODENAME")"
+        echo "deb [signed-by=/etc/apt/keyrings/llvm.gpg] https://apt.llvm.org/${codename}/ llvm-toolchain-${codename}-21 main" \
+          > /etc/apt/sources.list.d/llvm21.list
+        apt-get update
+        apt-get install -y clang-21 llvm-21 libclang-rt-21-dev libc++-21-dev libc++abi-21-dev
+
+    - name: Compare the three standard libraries
+      run: docs/validation/audit-robustness/tsan-libcxx/run-comparison.sh "$RUNNER_TEMP/tsan-libcxx" "$RUNNER_TEMP/work"
+
+    - name: Preserve the results
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: tsan-libcxx
+        path: ${{ runner.temp }}/tsan-libcxx
+        retention-days: 30
