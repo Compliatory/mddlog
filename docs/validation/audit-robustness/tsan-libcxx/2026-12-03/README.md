@@ -19,15 +19,24 @@ verrouillage de mutex antérieur du fil principal, comme l'observation initiale.
 Le paquet d’exécution `libc++1` porte le commit `2078da43e25a`, celui du tag construit
 (`environment.txt`) ; le script refuse désormais une exécution où ils diffèrent.
 
-## Classement proposé, à décider
+## Classement et décision
 
-**Limitation d'instrumentation** : le signalement apparaît avec la libc++ non instrumentée et
-disparaît quand la même version des sources est instrumentée, sans suppression. Ce n'est pas une
-preuve d'absence de course : l'échantillon est fini, le reproducteur est autonome, et les deux
-libc++ diffèrent aussi par leurs options de construction (`RelWithDebInfo` locale contre paquet).
-Aucune référence amont n'a été recherchée. Les tests de mddlog n'ont pas été rejoués avec la
-libc++ instrumentée ; #118 a retiré ce mécanisme promise/future du logger.
+| Champ | Valeur |
+| --- | --- |
+| Dossier | signalement TSan Clang/libc++ promise/future (#147) |
+| Auteur de la décision | Ambroise Leclerc |
+| Date | 3 décembre 2026 |
+| Révision évaluée | `713caec0c4b697b4a4789d9bce442aec500755d5` ; LLVM `llvmorg-21.1.8` (`2078da43e25a`) |
+| Portée | ce reproducteur, Linux x86_64, Clang/libc++ 21.1.8 |
+| Décision | **limitation d'instrumentation** |
+| Matrice #121 | Clang/libc++ sous TSan revendiqué seulement avec une libc++ instrumentée ; le TSan qualifié reste GCC/libstdc++ |
+| Candidate #122 | aucune revendication TSan sur le profil du consommateur ; pas de requalification de mddlog |
 
-Proposition pour #121 : ne revendiquer Clang/libc++ sous TSan qu'avec une libc++ instrumentée ;
-le TSan qualifié reste GCC/libstdc++. La décision (auteur, date, révision, portée, réserves)
-appartient au mainteneur et n'est pas enregistrée.
+**Motif** : le signalement apparaît avec la libc++ non instrumentée et disparaît quand la même
+version des sources est instrumentée, sans suppression.
+
+**Réserves** : ce n'est pas une preuve d'absence de course. L'échantillon est fini, le reproducteur
+est autonome, et les deux libc++ diffèrent aussi par leurs options de construction
+(`RelWithDebInfo` locale contre paquet). Aucune référence amont n'a été recherchée. Les tests de
+mddlog n'ont pas été rejoués avec la libc++ instrumentée ; #118 a retiré ce mécanisme
+promise/future du logger.

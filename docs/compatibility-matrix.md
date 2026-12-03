@@ -21,8 +21,9 @@ testé (rétention limitée de GitHub : à archiver avec les preuves d’une rel
 Les combinaisons à correctif ou image flottants sont **exercées**, non figées. Avant le
 gel 1.0, il reste à épingler leur version exacte ou à archiver durablement ce relevé. Le signalement
 TSan de Clang/libc++ ([#147](https://github.com/Compliatory/mddlog/issues/147),
-[comparaison conservée](validation/audit-robustness/tsan-libcxx/README.md)) reste ouvert : ce tuple
-n’est pas qualifié pour TSan ; le TSan qualifié est GCC/libstdc++.
+[décision conservée](validation/audit-robustness/tsan-libcxx/2026-12-03/README.md)) est classé en
+limitation d’instrumentation : Clang/libc++ sous TSan n’est revendiqué qu’avec une libc++
+instrumentée ; le TSan qualifié reste GCC/libstdc++.
 
 Le preset `ninja-clang20-libstdcxx` couvre le plancher Clang et la bibliothèque standard
 qui déclenchait #150. Il sélectionne explicitement GCC 16.1 et son manifeste de modules ;

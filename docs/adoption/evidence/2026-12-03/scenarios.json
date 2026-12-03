@@ -1,0 +1,190 @@
+{
+  "executed_and_failed": {
+    "status": "PASS",
+    "observed": {
+      "inspectExit": 0,
+      "stop": {
+        "closed": "true",
+        "status": "0",
+        "pending": "0",
+        "unconfirmed": "0",
+        "unanchored": "0"
+      }
+    }
+  },
+  "refusal_and_saturation": {
+    "status": "PASS",
+    "observed": {
+      "health": {
+        "handedOff": "4",
+        "pending": "8",
+        "unconfirmed": "0",
+        "unanchored": "0",
+        "losses": "0",
+        "noSpace": "0",
+        "reclaimed": "0",
+        "unrecorded": "1",
+        "gap": "true"
+      },
+      "stop": {
+        "closed": "true",
+        "status": "0",
+        "pending": "0",
+        "unconfirmed": "0",
+        "unanchored": "0"
+      }
+    }
+  },
+  "doubtful_time": {
+    "status": "PASS",
+    "observed": {
+      "time": [
+        [
+          "pump.program",
+          "available"
+        ],
+        [
+          "pump.program",
+          "available"
+        ],
+        [
+          "pump.start",
+          "doubtful"
+        ],
+        [
+          "pump.start",
+          "doubtful"
+        ]
+      ]
+    }
+  },
+  "restart_and_rollback": {
+    "status": "PASS",
+    "observed": {
+      "afterKillExit": 4,
+      "afterKillVerdicts": {
+        "ledger/boot-1": 7,
+        "ledger/boot-2": 7,
+        "ledger/boot-3": 7,
+        "ledger/boot-4": 7,
+        "pump/boot-1": 7,
+        "pump/boot-2": 7,
+        "pump/boot-3": 7,
+        "pump/boot-4": 7
+      },
+      "journalRollbackExit": 3,
+      "journalRollbackVerdicts": {
+        "ledger/boot-1": 7,
+        "pump/boot-1": 7,
+        "ledger/boot-2": 6,
+        "ledger/boot-3": 6,
+        "ledger/boot-4": 6,
+        "pump/boot-2": 6,
+        "pump/boot-3": 6,
+        "pump/boot-4": 6
+      },
+      "bothRolledBackWithoutRetainedExit": 0,
+      "bothRolledBackWithoutRetainedVerdicts": {
+        "ledger/boot-1": 7,
+        "pump/boot-1": 7
+      },
+      "bothRolledBackWithRetainedExit": 3,
+      "bothRolledBackWithRetainedVerdicts": {
+        "ledger/boot-1": 2,
+        "pump/boot-1": 2,
+        "ledger/boot-2": 2,
+        "ledger/boot-3": 2,
+        "ledger/boot-4": 2,
+        "pump/boot-2": 2,
+        "pump/boot-3": 2,
+        "pump/boot-4": 2
+      }
+    }
+  },
+  "witness_unavailable": {
+    "status": "PASS",
+    "observed": {
+      "down": {
+        "handedOff": "6",
+        "pending": "0",
+        "unconfirmed": "0",
+        "unanchored": "4",
+        "losses": "0",
+        "noSpace": "0",
+        "reclaimed": "0",
+        "unrecorded": "0",
+        "gap": "false"
+      },
+      "back": {
+        "handedOff": "6",
+        "pending": "0",
+        "unconfirmed": "0",
+        "unanchored": "0",
+        "losses": "0",
+        "noSpace": "0",
+        "reclaimed": "0",
+        "unrecorded": "0",
+        "gap": "false"
+      },
+      "stop": {
+        "closed": "true",
+        "status": "0",
+        "pending": "0",
+        "unconfirmed": "0",
+        "unanchored": "0"
+      }
+    }
+  },
+  "capacity_full": {
+    "status": "PASS",
+    "observed": {
+      "admitted": 126,
+      "health": {
+        "handedOff": "244",
+        "pending": "8",
+        "unconfirmed": "0",
+        "unanchored": "0",
+        "losses": "0",
+        "noSpace": "0",
+        "reclaimed": "0",
+        "unrecorded": "0",
+        "gap": "false"
+      },
+      "stop": {
+        "closed": "false",
+        "status": "1",
+        "pending": "8",
+        "unconfirmed": "0",
+        "unanchored": "0"
+      }
+    }
+  },
+  "retention": {
+    "status": "PASS",
+    "observed": {
+      "health": {
+        "handedOff": "1200",
+        "pending": "0",
+        "unconfirmed": "0",
+        "unanchored": "0",
+        "losses": "0",
+        "noSpace": "0",
+        "reclaimed": "18",
+        "unrecorded": "0",
+        "gap": "false"
+      },
+      "stop": {
+        "closed": "true",
+        "status": "0",
+        "pending": "0",
+        "unconfirmed": "0",
+        "unanchored": "0"
+      },
+      "inspectExit": 0,
+      "verdicts": {
+        "ledger/boot-1": 7,
+        "pump/boot-1": 7
+      }
+    }
+  }
+}
