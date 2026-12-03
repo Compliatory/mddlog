@@ -29,6 +29,7 @@ jobs:
         persist-credentials: false
 
     - name: Install Clang 21 and libc++ from apt.llvm.org
+      shell: bash
       run: |
         set -euo pipefail
         apt-get update

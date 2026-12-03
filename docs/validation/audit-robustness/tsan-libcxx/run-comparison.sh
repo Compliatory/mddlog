@@ -3,8 +3,9 @@
 #   packaged      libc++ from apt.llvm.org, not instrumented;
 #   instrumented  libc++/libc++abi/libunwind built here with LLVM_USE_SANITIZER=Thread;
 #   libstdcxx     GCC and its libstdc++, the control.
-# Nothing is suppressed. A TSan report is a recorded result, not a script failure; the script
-# fails only when a build fails or the instrumented binary does not load the instrumented runtime.
+# Nothing is suppressed. A TSan report is a recorded result, not a script failure. The script fails
+# when a build fails, the instrumented binary does not load the instrumented runtime, or a run ends
+# with a nonzero status without a TSan warning (crash, shadow mapping failure).
 #
 # Usage: run-comparison.sh <output directory> <work directory>
 set -euo pipefail
@@ -68,19 +69,24 @@ nm -D "$lib/libc++.so.1" | grep __tsan_ > "$output/instrumented.tsan-symbols.txt
     || { echo "libc++ carries no TSan instrumentation"; exit 1; }
 
 : > "$output/summary.txt"
+failures=0
 for variant in packaged instrumented libstdcxx; do
     reported=0
     for run in $(seq "$runs"); do
         status=0
         "$work/$variant" > "$work/$variant.$run.log" 2>&1 || status=$?
         echo "$variant run=$run exit=$status" >> "$output/summary.txt"
-        if [[ $status -ne 0 ]]; then
+        if grep -q "WARNING: ThreadSanitizer:" "$work/$variant.$run.log"; then
             reported=$((reported + 1))
             # Keep the first report of each variant; later ones add only addresses.
             [[ -f "$output/$variant.first-report.log" ]] || cp "$work/$variant.$run.log" "$output/$variant.first-report.log"
+        elif [[ $status -ne 0 ]]; then
+            failures=$((failures + 1))
+            cp "$work/$variant.$run.log" "$output/$variant.$run.failure.log"
         fi
     done
-    echo "$variant nonzero=$reported/$runs" >> "$output/summary.txt"
+    echo "$variant tsan-reports=$reported/$runs" >> "$output/summary.txt"
 done
 cat "$output/environment.txt" "$output/summary.txt"
-cat "$output"/*.first-report.log 2>/dev/null || true
+cat "$output"/*.first-report.log "$output"/*.failure.log 2>/dev/null || true
+[[ $failures -eq 0 ]] || { echo "$failures run(s) failed without a TSan report"; exit 1; }
