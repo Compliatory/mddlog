@@ -80,6 +80,14 @@ jobs:
       run: ctest --preset ninja-msvc -LE governed --parallel --output-on-failure --no-tests=error --timeout 120
       shell: cmd
 
+    # Records the exact floating toolchain behind this run (#121).
+    - name: Keep the tested package build record
+      uses: actions/upload-artifact@v4
+      with:
+        name: build-info-windows-msvc-${{ github.sha }}
+        path: '**/_test_consumer_full/prefix/**/mddlog-build-info.json'
+        if-no-files-found: error
+
     - name: Repeat producer and consumer lifecycle
       run: ctest --preset ninja-msvc -R "^examples\.contextualInventory\.lifecycle$" --repeat until-fail:20 --output-on-failure --no-tests=error --timeout 60
       shell: cmd

@@ -12,6 +12,10 @@ is a certification, a validation for medical-device use, or a production-readine
 
 ## Unreleased
 
+- Propose a private security reporting channel ([SECURITY.md](SECURITY.md)) and a support and
+  anomaly policy ([docs/support-policy.md](docs/support-policy.md)), and keep the
+  `mddlog-build-info.json` of the package tested by the floating Linux Clang and Windows CI legs
+  as a run artifact (#121). Neither policy is accepted yet.
 - Consuming the source tree from a project that already enabled CXX now fails at configuration with
   the missing parent setting (`import std` gate, or GNU extensions left on with Clang) instead of a
   later toolchain or module error, and the README documents the settings required before
