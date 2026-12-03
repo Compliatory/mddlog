@@ -20,7 +20,11 @@ jobs:
     name: promise/future, packaged and instrumented libc++ against libstdc++
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    container: gcc:16.1.0
+    # As in sanitizers.yml: TSan re-executes with ASLR disabled, which Docker's default seccomp
+    # profile blocks on runner kernels with a high vm.mmap_rnd_bits.
+    container:
+      image: gcc:16.1.0
+      options: --security-opt seccomp=unconfined
 
     steps:
     - name: Checkout repository
