@@ -16,7 +16,7 @@ dans `summary.txt`) ; pour la libc++ empaquetée, seul le premier rapport l'est.
 Le rapport conservé oppose la destruction de `std::promise<void>` dans `libc++.so.1` à un
 verrouillage de mutex antérieur du fil principal, comme l'observation initiale.
 
-Le paquet `libc++1-21` porte le commit `2078da43e25a`, celui du tag construit
+Le paquet d’exécution `libc++1` porte le commit `2078da43e25a`, celui du tag construit
 (`environment.txt`) ; le script refuse désormais une exécution où ils diffèrent.
 
 ## Classement proposé, à décider
