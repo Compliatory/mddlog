@@ -1,7 +1,7 @@
 # Intégration des contextes et revue de lisibilité — #130
 
 Statut : **lot accepté pour le périmètre API et intégration locale de #113**, livré par
-[PR #131](https://github.com/ambroise-leclerc/mddlog/pull/131) sur `develop` à
+[PR #131](https://github.com/Compliatory/mddlog/pull/131) sur `develop` à
 `25881242e5dfc0ba93c6b42a73931b0b7006f51d`.
 La conception ADR-005 est acceptée ; l'acceptation du prototype n'est pas celle de ce lot.
 Campagne initiale du 2026-10-04 sur `c80790fee0e3fda26abc32a44d30504117105046`,
@@ -133,7 +133,7 @@ ne modifie ni les révisions ni les résultats des campagnes historiques ci-dess
 
 ## Décision de clôture de #113/#127–130
 
-AM-L a [approuvé la revue de PR](https://github.com/ambroise-leclerc/mddlog/pull/131#pullrequestreview-5408137269)
+AM-L a [approuvé la revue de PR](https://github.com/Compliatory/mddlog/pull/131#pullrequestreview-5408137269)
 le 2026-10-04 à 20:47:58 UTC sur `b2b985f03dd0edc43d988fe0264e1ea50cc3d67b`, puis fusionné
 la PR #131 à 20:48:11 UTC. Le commit livré `25881242e5dfc0ba93c6b42a73931b0b7006f51d`
 a le même arbre source que la révision approuvée ; ce constat n'attribue pas une nouvelle
@@ -197,11 +197,11 @@ du dossier réussi, **30/30 tests documentaires réussis** et `git diff --check`
 complète 70/70 unités de #128/#129 reste historique ; aucune nouvelle analyse complète des
 72 unités actuelles n'est déduite de cette analyse ciblée.
 
-La vérification actualisée de `f64161b` dispose aussi d'une [CI complète réussie](https://github.com/ambroise-leclerc/mddlog/actions/runs/37227862078),
+La vérification actualisée de `f64161b` dispose aussi d'une [CI complète réussie](https://github.com/Compliatory/mddlog/actions/runs/37227862078),
 incluant les six lots clang-tidy, consommateurs source/installés et contrôles de frontière.
-Les [builds GCC](https://github.com/ambroise-leclerc/mddlog/actions/runs/37227862024),
-[Windows](https://github.com/ambroise-leclerc/mddlog/actions/runs/37227862047),
-[macOS](https://github.com/ambroise-leclerc/mddlog/actions/runs/37227862135) et
-[sanitizers GCC](https://github.com/ambroise-leclerc/mddlog/actions/runs/37227862066) réussissent.
+Les [builds GCC](https://github.com/Compliatory/mddlog/actions/runs/37227862024),
+[Windows](https://github.com/Compliatory/mddlog/actions/runs/37227862047),
+[macOS](https://github.com/Compliatory/mddlog/actions/runs/37227862135) et
+[sanitizers GCC](https://github.com/Compliatory/mddlog/actions/runs/37227862066) réussissent.
 La reconstruction et le CTest local sur cette tête sont distincts de ces campagnes CI ;
 aucune acceptation mainteneur n'est déduite de leur réussite.

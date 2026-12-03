@@ -1,7 +1,7 @@
 # Releasing mddlog
 
 How a version gets cut, and why each step is a step rather than a habit. This is MduX's procedure
-([`docs/release-process.md`](https://github.com/ambroise-leclerc/MduX/blob/master/docs/release-process.md)),
+([`docs/release-process.md`](https://github.com/Compliatory/MduX/blob/master/docs/release-process.md)),
 adopted by #53 and adapted to what this repository has: mddlog commits no baked artifacts, so MduX's
 re-bake step has no counterpart here, and `README.md`'s `(planned)` markers play the part of MduX's
 roadmap.
