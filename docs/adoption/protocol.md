@@ -3,6 +3,7 @@
 Statut : **gabarit à renseigner**. Aucun consommateur, propriétaire, matériel ni parcours n'est
 désigné ici ; aucune case de [#122](https://github.com/Compliatory/mddlog/issues/122) n'est
 réalisée par ce document. L'application reste dans son dépôt (#103).
+Une première intégration est renseignée dans la [fiche de la pompe simulée](reference-app.md).
 
 ## 1. Identification
 

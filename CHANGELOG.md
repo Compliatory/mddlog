@@ -12,6 +12,11 @@ is a certification, a validation for medical-device use, or a production-readine
 
 ## Unreleased
 
+- Record a first reference integration (a simulated pump in its own repository), its retained
+  observations and limits ([docs/adoption/reference-app.md](docs/adoption/reference-app.md)); no
+  acceptance is recorded (#122).
+- Classify the Clang/libc++ ThreadSanitizer report as an instrumentation limitation (#147).
+
 - Add the reference adoption protocol template for the independent integration of #122
   ([docs/adoption/protocol.md](docs/adoption/protocol.md)); no integration or acceptance is recorded.
 
