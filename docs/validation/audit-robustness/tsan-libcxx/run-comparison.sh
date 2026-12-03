@@ -11,6 +11,8 @@
 set -euo pipefail
 
 output="$(mkdir -p "$1" && cd "$1" && pwd)"
+# Never mix two runs' evidence.
+[[ -z "$(ls -A "$output")" ]] || { echo "output directory is not empty: $output"; exit 1; }
 work="$(mkdir -p "$2" && cd "$2" && pwd)"
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 tag=llvmorg-21.1.8
