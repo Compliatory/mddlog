@@ -156,6 +156,14 @@ jobs:
           sudo chown -R "$(id -u):$(id -g)" build-clang/storage-full-volume
         fi
 
+    # Records the exact floating Clang patch version behind this run (#121).
+    - name: Keep the tested package build record
+      uses: actions/upload-artifact@v4
+      with:
+        name: build-info-linux-clang21-${{ github.sha }}
+        path: 'build-clang/_test_consumer_full/prefix/**/mddlog-build-info.json'
+        if-no-files-found: error
+
     - name: Archive storage campaign evidence
       if: always()
       uses: actions/upload-artifact@v4

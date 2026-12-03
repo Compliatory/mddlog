@@ -16,11 +16,12 @@ candidate jusqu’au gel 1.0 après #122.
 | macOS 15 arm64 | Clang 21.1.8 amont / libc++ (Homebrew `llvm@21`) | 4.3.1 | Release ; Debug ASan/UBSan | installés complet et cœur, sous-répertoire, archive | exact (refus sinon) |
 | Windows x64 | MSVC de l’image `windows-latest` | 4.1.1 | Release | installés complet et cœur, sous-répertoire, archive | version de l’image flottante |
 
+Les jobs Linux Clang 21 et Windows conservent en artefact le `mddlog-build-info.json` du paquet
+testé (rétention limitée de GitHub : à archiver avec les preuves d’une release).
 Les combinaisons à correctif ou image flottants sont **exercées**, non figées. Avant le
-gel 1.0, il faut soit épingler leur version exacte, soit conserver par exécution le
-`mddlog-build-info.json` du paquet testé, que `InstallTreeConsumer` imprime. Le signalement
+gel 1.0, il reste à épingler leur version exacte ou à archiver durablement ce relevé. Le signalement
 TSan de Clang/libc++ ([#147](https://github.com/Compliatory/mddlog/issues/147),
-[source conservée](validation/audit-robustness/tsan-libcxx/README.md)) reste ouvert : ce tuple
+[comparaison conservée](validation/audit-robustness/tsan-libcxx/README.md)) reste ouvert : ce tuple
 n’est pas qualifié pour TSan ; le TSan qualifié est GCC/libstdc++.
 
 Le preset `ninja-clang20-libstdcxx` couvre le plancher Clang et la bibliothèque standard

@@ -74,7 +74,8 @@ admission/durabilité/lecture, impact risque, contrôle concerné, correction ou
 report, vérification et décision du mainteneur. Les GAP du dossier relient les travaux manquants
 à leur issue ; ils ne remplacent pas le suivi détaillé. Aucune anomalie résiduelle ne devient
 acceptable par silence. Pour une vulnérabilité sensible, éviter de publier données exploitables
-ou secrets ; le canal privé et les délais de traitement restent à établir dans GAP-004.
+ou secrets ; le canal privé proposé est décrit dans [SECURITY.md](../../SECURITY.md) ; son acceptation, le
+responsable et les délais de traitement restent à établir dans GAP-004.
 
 ## Acceptation et publication
 
