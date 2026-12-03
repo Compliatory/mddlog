@@ -63,7 +63,9 @@ compile instrumented "$clang" -stdlib=libc++ -nostdinc++ -isystem "$work/runtime
 compile libstdcxx "$gxx"
 
 grep -q "libc++.so.1 => $lib/" "$output/instrumented.ldd.txt" || { echo "instrumented libc++ not loaded"; exit 1; }
-nm -D "$lib/libc++.so.1" | grep -q __tsan_ || { echo "libc++ carries no TSan instrumentation"; exit 1; }
+# Not `grep -q`: it would close the pipe early and pipefail would report nm's SIGPIPE.
+nm -D "$lib/libc++.so.1" | grep __tsan_ > "$output/instrumented.tsan-symbols.txt" \
+    || { echo "libc++ carries no TSan instrumentation"; exit 1; }
 
 : > "$output/summary.txt"
 for variant in packaged instrumented libstdcxx; do
