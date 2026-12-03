@@ -36,7 +36,7 @@ class SourcePackageTest(unittest.TestCase):
         (self.repository / 'tests').mkdir(parents=True)
         (self.repository / 'CMakeLists.txt').write_text('project(mddlog VERSION 1.2.3 LANGUAGES CXX)\n')
         (self.repository / 'tests/CMakeLists.txt').write_text(
-            'CPMAddPackage(\n    NAME SpecLab\n    GITHUB_REPOSITORY ambroise-leclerc/SpecLab\n'
+            'CPMAddPackage(\n    NAME SpecLab\n    GITHUB_REPOSITORY Compliatory/SpecLab\n'
             '    # SpecLab v0.4.0\n    GIT_TAG ' + 'a' * 40 + '\n)\n')
         script = self.repository / 'run.sh'
         script.write_text('#!/bin/sh\n')

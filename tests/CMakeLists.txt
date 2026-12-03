@@ -78,7 +78,7 @@ include(${PROJECT_SOURCE_DIR}/cmake/GovernedChecks.cmake)
 # SpecLab BDD specs
 # ---------------------------------------------------------------------------
 #
-# SpecLab (https://github.com/ambroise-leclerc/SpecLab) provides Given/When/Then specifications
+# SpecLab (https://github.com/Compliatory/SpecLab) provides Given/When/Then specifications
 # without macros, via `import speclab;`. It is a test-only dependency: no library target links it,
 # and mddlog::mddlog's installed interface does not depend on it.
 #
@@ -99,7 +99,7 @@ include(${PROJECT_SOURCE_DIR}/cmake/GovernedChecks.cmake)
 # own compiler-cache configuration.
 CPMAddPackage(
     NAME SpecLab
-    GITHUB_REPOSITORY ambroise-leclerc/SpecLab
+    GITHUB_REPOSITORY Compliatory/SpecLab
     # SpecLab v0.4.0
     GIT_TAG d85c1f74d95a25b2bf2733316149ba7936ed7df6
     OPTIONS

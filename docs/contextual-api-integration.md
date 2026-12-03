@@ -1,7 +1,7 @@
 # Intégration des contextes et revue de lisibilité — #130
 
 Statut : **lot accepté pour le périmètre API et intégration locale de #113**, livré par
-[PR #131](https://github.com/ambroise-leclerc/mddlog/pull/131) sur `develop` à
+[PR #131](https://github.com/Compliatory/mddlog/pull/131) sur `develop` à
 `25881242e5dfc0ba93c6b42a73931b0b7006f51d`.
 La conception ADR-005 est acceptée ; l'acceptation du prototype n'est pas celle de ce lot.
 Campagne initiale du 2026-10-04 sur `c80790fee0e3fda26abc32a44d30504117105046`,
@@ -99,9 +99,10 @@ Le scénario `lifecycle` crée deux composants, chacun avec un anneau diagnostic
 audit de capacité 4, et des identités de flux distinctes. Des chaînes temporaires alimentent
 les factories avant le démarrage ; les liaisons et composants sont copiés dans les producteurs.
 Deux `jthread` produisent pendant qu'un seul consommateur d'application draine les quatre
-anneaux. Un acquittement atomique par producteur organise la prochaine commande à l'extérieur
-du métier ; la méthode d'émission n'attend pas. Le délai de garde arrête l'essai en cas de défaut.
-Les tokens d'arrêt permettent aussi aux producteurs de sortir pendant une exception de l'hôte.
+anneaux. Deux sémaphores par producteur signalent la publication complète et son acquittement
+à l'extérieur du métier ; la méthode d'émission n'attend pas. Chaque attente a un délai de garde
+de dix secondes. Les tokens d'arrêt empêchent une nouvelle commande pendant une exception
+de l'hôte ; une attente déjà engagée reste bornée par son délai.
 
 200 mutations par producteur donnent 400 diagnostics et 800 événements d'audit. Les multiples
 réutilisations des slots vérifient les copies avant acquittement, les séquences propres à
@@ -110,6 +111,13 @@ supposé. Les producteurs sont joints, les derniers drains sont terminés, puis 
 liaisons et destinations sortent de portée dans cet ordre. Les copies conservées par le
 consommateur sont examinées après réutilisation des slots ; aucune vue acquittée n'est utilisée.
 Ce scénario exerce une ordonnance particulière et ne remplace pas #120.
+
+Suivi de PR #153 (#150/#151) : le job Windows avait échoué après 10,60 s dans `lifecycle`.
+La boucle d'attente active avec `yield()` et le délai global de dix secondes sont remplacés
+par les rendez-vous ci-dessus : le test ne fixe plus un débit minimal de 200 échanges sous
+l'ordonnanceur de l'hôte. Les contrôles de comptage, de phases, de liens et de copies restent
+actifs. Le job Windows répète désormais ce scénario vingt fois. Cette correction ultérieure
+ne modifie ni les révisions ni les résultats des campagnes historiques ci-dessous.
 
 ## Critères C de #113
 
@@ -125,7 +133,7 @@ Ce scénario exerce une ordonnance particulière et ne remplace pas #120.
 
 ## Décision de clôture de #113/#127–130
 
-AM-L a [approuvé la revue de PR](https://github.com/ambroise-leclerc/mddlog/pull/131#pullrequestreview-5408137269)
+AM-L a [approuvé la revue de PR](https://github.com/Compliatory/mddlog/pull/131#pullrequestreview-5408137269)
 le 2026-10-04 à 20:47:58 UTC sur `b2b985f03dd0edc43d988fe0264e1ea50cc3d67b`, puis fusionné
 la PR #131 à 20:48:11 UTC. Le commit livré `25881242e5dfc0ba93c6b42a73931b0b7006f51d`
 a le même arbre source que la révision approuvée ; ce constat n'attribue pas une nouvelle
@@ -189,11 +197,11 @@ du dossier réussi, **30/30 tests documentaires réussis** et `git diff --check`
 complète 70/70 unités de #128/#129 reste historique ; aucune nouvelle analyse complète des
 72 unités actuelles n'est déduite de cette analyse ciblée.
 
-La vérification actualisée de `f64161b` dispose aussi d'une [CI complète réussie](https://github.com/ambroise-leclerc/mddlog/actions/runs/37227862078),
+La vérification actualisée de `f64161b` dispose aussi d'une [CI complète réussie](https://github.com/Compliatory/mddlog/actions/runs/37227862078),
 incluant les six lots clang-tidy, consommateurs source/installés et contrôles de frontière.
-Les [builds GCC](https://github.com/ambroise-leclerc/mddlog/actions/runs/37227862024),
-[Windows](https://github.com/ambroise-leclerc/mddlog/actions/runs/37227862047),
-[macOS](https://github.com/ambroise-leclerc/mddlog/actions/runs/37227862135) et
-[sanitizers GCC](https://github.com/ambroise-leclerc/mddlog/actions/runs/37227862066) réussissent.
+Les [builds GCC](https://github.com/Compliatory/mddlog/actions/runs/37227862024),
+[Windows](https://github.com/Compliatory/mddlog/actions/runs/37227862047),
+[macOS](https://github.com/Compliatory/mddlog/actions/runs/37227862135) et
+[sanitizers GCC](https://github.com/Compliatory/mddlog/actions/runs/37227862066) réussissent.
 La reconstruction et le CTest local sur cette tête sont distincts de ces campagnes CI ;
 aucune acceptation mainteneur n'est déduite de leur réussite.

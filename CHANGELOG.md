@@ -12,6 +12,14 @@ is a certification, a validation for medical-device use, or a production-readine
 
 ## Unreleased
 
+- Fix `mddlog::mddlog` failing to compile with Clang on libstdc++ (Clang's Linux default) under
+  warnings-as-errors: `SinkRegistry`'s deliberate use of the deprecated `shared_ptr` atomic free
+  functions is now silenced for Clang too, including clang-cl on MSVC's STL. The core was not
+  affected (#150).
+- Exercise Clang 20 with GCC 16.1's libstdc++ in CI under warnings-as-errors, including the full
+  suite and independent package consumers (#151). The inventory lifecycle example now uses
+  bounded producer/consumer handoffs instead of an aggregate throughput deadline; Windows CI
+  repeats the scenario twenty times (#150).
 - Carry optional host-supplied startup nanoseconds through `AuditInput`, `AuditEvent` and
   `AuditEventOptions`; persist and project them without consuming detail capacity (#154).
 - Add `TimeAvailability::Doubtful` and `RawTime::doubtful(value)`, preserving civil time with

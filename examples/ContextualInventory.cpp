@@ -118,66 +118,74 @@ void refusals() {
 void concurrentLifecycle() {
     constexpr int iterations = 200;
     // One diagnostic and one audit ring per producer, owned before any copied binding or thread.
-    RingLog<4>        firstLog;
-    RingLog<4>        secondLog;
-    AuditRing<4>      firstAudit("inventory-first:boot-4");
-    AuditRing<4>      secondAudit("inventory-second:boot-4");
-    InventoryWorker   first(GovernedBinding(firstLog, diagnosticContext(std::string("first"))),
+    RingLog<4>      firstLog;
+    RingLog<4>      secondLog;
+    AuditRing<4>    firstAudit("inventory-first:boot-4");
+    AuditRing<4>    secondAudit("inventory-second:boot-4");
+    InventoryWorker first(GovernedBinding(firstLog, diagnosticContext(std::string("first"))),
                           AuditBinding(firstAudit, description(), auditContext(std::string("first"))));
-    InventoryWorker   second(GovernedBinding(secondLog, diagnosticContext(std::string("second"))),
+    InventoryWorker second(GovernedBinding(secondLog, diagnosticContext(std::string("second"))),
                            AuditBinding(secondAudit, description(), auditContext(std::string("second"))));
-    std::atomic<int>  firstAcknowledged{0};
-    std::atomic<int>  secondAcknowledged{0};
+    struct Handoff {
+        std::binary_semaphore ready{0};
+        std::binary_semaphore acknowledged{0};
+    };
+    Handoff           firstHandoff;
+    Handoff           secondHandoff;
     std::atomic<bool> stop{false};
     std::atomic<bool> healthy{true};
-    auto              produce = [&](auto worker, std::atomic<int>& acknowledged, const std::stop_token& cancellation) {
+    auto              produce = [&](auto worker, Handoff& handoff, const std::stop_token& cancellation) {
         for (int i = 0; i < iterations && !stop.load() && !cancellation.stop_requested(); ++i) {
             const auto result = worker.apply(1, RawTime::unavailable(), RawTime::unavailable());
             if (!result.changed || !result.outcome || !result.outcome->wasAdmitted() || !result.diagnostic
                 || result.diagnostic->admission() != Admission::Written)
                 healthy.store(false);
             // Application scheduling waits for the consumer; the logging API itself never waits.
-            while (acknowledged.load() <= i && !stop.load() && !cancellation.stop_requested())
-                std::this_thread::yield();
+            handoff.ready.release();
+            if (!handoff.acknowledged.try_acquire_for(std::chrono::seconds(10))) {
+                stop.store(true);
+                break;
+            }
         }
         if (!stop.load() && worker.quantity() != iterations)
             healthy.store(false);
     };
     std::jthread                firstProducer([&](const std::stop_token& cancellation) {
-        produce(first, firstAcknowledged, cancellation);
+        produce(first, firstHandoff, cancellation);
     });
     std::jthread                secondProducer([&](const std::stop_token& cancellation) {
-        produce(second, secondAcknowledged, cancellation);
+        produce(second, secondHandoff, cancellation);
     });
     std::vector<GovernedRecord> diagnostics;
     std::vector<AuditEvent>     events;
-    auto                        consume = [&](auto& log, auto& audit, std::atomic<int>& acknowledged) {
+    auto                        consume = [&](auto& log, auto& audit, Handoff& handoff) {
+        if (!handoff.ready.try_acquire_for(std::chrono::seconds(10))) {
+            stop.store(true);
+            return;
+        }
         const auto diagnosticView = log.drain();
         const auto auditView      = audit.drain();
         if (diagnosticView.size() != 1 || auditView.size() != 2)
-            return;
+            healthy.store(false);
         for (const auto span : {diagnosticView.first(), diagnosticView.second()})
             diagnostics.insert(diagnostics.end(), span.begin(), span.end());
         for (const auto span : {auditView.first(), auditView.second()})
             events.insert(events.end(), span.begin(), span.end());
         if (!log.acknowledge(diagnosticView, diagnosticView.size()) || !audit.acknowledge(auditView, auditView.size()))
             healthy.store(false);
-        acknowledged.fetch_add(1);
+        handoff.acknowledged.release();
     };
-    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
-    while (firstAcknowledged.load() < iterations || secondAcknowledged.load() < iterations) {
-        consume(firstLog, firstAudit, firstAcknowledged);
-        consume(secondLog, secondAudit, secondAcknowledged);
-        if (std::chrono::steady_clock::now() >= deadline) {
-            stop.store(true);
-            break;
-        }
-        std::this_thread::yield();
+    // Bound each stalled handoff, not the total throughput of both scheduled producer threads.
+    for (int i = 0; i < iterations && !stop.load(); ++i) {
+        consume(firstLog, firstAudit, firstHandoff);
+        if (!stop.load())
+            consume(secondLog, secondAudit, secondHandoff);
     }
     // Quiesce producers, finish consumers, discard bindings, then destroy rings. Copies survive ack.
     firstProducer.join();
     secondProducer.join();
-    require(!stop.load() && healthy.load() && diagnostics.size() == 400 && events.size() == 800, "concurrent admission, wrap-around and shutdown");
+    require(!stop.load(), "producer/consumer handoff timed out");
+    require(healthy.load() && diagnostics.size() == 400 && events.size() == 800, "concurrent admission, wrap-around and shutdown");
     std::uint64_t firstSequence  = 0;
     std::uint64_t secondSequence = 0;
     for (const auto& value : events) {

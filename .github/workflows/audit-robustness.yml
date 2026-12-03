@@ -2,7 +2,8 @@ name: Audit Robustness
 
 on:
   pull_request:
-    branches: [develop, master]
+    # '[0-9]+-*' covers stacked pull requests, whose base is another issue branch.
+    branches: [develop, master, '[0-9]+-*']
   push:
     branches: [develop, master]
   workflow_dispatch:
