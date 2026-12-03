@@ -92,3 +92,23 @@ Contraintes constatées par les consommateurs indépendants de ce lot :
 de l’outil s’appelle alors `mddlog_audit` dans l’arbre et `mddlog::audit_tool` une fois installé.
 Les exigences de générateur, de porte `import std` et d’extensions sont identiques, et les
 refus de compilateur de `CMakeLists.txt` s’appliquent au moment de la configuration.
+
+Le projet parent fixe, **avant son `project()`** (donc avant l’activation de CXX) :
+
+```cmake
+if(CMAKE_VERSION VERSION_GREATER_EQUAL "4.3")
+    set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD "451f2fe2-a8a2-47c3-bc32-94786d8fc91b")
+else()
+    set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD "d0edc3af-4c50-42ea-a356-e2862fe7a444")
+endif()
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_EXTENSIONS OFF)
+```
+
+Un répertoire de build configuré sans ces réglages garde sa détection en cache : repartez d’un
+répertoire neuf. Quand le parent a déjà activé CXX, mddlog refuse à la configuration
+(`cmake/CheckParentProject.cmake`, hors MSVC) une détection sans `import std` utilisable et,
+avec Clang, des extensions GNU restées actives ; le message nomme le réglage manquant. Ces refus
+sont exercés par le test `build.source.parent-refusals`, le parcours accepté par
+`SourceSubdirectoryConsumer` et `SourceArchiveConsumer`. Des réglages écrits après `project()`
+mais avant `add_subdirectory` ne sont pas tous détectables : respectez l’ordre ci-dessus.
