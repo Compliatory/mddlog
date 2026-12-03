@@ -470,14 +470,14 @@ if(MDDLOG_BUILD_TESTS)
         add_test(NAME build.source.parent-refusals
             COMMAND "${CMAKE_COMMAND}"
             -D "BUILD_DIR=${CMAKE_BINARY_DIR}"
-            -D "SOURCE_DIR=${CMAKE_SOURCE_DIR}"
+            -D "SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
             -D "CXX_COMPILER=${CMAKE_CXX_COMPILER}"
             -D "CXX_COMPILER_ID=${CMAKE_CXX_COMPILER_ID}"
             -D "CXX_FLAGS=${CMAKE_CXX_FLAGS}"
             -D "STDLIB_MODULES_JSON=${CMAKE_CXX_STDLIB_MODULES_JSON}"
             -D "OSX_SYSROOT=${CMAKE_OSX_SYSROOT}"
             -D "GENERATOR=${CMAKE_GENERATOR}"
-            -P "${CMAKE_SOURCE_DIR}/cmake/TestParentProjectRefusals.cmake"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/TestParentProjectRefusals.cmake"
         )
         set_tests_properties(build.source.parent-refusals PROPERTIES LABELS "build;consumer" TIMEOUT 600)
     endif()
