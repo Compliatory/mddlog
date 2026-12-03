@@ -38,7 +38,9 @@ git clone --quiet --depth 1 --branch "$tag" https://github.com/llvm/llvm-project
 configure=(cmake -G Ninja -S "$work/llvm-project/runtimes" -B "$work/runtimes"
     "-DLLVM_ENABLE_RUNTIMES=libcxx;libcxxabi;libunwind"
     "-DCMAKE_C_COMPILER=$clang_c" "-DCMAKE_CXX_COMPILER=$clang"
-    -DCMAKE_BUILD_TYPE=RelWithDebInfo -DLLVM_USE_SANITIZER=Thread)
+    -DCMAKE_BUILD_TYPE=RelWithDebInfo -DLLVM_USE_SANITIZER=Thread
+    -DLIBCXX_INCLUDE_TESTS=OFF -DLIBCXX_INCLUDE_BENCHMARKS=OFF -DLIBCXXABI_INCLUDE_TESTS=OFF
+    -DLIBUNWIND_INCLUDE_TESTS=OFF)
 printf '%q ' "${configure[@]}" > "$output/commands.txt"
 echo >> "$output/commands.txt"
 "${configure[@]}" > "$work/configure.log" 2>&1 || { cat "$work/configure.log"; exit 1; }
