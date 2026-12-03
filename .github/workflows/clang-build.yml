@@ -4,7 +4,8 @@ on:
   push:
     branches: [ master, develop ]
   pull_request:
-    branches: [ master, develop ]
+    # '[0-9]+-*' covers stacked pull requests, whose base is another issue branch.
+    branches: [ master, develop, '[0-9]+-*' ]
     # Markdown changes nothing this workflow builds or tests; pushes to develop/master still run.
     paths-ignore: [ '**.md' ]
   workflow_dispatch:
