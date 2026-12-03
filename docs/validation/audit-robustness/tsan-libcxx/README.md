@@ -23,9 +23,9 @@ TSAN_OPTIONS=halt_on_error=1 /tmp/mddlog-tsan-libcxx-repro
 
 La reproduction avec libc++ instrumentée et les contrôles sur le même hôte sont conservés dans
 le [jeu du 3 décembre 2026](2026-12-03/README.md), reproductible par
-[`run-comparison.sh`](run-comparison.sh). Le classement qui y est proposé et son incidence sur la
-matrice #121 et la candidate #122 restent à décider par le mainteneur avant toute qualification
-de ce tuple. Aucune suppression globale ni qualification implicite.
+[`run-comparison.sh`](run-comparison.sh). Le 3 décembre 2026, le mainteneur a classé le
+signalement en **limitation d'instrumentation** ; la décision, sa portée et ses réserves sont
+consignées avec ce jeu. Aucune suppression globale ni qualification implicite.
 
 #118 a remplacé ce mécanisme du logger par une condition de complétion. Le TSan
 GCC de la révision livrée par #146 passe ; son log est conservé dans le
