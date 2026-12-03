@@ -21,6 +21,15 @@ gxx="${GXX:-g++}"
 export TSAN_OPTIONS=halt_on_error=1
 
 git clone --quiet --depth 1 --branch "$tag" https://github.com/llvm/llvm-project.git "$work/llvm-project"
+
+# The two libc++ variants must differ by instrumentation, not by sources: apt.llvm.org versions
+# carry the commit they were built from, which has to be the tag's.
+packaged_version="$(dpkg-query -W -f='${Version}' libc++1-21)"
+source_commit="$(git -C "$work/llvm-project" rev-parse HEAD)"
+[[ "$packaged_version" == *"+${source_commit:0:12}-"* ]] || {
+    echo "packaged libc++ $packaged_version was not built from $tag ($source_commit)"
+    exit 1
+}
 {
     echo "date_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     echo "repro_sha256=$(sha256sum "$here/Repro.cpp" | cut -d' ' -f1)"
