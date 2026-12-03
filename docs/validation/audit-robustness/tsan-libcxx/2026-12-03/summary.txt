@@ -1,0 +1,33 @@
+packaged run=1 exit=0
+packaged run=2 exit=0
+packaged run=3 exit=66
+packaged run=4 exit=66
+packaged run=5 exit=66
+packaged run=6 exit=66
+packaged run=7 exit=0
+packaged run=8 exit=66
+packaged run=9 exit=66
+packaged run=10 exit=0
+packaged tsan-reports=6/10
+instrumented run=1 exit=0
+instrumented run=2 exit=0
+instrumented run=3 exit=0
+instrumented run=4 exit=0
+instrumented run=5 exit=0
+instrumented run=6 exit=0
+instrumented run=7 exit=0
+instrumented run=8 exit=0
+instrumented run=9 exit=0
+instrumented run=10 exit=0
+instrumented tsan-reports=0/10
+libstdcxx run=1 exit=0
+libstdcxx run=2 exit=0
+libstdcxx run=3 exit=0
+libstdcxx run=4 exit=0
+libstdcxx run=5 exit=0
+libstdcxx run=6 exit=0
+libstdcxx run=7 exit=0
+libstdcxx run=8 exit=0
+libstdcxx run=9 exit=0
+libstdcxx run=10 exit=0
+libstdcxx tsan-reports=0/10

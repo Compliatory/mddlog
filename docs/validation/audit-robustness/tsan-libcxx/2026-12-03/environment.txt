@@ -1,0 +1,36 @@
+date_utc=2026-12-03T08:57:21Z
+repro_sha256=b8cd59a3642d1043b60249c2a4be017a5e68e3a87d53af4186cae68023605a5a
+kernel=Linux 7.0.0-1020-azure x86_64
+vm_mmap_rnd_bits=32
+llvm_source_tag=llvmorg-21.1.8
+llvm_source_commit=2078da43e25a4623cab2d0d60decddf709aaea28
+TSAN_OPTIONS=halt_on_error=1
+runs_per_variant=10
+Debian clang version 21.1.8 (++20251221033036+2078da43e25a-1~exp1~20251221153213.50)
+Target: x86_64-pc-linux-gnu
+Thread model: posix
+InstalledDir: /usr/lib/llvm-21/bin
+g++ (GCC) 16.1.0
+Copyright (C) 2026 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+cmake version 3.31.6
+
+CMake suite maintained and supported by Kitware (kitware.com/cmake).
+clang-21 1:21.1.8~++20251221033036+2078da43e25a-1~exp1~20251221153213.50
+libc++-21-dev 1:21.1.8~++20251221033036+2078da43e25a-1~exp1~20251221153213.50
+libc++-x.y 
+libc++-x.y-dev 
+libc++1 1:21.1.8~++20251221033036+2078da43e25a-1~exp1~20251221153213.50
+libc++1-14 
+libc++1-19 
+libc++1-21 
+libc++abi-21-dev 1:21.1.8~++20251221033036+2078da43e25a-1~exp1~20251221153213.50
+libc++abi-dev 
+libc++abi-x.y 
+libc++abi-x.y-dev 
+libc++abi1 1:21.1.8~++20251221033036+2078da43e25a-1~exp1~20251221153213.50
+libc++abi1-14 
+libc++abi1-19 
+libc++abi1-21 
