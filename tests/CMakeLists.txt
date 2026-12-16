@@ -30,8 +30,9 @@ add_test(NAME SourceTreeCoreConsumer COMMAND mddlog_core_source_consumer)
 set_tests_properties(SourceTreeCoreConsumer PROPERTIES LABELS "build;core")
 
 # Issue #5's build/cache work: ccache does not model C++20 named-module dependencies. The
-# classifier test is always present and pins the fail-closed response-file parser. The integration
-# test needs real ccache and Clang's explicit BMI paths, so it only registers on that combination.
+# classifier test is always present and pins the fail-closed response-file parser and the cache
+# identification. The integration test needs a real cache that keys imported BMIs: cppmcache with
+# any compiler, or ccache with Clang's explicit BMI paths.
 add_test(NAME build.cache.classifier
     COMMAND ${CMAKE_COMMAND}
         -DSOURCE_DIR=${CMAKE_SOURCE_DIR}
@@ -52,9 +53,10 @@ if(GIT_FOUND)
     set_tests_properties(build.package.buildInfoRevision PROPERTIES LABELS "build" TIMEOUT 300)
 endif()
 
-if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND
-   MDDLOG_CACHE_KIND STREQUAL "ccache" AND
-   MDDLOG_CACHE_CAN_HASH_BMIS)
+if(MDDLOG_CACHE_KIND STREQUAL "cppmcache" OR
+   (CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND
+    MDDLOG_CACHE_KIND STREQUAL "ccache" AND
+    MDDLOG_CACHE_CAN_HASH_BMIS))
     add_test(NAME build.cache.namedModuleIntegrity
         COMMAND ${CMAKE_COMMAND}
             -DSOURCE_DIR=${CMAKE_SOURCE_DIR}
@@ -62,13 +64,15 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND
             -DCXX_COMPILER=${CMAKE_CXX_COMPILER}
             -DGENERATOR=${CMAKE_GENERATOR}
             -DCACHE_BINARY=${MDDLOG_CACHE_BINARY}
+            -DCACHE_KIND=${MDDLOG_CACHE_KIND}
             "-DCXX_FLAGS=${CMAKE_CXX_FLAGS}"
             "-DEXE_LINKER_FLAGS=${CMAKE_EXE_LINKER_FLAGS}"
             -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/CompilerCacheIntegrityTest.cmake)
     set_tests_properties(build.cache.namedModuleIntegrity PROPERTIES LABELS "build" TIMEOUT 120)
 else()
     message(STATUS
-        "build.cache.namedModuleIntegrity not registered: it requires Clang and ccache 4.8+; "
+        "build.cache.namedModuleIntegrity not registered: it requires cppmcache 0.7.0+, or Clang "
+        "and ccache 4.8+; "
         "build.cache.classifier still verifies fail-closed module-map handling")
 endif()
 

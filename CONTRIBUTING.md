@@ -175,6 +175,26 @@ scripts/run-clang-tidy.sh build-clang
   `tests/.clang-tidy` and `examples/.clang-tidy` (inheriting the root config) turn off only the two
   magic-number checks there, because scenario data are literals; `include/` keeps them.
 
+## Compiler cache
+
+`ENABLE_CACHE` (on by default) puts a compiler cache in front of the build. With the default
+`CACHE_OPTION=auto`, [cppmcache](https://github.com/ambroise-leclerc/cppmcache) 0.7.0 or later is
+used when it is on the `PATH`, and ccache otherwise:
+
+- **cppmcache** restores the object and the BMI of a module interface, and the units that import it.
+  Install the archive of your platform from its
+  [releases](https://github.com/ambroise-leclerc/cppmcache/releases/tag/v0.7.0) and check it
+  (`gh attestation verify <archive> --repo ambroise-leclerc/cppmcache`). With MSVC, a Debug build is
+  only cached with `-DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded`.
+- **ccache** does not model named modules: `cmake/Cache.cmake` compiles module providers directly.
+
+`CACHE_OPTION=cppmcache|ccache|sccache` or `CACHE_BINARY=<path>` select one, `ENABLE_CACHE=OFF`
+none. With `ENABLE_CACHE=ON`, a cache that is found replaces any `CMAKE_CXX_COMPILER_LAUNCHER`; to
+use a launcher of your own, set `ENABLE_CACHE=OFF`.
+`build.cache.namedModuleIntegrity` checks that the selected cache does not serve a stale object
+after a module interface changes. A cache is a development and CI tool: it is not part of the
+library, and release verification is built without it.
+
 ## Development file
 
 [The software development file](software_development_file/README.md) documents the component
