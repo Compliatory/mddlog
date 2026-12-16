@@ -404,15 +404,6 @@ if(MDDLOG_BUILD_TESTS)
     if(Python3_Interpreter_FOUND AND GIT_FOUND AND EXISTS "${CMAKE_SOURCE_DIR}/.git")
         list(APPEND _mddlog_consumer_kinds archive)
     endif()
-    # A compiler launcher mddlog did not choose is handed to the consumers in a preload file: as a
-    # test argument its generator expressions would be evaluated here, outside any target.
-    set(_mddlog_consumer_launcher_file "")
-    if(MDDLOG_CACHE_KIND STREQUAL "disabled" AND CMAKE_CXX_COMPILER_LAUNCHER)
-        set(_mddlog_consumer_launcher_file "${CMAKE_CURRENT_BINARY_DIR}/mddlog-consumer-launcher.cmake")
-        file(WRITE "${_mddlog_consumer_launcher_file}"
-            "set(CMAKE_CXX_COMPILER_LAUNCHER [==[${CMAKE_CXX_COMPILER_LAUNCHER}]==] CACHE STRING \"\" FORCE)\n")
-    endif()
-
     foreach(_mddlog_consumer_kind IN LISTS _mddlog_consumer_kinds)
         set(_mddlog_consumer_test_full InstallTreeConsumer)
         set(_mddlog_consumer_test_core InstallTreeCoreConsumer)
@@ -445,7 +436,6 @@ if(MDDLOG_BUILD_TESTS)
             -D "CACHE_KIND=${MDDLOG_CACHE_KIND}"
             -D "CACHE_OPTION=${CACHE_OPTION}"
             -D "CACHE_BINARY=${MDDLOG_CACHE_BINARY}"
-            -D "LAUNCHER_PRELOAD=${_mddlog_consumer_launcher_file}"
             -D "PYTHON=${Python3_EXECUTABLE}"
             -P "${CMAKE_SOURCE_DIR}/cmake/TestInstallConsumer.cmake"
         )
@@ -457,7 +447,6 @@ if(MDDLOG_BUILD_TESTS)
         endif()
     endforeach()
     unset(_mddlog_consumer_kinds)
-    unset(_mddlog_consumer_launcher_file)
 
     # Configure-time refusals of the installed package. OTHER_CXX_COMPILER is optional: set
     # MDDLOG_TEST_OTHER_CXX_COMPILER to a second compiler to also check the toolchain refusal.

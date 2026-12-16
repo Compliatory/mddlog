@@ -13,8 +13,7 @@
 # Run via: cmake -D BUILD_DIR=... -D CXX_COMPILER=... -D GENERATOR=...
 #              -D EXPECTED_VERSION=... -D SOURCE_DIR=... -D CONSUMER_KIND=full|core|source|archive
 #              [-D CONFIG=<configuration under test>] [-D FILE_STORAGE=ON|OFF] [-D AUDIT_TOOL=ON|OFF]
-#              [-D PYTHON=<interpreter, for archive>] [-D LAUNCHER_PRELOAD=<this build's launcher, as -C file>]
-#              [-D CACHE_KIND=... -D CACHE_OPTION=... -D CACHE_BINARY=...]
+#              [-D PYTHON=<interpreter, for archive>] [-D CACHE_KIND=... -D CACHE_OPTION=... -D CACHE_BINARY=...]
 #              -P TestInstallConsumer.cmake
 # (see the consumer add_test() calls in the top-level CMakeLists.txt)
 
@@ -150,13 +149,10 @@ if(NOT consumer_config STREQUAL "")
     list(APPEND consumer_toolchain_arguments "-DCMAKE_BUILD_TYPE=${consumer_config}")
 endif()
 
-# Never the environment's launcher, which CMake's compiler probes would read too: the one this build
-# was given (a preload file written by it), or none. A cache that mddlog resolved is selected again
-# by the source consumers themselves (above).
+# The consumers are independent projects: they take no compiler launcher from this build or from the
+# environment (which CMake's compiler probes would read too). Only a cache that mddlog resolved is
+# selected again, by the source consumers themselves (above).
 unset(ENV{CMAKE_CXX_COMPILER_LAUNCHER})
-if(LAUNCHER_PRELOAD)
-    list(APPEND mode_arguments -C "${LAUNCHER_PRELOAD}")
-endif()
 
 set(consumer_profile_arguments "-DMDDLOG_CONSUMER_PROFILE=${profile}"
     "-DMDDLOG_CONSUMER_EXPECTED_VERSION=${EXPECTED_VERSION}")
