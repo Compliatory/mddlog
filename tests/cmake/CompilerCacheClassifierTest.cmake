@@ -10,6 +10,7 @@ include("${SOURCE_DIR}/cmake/MddlogCompilerCache.cmake")
 foreach(case
         "cppmcache version 0.7.0\n|cppmcache|0.7.0"
         "ccache version 4.11.3\nFeatures: file-storage\n|ccache|4.11.3"
+        "cppmcache version 0.7.0-rc.1\n|cppmcache|0.7.0-rc.1"
         "sccache 0.10.0\n|other|"
         "not-cppmcache version 9.9\n|other|")
     string(REPLACE "|" ";" fields "${case}")
@@ -30,6 +31,7 @@ endforeach()
 foreach(case
         "cppmcache|cppmcache|0.7.0|ON"
         "cppmcache|cppmcache|0.6.0|OFF"
+        "cppmcache|cppmcache|0.7.0-rc.1|OFF"
         "cppmcache|other|none|OFF"
         "cppmcache|ccache|4.11.3|OFF"
         "ccache|ccache|4.11.3|ON"

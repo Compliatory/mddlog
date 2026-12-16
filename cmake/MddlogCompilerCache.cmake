@@ -8,9 +8,13 @@ set(MDDLOG_CPPMCACHE_MINIMUM_VERSION "0.7.0")
 function(mddlog_parse_cache_banner banner out_kind out_version)
     set(kind "other")
     set(version "")
-    if(banner MATCHES "(^|\n)(cppmcache|ccache) version ([0-9]+(\\.[0-9]+)+)")
+    if(banner MATCHES "(^|\n)(cppmcache|ccache) version ([0-9]+(\\.[0-9]+)+)([^ \t\r\n]*)")
         set(kind "${CMAKE_MATCH_2}")
         set(version "${CMAKE_MATCH_3}")
+        # Keep a cppmcache suffix (a pre-release, say): it is not the release it names.
+        if(kind STREQUAL "cppmcache")
+            string(APPEND version "${CMAKE_MATCH_5}")
+        endif()
     endif()
     set("${out_kind}" "${kind}" PARENT_SCOPE)
     set("${out_version}" "${version}" PARENT_SCOPE)
@@ -23,6 +27,7 @@ function(mddlog_cache_is_usable name kind version out_usable)
     set(usable ON)
     if((name STREQUAL "cppmcache" OR kind STREQUAL "cppmcache") AND
        NOT (kind STREQUAL "cppmcache" AND
+            version MATCHES "^[0-9]+(\\.[0-9]+)+$" AND
             version VERSION_GREATER_EQUAL MDDLOG_CPPMCACHE_MINIMUM_VERSION))
         set(usable OFF)
     endif()
