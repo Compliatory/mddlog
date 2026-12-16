@@ -80,7 +80,9 @@ jobs:
       run: cmake --build --preset ninja-clang20-libstdcxx
 
     - name: Verify cppmcache invalidates named-module consumers
-      run: ctest --preset ninja-clang20-libstdcxx -R '^build\.cache\.namedModuleIntegrity$' -V --no-tests=error
+      run: |
+        grep -x 'MDDLOG_CACHE_KIND:INTERNAL=cppmcache' build-clang20-libstdcxx/CMakeCache.txt
+        ctest --preset ninja-clang20-libstdcxx -R '^build\.cache\.namedModuleIntegrity$' -V --no-tests=error
 
     - name: Verify governed boundary and negative controls
       run: ctest --preset ninja-clang20-libstdcxx -L governed --verbose --no-tests=error --timeout 120
@@ -188,7 +190,9 @@ jobs:
     # a cache hit for the unchanged consumer. Kept as a named step with --no-tests=error so losing
     # the registration cannot masquerade as a green run.
     - name: Verify cppmcache invalidates named-module consumers
-      run: ctest --preset ninja-clang -R '^build\.cache\.namedModuleIntegrity$' -V --no-tests=error
+      run: |
+        grep -x 'MDDLOG_CACHE_KIND:INTERNAL=cppmcache' build-clang/CMakeCache.txt
+        ctest --preset ninja-clang -R '^build\.cache\.namedModuleIntegrity$' -V --no-tests=error
 
     # The fallback keeps its own guards (cmake/MddlogCompilerCacheLauncher.cmake): same scenario.
     - name: Verify the ccache fallback invalidates named-module consumers

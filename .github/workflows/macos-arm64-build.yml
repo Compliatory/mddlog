@@ -73,7 +73,9 @@ jobs:
       run: ctest --preset ninja-macos-clang -LE governed --parallel --output-on-failure --no-tests=error --timeout 120
 
     - name: Verify cppmcache invalidates named-module consumers
-      run: ctest --preset ninja-macos-clang -R '^build\.cache\.namedModuleIntegrity$' -V --no-tests=error
+      run: |
+        grep -x 'MDDLOG_CACHE_KIND:INTERNAL=cppmcache' build-macos-clang/CMakeCache.txt
+        ctest --preset ninja-macos-clang -R '^build\.cache\.namedModuleIntegrity$' -V --no-tests=error
 
     - name: Configure ASan and UBSan
       run: |
