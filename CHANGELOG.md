@@ -12,6 +12,10 @@ is a certification, a validation for medical-device use, or a production-readine
 
 ## Unreleased
 
+- Update the tooling: CI uses CMake 4.3.1 on every leg (Linux GCC and Windows were on 4.1.1),
+  Ninja 1.13.2 on Windows, current majors of the GitHub actions and CPM.cmake 0.43.2. The Linux
+  Clang 21 jobs run on ubuntu-24.04 and take libc++ headers and runtime from the same apt.llvm.org
+  release (#163).
 - Record a first reference integration (a simulated pump in its own repository), its retained
   observations and limits ([docs/adoption/reference-app.md](docs/adoption/reference-app.md)); no
   acceptance is recorded (#122).

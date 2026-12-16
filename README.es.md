@@ -216,8 +216,8 @@ Configuraciones de la CI ([matriz detallada](docs/compatibility-matrix.md)):
 
 | Plataforma | Compilador y biblioteca estándar | CMake |
 | --- | --- | --- |
-| Windows x64 | MSVC 19.40+ | 4.1.1 |
-| Linux x86_64 | GCC 16.1.0 / libstdc++ | 4.1.1 |
+| Windows x64 | MSVC 19.40+ | 4.3.1 |
+| Linux x86_64 | GCC 16.1.0 / libstdc++ | 4.3.1 |
 | Linux x86_64 | Clang 21 de origen / libc++ | 4.3.1 |
 | macOS arm64 | Clang 21.1.8 de origen / libc++ | 4.3.1 |
 

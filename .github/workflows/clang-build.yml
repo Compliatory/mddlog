@@ -30,7 +30,7 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         persist-credentials: false
 
@@ -90,11 +90,11 @@ jobs:
 
   clang-build:
     name: Linux (Clang 21, libc++)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         persist-credentials: false
 
@@ -158,7 +158,7 @@ jobs:
 
     # Records the exact floating Clang patch version behind this run (#121).
     - name: Keep the tested package build record
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: build-info-linux-clang21-${{ github.sha }}
         path: 'build-clang/_test_consumer_full/prefix/**/mddlog-build-info.json'
@@ -166,7 +166,7 @@ jobs:
 
     - name: Archive storage campaign evidence
       if: always()
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: file-storage-campaign-${{ github.sha }}
         path: |
@@ -196,7 +196,7 @@ jobs:
 
   clang-tidy:
     name: clang-tidy 21 (shard ${{ matrix.shard }}/6)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -204,7 +204,7 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         persist-credentials: false
 
@@ -237,11 +237,11 @@ jobs:
     # instrumentation differs from libstdc++'s, so this is not redundant with sanitizers.yml's
     # GCC 16.1 Debug leg.
     name: Linux (Clang 21, libc++, ASan + UBSan)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         persist-credentials: false
 
