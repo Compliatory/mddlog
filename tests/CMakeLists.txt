@@ -296,6 +296,12 @@ if(MDDLOG_BUILD_AUDIT_TOOLS)
         --reference $<TARGET_FILE:mddlog_audit_tool_reference>
         --corpus ${PROJECT_SOURCE_DIR}/tests/archives/audit-export/v0.3.0.json)
     set_tests_properties(audit.tools.v0.3.0 PROPERTIES LABELS "audit;integration;robustness" TIMEOUT 60)
+    add_test(NAME audit.tools.v0.4.0 COMMAND ${Python3_EXECUTABLE}
+        ${PROJECT_SOURCE_DIR}/scripts/run-audit-tools.py
+        --cli $<TARGET_FILE:mddlog_audit>
+        --reference $<TARGET_FILE:mddlog_audit_tool_reference>
+        --corpus ${PROJECT_SOURCE_DIR}/tests/archives/audit-export/v0.4.0.json)
+    set_tests_properties(audit.tools.v0.4.0 PROPERTIES LABELS "audit;integration;robustness" TIMEOUT 60)
 endif()
 
 # The migration guide's compiled before/after examples (#121), also run by every package consumer.

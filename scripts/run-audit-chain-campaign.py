@@ -186,7 +186,8 @@ def main():
                                                 'tests/spec/AuditChainCampaign.cpp', 'scripts/run-witness-deployment.py',
                                                 'scripts/run-audit-tools.py',
                                                 'tests/archives/audit-export/GenerateV02.cpp',
-                                                'tests/archives/audit-export/GenerateV03.cpp')}
+                                                'tests/archives/audit-export/GenerateV03.cpp',
+                                                'tests/archives/audit-export/GenerateV04.cpp')}
         report['build'] = robustness.build_metadata(worker)
         report['binary_sha256'] = hashlib.sha256(worker.read_bytes()).hexdigest()
         for seed in range(args.seed, args.seed + args.seeds):
