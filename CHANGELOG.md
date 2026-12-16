@@ -10,7 +10,7 @@ is a certification, a validation for medical-device use, or a production-readine
 
 ---
 
-## 0.4.0 — 16 December 2026
+## 0.4.0 — 17 December 2026
 
 Operability release towards 1.0: a Linux file storage adapter, an independent witness, a
 centralized audit service, bounded reading and diagnostics, a versioned audit command-line tool,
