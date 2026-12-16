@@ -93,10 +93,16 @@ if(NOT mddlog_resolved_cache_binary)
 endif()
 
 if(CACHE_BINARY)
-    mddlog_cache_is_usable("" "${mddlog_cache_kind}" "${mddlog_cache_version}" mddlog_cache_usable)
+    # The override is held to what its option or its name claims; any other executable is custom.
+    set(mddlog_cache_name "${CACHE_OPTION}")
+    if(NOT mddlog_cache_name STREQUAL "cppmcache")
+        get_filename_component(mddlog_cache_name "${CACHE_BINARY}" NAME_WE)
+    endif()
+    mddlog_cache_is_usable("${mddlog_cache_name}" "${mddlog_cache_kind}" "${mddlog_cache_version}"
+        mddlog_cache_usable)
     if(NOT mddlog_cache_usable)
         message(WARNING
-            "cppmcache ${mddlog_cache_version} is older than ${MDDLOG_CPPMCACHE_MINIMUM_VERSION}. Not using it")
+            "${CACHE_BINARY} does not answer as cppmcache ${MDDLOG_CPPMCACHE_MINIMUM_VERSION} or later. Not using it")
         return()
     endif()
 endif()

@@ -13,7 +13,7 @@
 # Run via: cmake -D BUILD_DIR=... -D CXX_COMPILER=... -D GENERATOR=...
 #              -D EXPECTED_VERSION=... -D SOURCE_DIR=... -D CONSUMER_KIND=full|core|source|archive
 #              [-D CONFIG=<configuration under test>] [-D FILE_STORAGE=ON|OFF] [-D AUDIT_TOOL=ON|OFF]
-#              [-D PYTHON=<interpreter, for archive>]
+#              [-D PYTHON=<interpreter, for archive>] [-D ENABLE_CACHE=ON|OFF]
 #              -P TestInstallConsumer.cmake
 # (see the consumer add_test() calls in the top-level CMakeLists.txt)
 
@@ -122,6 +122,10 @@ else()
         endif()
     endif()
     list(APPEND mode_arguments -DMDDLOG_CONSUMER_MODE=source "-DMDDLOG_SOURCE_DIR=${source_tree}")
+    # These consumers compile the library itself: they cache it only if this build does.
+    if(DEFINED ENABLE_CACHE)
+        list(APPEND mode_arguments "-DENABLE_CACHE=${ENABLE_CACHE}")
+    endif()
 endif()
 
 set(consumer_toolchain_arguments)

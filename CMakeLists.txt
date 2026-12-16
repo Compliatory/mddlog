@@ -433,6 +433,7 @@ if(MDDLOG_BUILD_TESTS)
             -D "CONSUMER_KIND=${_mddlog_consumer_kind}"
             -D "FILE_STORAGE=${MDDLOG_BUILD_FILE_STORAGE}"
             -D "AUDIT_TOOL=${MDDLOG_BUILD_AUDIT_TOOLS}"
+            -D "ENABLE_CACHE=${ENABLE_CACHE}"
             -D "PYTHON=${Python3_EXECUTABLE}"
             -P "${CMAKE_SOURCE_DIR}/cmake/TestInstallConsumer.cmake"
         )
