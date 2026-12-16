@@ -34,16 +34,6 @@ function(mddlog_cache_is_usable name kind version out_usable)
     set("${out_usable}" "${usable}" PARENT_SCOPE)
 endfunction()
 
-# The cache without named-module support ("ccache" or "sccache") that a compiler launcher runs,
-# alone, with arguments or inside a generator expression; empty for any other launcher.
-function(mddlog_launcher_module_unaware_cache launcher out_name)
-    set(name "")
-    if(launcher MATCHES "(^|[;/\\\\:=])(s?ccache)(\\.exe)?($|[;>])")
-        set(name "${CMAKE_MATCH_2}")
-    endif()
-    set("${out_name}" "${name}" PARENT_SCOPE)
-endfunction()
-
 # Classify a Clang CMake module-map response file. Only a list composed entirely of imported BMI
 # arguments is cacheable. Provider output or any syntax this project does not understand fails
 # closed, because a missed cache opportunity is preferable to an object built against a stale BMI.

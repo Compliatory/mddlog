@@ -21,26 +21,6 @@ if(NOT ENABLE_CACHE)
     return()
 endif()
 
-# A launcher chosen by the user or by a parent project is theirs: do not replace it. ccache and
-# sccache are the exception: used bare they would serve objects built against a stale module
-# interface, so they are selected here and get the guards below.
-if(CMAKE_CXX_COMPILER_LAUNCHER)
-    mddlog_launcher_module_unaware_cache("${CMAKE_CXX_COMPILER_LAUNCHER}" mddlog_launcher_cache)
-    if(NOT mddlog_launcher_cache)
-        message(STATUS
-            "Compiler launcher already set to '${CMAKE_CXX_COMPILER_LAUNCHER}'; mddlog adds no compiler cache")
-        return()
-    endif()
-    message(STATUS
-        "Compiler launcher '${CMAKE_CXX_COMPILER_LAUNCHER}' runs ${mddlog_launcher_cache}: replaced by mddlog's guarded ${mddlog_launcher_cache}")
-    set(CACHE_OPTION "${mddlog_launcher_cache}")
-    # A plain path names the executable to guard; a name or a longer command is searched instead.
-    if(NOT CACHE_BINARY AND IS_ABSOLUTE "${CMAKE_CXX_COMPILER_LAUNCHER}" AND
-       EXISTS "${CMAKE_CXX_COMPILER_LAUNCHER}")
-        set(CACHE_BINARY "${CMAKE_CXX_COMPILER_LAUNCHER}")
-    endif()
-endif()
-
 if(CACHE_OPTION_INDEX EQUAL -1)
     message(STATUS
         "Using custom compiler cache system: '${CACHE_OPTION}', explicitly supported entries are ${CACHE_OPTION_VALUES}")
