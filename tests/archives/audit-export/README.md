@@ -69,3 +69,21 @@ package and a legacy file directory. They require anchored coverage, exact produ
 count/order and canonical version, and show the file-only inspection as unanchored.
 The chain supervisor runs both when its CLI/reference options are supplied. The four
 `real-v02-*`/`real-v03-*` fuzz seeds reproduce these two corpora byte for byte.
+
+## Original v0.4 audit corpus
+
+`v0.4.0.json` was produced on 2026-12-16 from the v0.4.0 release branch at revision
+`75b0c2e442233114ff2cab1b6bf4933407047a10` (the version commit; it has the library sources
+of the release), with [GenerateV04.cpp](GenerateV04.cpp) as an external consumer of the
+`git archive` of that revision. Toolchain: macOS arm64, LLVM/libc++ 21.1.8 against the
+macOS 26 SDK, CMake 4.3.1, Ninja 1.13.2, preset `ninja-macos-clang` with examples and tests
+OFF. It holds a closed ledger and five producer events in canonical version 2, with a
+doubtful civil time and startup nanoseconds; layout and anchor versions are 1. It uses
+InMemoryStorageMedium and InMemoryAnchorProvider: no hardware durability and no authentic
+external witness.
+
+Regenerate as for v0.3.0, from that revision, with `GenerateV04.cpp` and the preset above.
+
+Fixture SHA-256: `56cb26bd17f4dd1ca204e55e674f685d61e311d15064acfc358b8687f25aaecd`.
+
+`audit.tools.v0.4.0` replays these bytes on Linux, as the v0.2 and v0.3 tests do for theirs.

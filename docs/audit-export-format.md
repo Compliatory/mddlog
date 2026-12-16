@@ -4,7 +4,7 @@ The two formats below are independent of canonical/layout/anchor and C++ API ver
 [ADR-006](adr/ADR-006-audit-tools-and-export.md) records the design proposed for review.
 Do not interpret this candidate as #121's final stability commitment.
 
-## Version 2 additions (#154, #155, unreleased)
+## Version 2 additions (#154, #155, since 0.4.0)
 
 Current writers emit projection, evidence and witness format version 2. All existing projection
 IDs retain their v1 meanings; v2 adds VerdictCause ID 30 (`AnchorVersionMismatch`). Projection v2 adds `timeStatus` (`available`, `doubtful`,
@@ -27,7 +27,7 @@ The following sections preserve the original v1 contracts; v2 differs only as de
 
 ## Projection JSON
 
-Root `schema="mddlog.audit.projection"`, `version=1`, `libraryVersion="0.3.0"`.
+Root `schema="mddlog.audit.projection"`, `version=1`, `libraryVersion="0.4.0"`.
 Required root fields are `textEncoding`, `source`, `providerProvenance`, `trust`,
 `retainedTrust`, `selection`, `verificationTimeNs`, `maxAnchorAgeNs`, `exitCode`,
 `report` and `events`. Integers are exact JSON integers; consumers must not round

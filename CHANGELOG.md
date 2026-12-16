@@ -10,7 +10,36 @@ is a certification, a validation for medical-device use, or a production-readine
 
 ---
 
-## Unreleased
+## 0.4.0 — 17 December 2026
+
+Operability release towards 1.0: a Linux file storage adapter, an independent witness, a
+centralized audit service, bounded reading and diagnostics, a versioned audit command-line tool,
+a checked compatibility surface and package, and audit format v2. It covers the work of epics
+#114–#120; the 1.0 epics #112, #121 and #122 remain open, and so do the qualification gaps of the
+[software development file](software_development_file/README.md).
+
+**Source and behaviour compatibility.** Consumers of the CMake package must adapt (see the
+breaking change below and [the migration guide](docs/migration/v0.2-to-1.0.md)).
+`TimeAvailability` gains `Doubtful`, so review exhaustive switches and `!= Unavailable` tests.
+Writers emit format v2, which 0.3.0 and earlier readers refuse. Diagnostic logging now refuses
+events under saturation instead of growing without limit.
+
+### Added
+
+- Persist the reader's retained position and run an independent Linux witness in its own process
+  and account, with an authenticated Unix client, per-stream permissions and lost-reply
+  reconciliation ([docs/independent-witness.md](docs/independent-witness.md), #115).
+- Add `mddlog.adapter.auditservice`, composing one consumer and one persisting sink behind a
+  host-driven `poll()`, with health, anchoring, retention and shutdown policies
+  ([docs/audit-service.md](docs/audit-service.md), #116).
+- Bound audit reading, recovery and retention with `AuditResourceLimits`, explicit refusals and a
+  measured Linux x86_64 profile ([docs/audit-resource-budgets.md](docs/audit-resource-budgets.md),
+  #117).
+- Add the optional Linux `mddlog-audit` tool (`MDDLOG_BUILD_AUDIT_TOOLS`) to inspect, export and
+  verify journals, with a versioned JSON projection and evidence package
+  ([docs/audit-tools.md](docs/audit-tools.md), #119).
+
+### Changed and fixed
 
 - Build every CI leg through cppmcache 0.7.0, pinned by commit and archive digests; only the
   default branch saves the caches. The ccache fallback is still verified on Linux Clang 21 (#163).
@@ -91,8 +120,7 @@ is a certification, a validation for medical-device use, or a production-readine
 
 - Publish the Orin Nano power-cut campaign profile, cycle records and external image
   index, with template wording removed on maintainer confirmation. Record documentary
-  review findings and remaining qualification reservations; keep images outside Git
-  and #114 open until its outstanding criteria are satisfied. [#114]
+  review findings and remaining qualification reservations; images stay outside Git (#114).
 
 - Add bounded audit-reader fuzzing with a versioned corpus and LLVM coverage,
   generated admission/recovery models, concurrent audit retries/observers and
@@ -115,7 +143,32 @@ is a certification, a validation for medical-device use, or a production-readine
   close descriptors on exec, and distinguish inventory validation from syscall errors.
 - Add common `StorageMedium` conformity checks, real file reopening and deterministic
   syscall failures, plus the standalone `FileAudit` composition example. Physical
-  qualification, abrupt-stop/power-cut campaigns and epic closure remain open.
+  qualification of a deployment remains open.
+
+### Known limits
+
+- **Not certified or validated.** This is not a 1.0 qualification, a certification or a validation
+  for a medical device.
+- **The file storage is not physically qualified.** Epic #114 is closed on GitHub with two of its
+  criteria still unchecked (a published reference platform and support, and a standalone example on
+  that support), and GAP-007 stays open: the Orin Nano power-cut dossier keeps the reservations of
+  [docs/orin-nano-campaign-review.md](docs/orin-nano-campaign-review.md).
+- **Closing an epic did not close its gap.** GAP-008 to GAP-012 (witness, audit service, resource
+  budgets, diagnostic overload, audit tool) stay open in the development file until the evidence is
+  accepted on a real profile. The witness is a local Unix profile with no remote TLS; nothing is
+  signed (#123).
+- **Compatibility is proposed, not frozen.** ADR-006, ADR-007, the support policy, the security
+  reporting channel and the adoption protocol are not accepted; the recorded reference
+  integration is a simulated pump and carries no acceptance. Independent application validation
+  is #122.
+- The file storage, the witness, the retained position and the audit tool are Linux only; the
+  resource budgets are measured on Linux x86_64 Clang/libc++ 21 Release, with no WCET claim.
+- ThreadSanitizer with Clang/libc++ reports on `promise`/`future`; #147 classifies it as an
+  instrumentation limitation, and that tuple stays unqualified for TSan.
+- On macOS, LLVM 21 failed to build the libc++ `std` module against the macOS 27.2 SDK
+  (`INFINITY`/`NAN` undeclared); the same checkout builds against the macOS 26 SDK.
+- `import std` remains experimental and tied to the documented CMake/compiler tuple. cppmcache is
+  a pre-1.0 development tool and is not distributed with mddlog.
 
 ## 0.3.0 — 5 October 2026
 

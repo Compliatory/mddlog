@@ -173,7 +173,7 @@
       "target": "mddlog::mddlog",
       "component": "full",
       "tier": "format-codec",
-      "since": "unreleased"
+      "since": "0.4.0"
     },
     "mddlog.adapter.auditlayout": {
       "file": "include/mddlog/adapter/AuditLayout.cppm",
@@ -215,21 +215,21 @@
       "target": "mddlog::mddlog",
       "component": "full",
       "tier": "format-codec",
-      "since": "unreleased"
+      "since": "0.4.0"
     },
     "mddlog.adapter.auditresources": {
       "file": "include/mddlog/adapter/AuditResources.cppm",
       "target": "mddlog::mddlog",
       "component": "full",
       "tier": "implementation-module",
-      "since": "unreleased"
+      "since": "0.4.0"
     },
     "mddlog.adapter.auditservice": {
       "file": "include/mddlog/adapter/AuditService.cppm",
       "target": "mddlog::mddlog",
       "component": "full",
       "tier": "extension",
-      "since": "unreleased"
+      "since": "0.4.0"
     },
     "mddlog.adapter.auditstore": {
       "file": "include/mddlog/adapter/AuditStore.cppm",
@@ -257,21 +257,21 @@
       "target": "mddlog::mddlog",
       "component": "file_storage",
       "tier": "extension",
-      "since": "unreleased"
+      "since": "0.4.0"
     },
     "mddlog.adapter.fileretainedposition": {
       "file": "include/mddlog/adapter/FileRetainedPosition.cppm",
       "target": "mddlog::mddlog",
       "component": "file_storage",
       "tier": "extension",
-      "since": "unreleased"
+      "since": "0.4.0"
     },
     "mddlog.adapter.filestoragemedium": {
       "file": "include/mddlog/adapter/FileStorageMedium.cppm",
       "target": "mddlog::mddlog",
       "component": "file_storage",
       "tier": "extension",
-      "since": "unreleased"
+      "since": "0.4.0"
     },
     "mddlog.adapter.logger": {
       "file": "include/mddlog/adapter/Logger.cppm",
@@ -327,14 +327,14 @@
       "target": "mddlog::mddlog",
       "component": "file_storage",
       "tier": "extension",
-      "since": "unreleased"
+      "since": "0.4.0"
     },
     "mddlog.adapter.witnesscodec": {
       "file": "include/mddlog/adapter/WitnessCodec.cppm",
       "target": "mddlog::mddlog",
       "component": "full",
       "tier": "format-codec",
-      "since": "unreleased"
+      "since": "0.4.0"
     },
     "mddlog.core.auditbinding": {
       "file": "include/mddlog/core/AuditBinding.cppm",
@@ -664,7 +664,7 @@
       },
       "DiagnosticConfig": {
         "tier": "stable-candidate",
-        "since": "unreleased"
+        "since": "0.4.0"
       },
       "DiagnosticContext": {
         "tier": "stable-candidate",
@@ -676,19 +676,19 @@
       },
       "DiagnosticFlushResult": {
         "tier": "stable-candidate",
-        "since": "unreleased"
+        "since": "0.4.0"
       },
       "DiagnosticHealth": {
         "tier": "stable-candidate",
-        "since": "unreleased"
+        "since": "0.4.0"
       },
       "DiagnosticSinkResult": {
         "tier": "stable-candidate",
-        "since": "unreleased"
+        "since": "0.4.0"
       },
       "DiagnosticStatus": {
         "tier": "stable-candidate",
-        "since": "unreleased"
+        "since": "0.4.0"
       },
       "digestFromHex": {
         "tier": "reduction-candidate",

@@ -185,7 +185,7 @@ def main():
         producer_events = [event for event in imported['events'] if event['streamId'] == producer]
         assert len(producer_events) == expected_count
         assert [event['fields']['sequence'] for event in producer_events] == list(range(1, expected_count + 1))
-        assert all(event['canonicalVersion'] == 1 for event in imported['events'])
+        assert all(event['canonicalVersion'] == corpus.get('canonicalVersion', 1) for event in imported['events'])
         # Same old bytes as a real Linux directory give the same report as packaged replay.
         legacy = root / 'legacy'
         legacy.mkdir(mode=0o700)

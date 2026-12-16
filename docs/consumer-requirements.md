@@ -23,7 +23,7 @@ project(Application LANGUAGES CXX)
 # 3. Les sources du consommateur qui écrivent `import std;`.
 set(CMAKE_CXX_MODULE_STD ON)
 
-find_package(mddlog 0.3 CONFIG REQUIRED COMPONENTS core full)
+find_package(mddlog 0.4 CONFIG REQUIRED COMPONENTS core full)
 add_executable(application main.cpp)
 target_link_libraries(application PRIVATE mddlog::mddlog)
 ```
