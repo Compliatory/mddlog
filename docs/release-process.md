@@ -109,7 +109,7 @@ misdescribes its own content.
 # release verification compiles everything: a fresh tree, no cache, no inherited compiler launcher
 $ unset CMAKE_CXX_COMPILER_LAUNCHER   # CMake's own compiler probes read it too
 $ cmake --fresh --preset <your-preset> -DENABLE_CACHE=OFF -DCMAKE_CXX_COMPILER_LAUNCHER=
-$ cmake --build --preset <your-preset>
+$ cmake --build --preset <your-preset> --clean-first   # --fresh keeps the compiled objects
 $ ctest --preset <your-preset> -L governed --verbose --no-tests=error
 $ ctest --preset <your-preset> --output-on-failure --no-tests=error
 ```
