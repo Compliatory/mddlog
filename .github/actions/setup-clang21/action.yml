@@ -46,7 +46,7 @@ runs:
       printf 'Package: *\nPin: origin apt.llvm.org\nPin-Priority: 1001\n' \
         | sudo tee /etc/apt/preferences.d/llvm-toolchain-21
       sudo apt-get update
-      sudo apt-get install -y ninja-build build-essential ccache clang-21 clang-tidy-21 libc++-21-dev libc++abi-21-dev python3
+      sudo apt-get install -y --allow-downgrades ninja-build build-essential ccache clang-21 clang-tidy-21 libc++-21-dev libc++abi-21-dev python3
 
   # Verifies the binaries this build actually uses, which are not necessarily the ones on PATH:
   # the toolchain file addresses /usr/lib/llvm-21/bin directly.
