@@ -1,17 +1,16 @@
 name: Set up Clang 21 and libc++
 description: >-
-  Pinned CMake, upstream LLVM/Clang 21 with libc++ and ccache, verified, plus a persisted ccache
-  directory. Shared by every job in clang-build.yml so the build, clang-tidy and sanitizer jobs
+  Pinned CMake, upstream LLVM/Clang 21 with libc++ and cppmcache, verified, plus ccache. Shared by every job in clang-build.yml so the build, clang-tidy and sanitizer jobs
   cannot drift onto different toolchains.
 
 inputs:
   cache-key:
-    description: Distinguishes the ccache entries of jobs whose compilations differ (Release, Debug).
+    description: Distinguishes the cache entries of jobs whose compilations differ (Release, Debug).
     required: true
   save-cache:
     description: >-
-      'false' only restores. Jobs that compile the same thing as another job (the clang-tidy shards
-      rebuild the Release preset) restore its entry instead of racing to save duplicates.
+      'false' only restores; otherwise the default branch saves. Jobs that compile the same thing as
+      another job (the clang-tidy shards rebuild the Release preset) restore its entry.
     required: false
     default: 'true'
 
@@ -99,33 +98,10 @@ runs:
         echo "$found"
       fi
 
-  # Outside the workspace, so the "no source-tree writes" check is unaffected. The build's own
-  # launcher (cmake/Cache.cmake) already hashes imported BMIs into every cached consumer, and
-  # build.cache.namedModuleIntegrity verifies that on each run, so a restored cache cannot serve
-  # an object compiled against a stale module interface. The key ends in the commit so every run
-  # saves its own entry; restore-keys picks the newest one from this branch, then from develop.
-  - name: Point ccache at a persisted directory
-    shell: bash
-    run: |
-      {
-        echo "CCACHE_DIR=${RUNNER_TEMP}/ccache"
-        echo "CCACHE_MAXSIZE=400M"
-      } >> "$GITHUB_ENV"
-
-  - name: Restore and save ccache
-    if: inputs.save-cache == 'true'
-    uses: actions/cache@v6
+  # The build's cache. ccache stays installed: clang-build.yml still verifies its guarded launcher.
+  - name: Set up cppmcache
+    uses: ./.github/actions/setup-cppmcache
     with:
-      path: ${{ runner.temp }}/ccache
-      key: ccache-clang21-${{ inputs.cache-key }}-${{ github.sha }}
-      restore-keys: |
-        ccache-clang21-${{ inputs.cache-key }}-
-
-  - name: Restore ccache only
-    if: inputs.save-cache != 'true'
-    uses: actions/cache/restore@v6
-    with:
-      path: ${{ runner.temp }}/ccache
-      key: ccache-clang21-${{ inputs.cache-key }}-${{ github.sha }}
-      restore-keys: |
-        ccache-clang21-${{ inputs.cache-key }}-
+      compiler: /usr/lib/llvm-21/bin/clang++
+      cache-key: ${{ inputs.cache-key }}
+      save: ${{ inputs.save-cache == 'true' && github.event.repository.default_branch || 'never' }}

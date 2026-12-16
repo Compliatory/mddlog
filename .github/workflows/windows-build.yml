@@ -63,6 +63,12 @@ jobs:
       with:
         arch: x64
 
+    - name: Set up cppmcache
+      uses: ./.github/actions/setup-cppmcache
+      with:
+        compiler: cl
+        cache-key: release
+
     - name: Configure CMake (MSVC with Ninja)
       run: cmake --preset ninja-msvc
       shell: cmd
@@ -79,6 +85,14 @@ jobs:
     - name: Run tests
       run: ctest --preset ninja-msvc -LE governed --parallel --output-on-failure --no-tests=error --timeout 120
       shell: cmd
+
+    - name: Verify cppmcache invalidates named-module consumers
+      run: ctest --preset ninja-msvc -R "^build\.cache\.namedModuleIntegrity$" -V --no-tests=error
+      shell: cmd
+
+    - name: cppmcache statistics
+      if: always()
+      run: cppmcache -s
 
     # Records the exact floating toolchain behind this run (#121).
     - name: Keep the tested package build record

@@ -12,6 +12,8 @@ is a certification, a validation for medical-device use, or a production-readine
 
 ## Unreleased
 
+- Build every CI leg through cppmcache 0.7.0, pinned by commit and archive digests; only the
+  default branch saves the caches. The ccache fallback is still verified on Linux Clang 21 (#163).
 - Use [cppmcache](https://github.com/ambroise-leclerc/cppmcache) 0.7.0 or later as the compiler
   cache when it is found: module interfaces and their importers are cached. ccache remains the
   fallback, `CACHE_OPTION` now defaults to `auto`. An existing build directory keeps its cached `CACHE_OPTION` (#163).
