@@ -13,7 +13,7 @@
 # Run via: cmake -D BUILD_DIR=... -D CXX_COMPILER=... -D GENERATOR=...
 #              -D EXPECTED_VERSION=... -D SOURCE_DIR=... -D CONSUMER_KIND=full|core|source|archive
 #              [-D CONFIG=<configuration under test>] [-D FILE_STORAGE=ON|OFF] [-D AUDIT_TOOL=ON|OFF]
-#              [-D PYTHON=<interpreter, for archive>] [-D COMPILER_LAUNCHER=<this build's launcher>]
+#              [-D PYTHON=<interpreter, for archive>] [-D LAUNCHER_PRELOAD=<this build's launcher, as -C file>]
 #              [-D CACHE_KIND=... -D CACHE_OPTION=... -D CACHE_BINARY=...]
 #              -P TestInstallConsumer.cmake
 # (see the consumer add_test() calls in the top-level CMakeLists.txt)
@@ -151,13 +151,11 @@ if(NOT consumer_config STREQUAL "")
 endif()
 
 # Never the environment's launcher, which CMake's compiler probes would read too: the one this build
-# was given, or none. A cache that mddlog resolved is selected again by the source consumers
-# themselves (above). A preload file keeps a launcher with arguments as one list.
+# was given (a preload file written by it), or none. A cache that mddlog resolved is selected again
+# by the source consumers themselves (above).
 unset(ENV{CMAKE_CXX_COMPILER_LAUNCHER})
-if((NOT DEFINED CACHE_KIND OR CACHE_KIND STREQUAL "disabled") AND COMPILER_LAUNCHER)
-    file(WRITE "${work_dir}/launcher.cmake"
-        "set(CMAKE_CXX_COMPILER_LAUNCHER [==[${COMPILER_LAUNCHER}]==] CACHE STRING \"\" FORCE)\n")
-    list(APPEND mode_arguments -C "${work_dir}/launcher.cmake")
+if(LAUNCHER_PRELOAD)
+    list(APPEND mode_arguments -C "${LAUNCHER_PRELOAD}")
 endif()
 
 set(consumer_profile_arguments "-DMDDLOG_CONSUMER_PROFILE=${profile}"

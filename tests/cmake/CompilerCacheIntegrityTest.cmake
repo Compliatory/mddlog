@@ -92,7 +92,8 @@ set(cache_environment
     --unset=CPPMCACHE_BASEDIR
     "CCACHE_DIR=${fixture_cache}"
     "CCACHE_CONFIGPATH=${fixture_config}"
-    "CPPMCACHE_DIR=${fixture_cache}")
+    "CPPMCACHE_DIR=${fixture_cache}"
+    "CPPMCACHE_MAXSIZE=1G")
 
 run_checked("Fixture configure"
     ${cache_environment} "${CMAKE_COMMAND}"
