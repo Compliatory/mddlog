@@ -61,6 +61,8 @@ target_sources(fixture
     PUBLIC FILE_SET CXX_MODULES FILES Api.cppm
     PRIVATE Consumer.cpp)
 add_executable(probe Main.cpp)
+# The same path with a single-config and a multi-config generator.
+set_target_properties(probe PROPERTIES RUNTIME_OUTPUT_DIRECTORY "$<1:${CMAKE_BINARY_DIR}>")
 target_link_libraries(probe PRIVATE fixture)
 ]=] fixture_cmakelists @ONLY)
 file(WRITE "${fixture_source}/CMakeLists.txt" "${fixture_cmakelists}")
@@ -115,7 +117,7 @@ foreach(expected_cache_entry IN LISTS expected_cache_entries)
     endif()
 endforeach()
 run_checked("Baseline module build"
-    ${cache_environment} "${CMAKE_COMMAND}" --build "${fixture_build}")
+    ${cache_environment} "${CMAKE_COMMAND}" --build "${fixture_build}" --config Release)
 assert_probe("4" "${fixture_build}")
 
 # The negative case: only the provider changes. A cache key that omits the BMI returns the old
@@ -125,7 +127,7 @@ export module fixture.api;
 export struct Layout { int first; double second; };
 ]=])
 run_checked("Build after exported layout change"
-    ${cache_environment} "${CMAKE_COMMAND}" --build "${fixture_build}")
+    ${cache_environment} "${CMAKE_COMMAND}" --build "${fixture_build}" --config Release)
 assert_probe("16" "${fixture_build}")
 
 # A content-identical rebuild must still hit the cache; correctness was not bought by disabling it
@@ -136,7 +138,7 @@ file(TOUCH "${fixture_source}/Consumer.cpp")
 run_checked("Cache statistics reset"
     ${cache_environment} "${CACHE_BINARY}" --zero-stats)
 run_checked("Content-identical consumer rebuild"
-    ${cache_environment} "${CMAKE_COMMAND}" --build "${fixture_build}")
+    ${cache_environment} "${CMAKE_COMMAND}" --build "${fixture_build}" --config Release)
 assert_probe("16" "${fixture_build}")
 
 execute_process(

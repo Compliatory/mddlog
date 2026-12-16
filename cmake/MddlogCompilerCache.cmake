@@ -16,6 +16,19 @@ function(mddlog_parse_cache_banner banner out_kind out_version)
     set("${out_version}" "${version}" PARENT_SCOPE)
 endfunction()
 
+# Whether the launcher may use what was probed. An executable searched or identified as cppmcache
+# must answer as a supported cppmcache release: otherwise the next candidate, or no cache, is better
+# than a launcher that may not run.
+function(mddlog_cache_is_usable name kind version out_usable)
+    set(usable ON)
+    if((name STREQUAL "cppmcache" OR kind STREQUAL "cppmcache") AND
+       NOT (kind STREQUAL "cppmcache" AND
+            version VERSION_GREATER_EQUAL MDDLOG_CPPMCACHE_MINIMUM_VERSION))
+        set(usable OFF)
+    endif()
+    set("${out_usable}" "${usable}" PARENT_SCOPE)
+endfunction()
+
 # Classify a Clang CMake module-map response file. Only a list composed entirely of imported BMI
 # arguments is cacheable. Provider output or any syntax this project does not understand fails
 # closed, because a missed cache opportunity is preferable to an object built against a stale BMI.

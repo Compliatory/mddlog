@@ -27,6 +27,25 @@ foreach(case
     endif()
 endforeach()
 
+foreach(case
+        "cppmcache|cppmcache|0.7.0|ON"
+        "cppmcache|cppmcache|0.6.0|OFF"
+        "cppmcache|other|none|OFF"
+        "cppmcache|ccache|4.11.3|OFF"
+        "ccache|ccache|4.11.3|ON"
+        "sccache|other|none|ON"
+        "explicit|cppmcache|0.6.0|OFF")
+    string(REPLACE "|" ";" fields "${case}")
+    list(GET fields 0 name)
+    list(GET fields 1 kind)
+    list(GET fields 2 version)
+    list(GET fields 3 expected)
+    mddlog_cache_is_usable("${name}" "${kind}" "${version}" usable)
+    if(NOT usable STREQUAL "${expected}")
+        message(FATAL_ERROR "Cache candidate '${case}' read as usable=${usable}")
+    endif()
+endforeach()
+
 set(fixture_directory "${BINARY_DIR}/compiler-cache-classifier")
 file(REMOVE_RECURSE "${fixture_directory}")
 file(MAKE_DIRECTORY "${fixture_directory}/bmis")

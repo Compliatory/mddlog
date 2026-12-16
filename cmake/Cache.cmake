@@ -68,16 +68,14 @@ else()
         find_program(mddlog_found_cache NAMES "${mddlog_cache_candidate}" NO_CACHE)
         if(mddlog_found_cache)
             mddlog_probe_cache("${mddlog_found_cache}" mddlog_cache_kind mddlog_cache_version)
-            # In auto mode an outdated cppmcache gives way to the next candidate.
-            if(CACHE_OPTION STREQUAL "auto" AND
-               mddlog_cache_kind STREQUAL "cppmcache" AND
-               mddlog_cache_version VERSION_LESS MDDLOG_CPPMCACHE_MINIMUM_VERSION)
-                message(WARNING
-                    "cppmcache ${mddlog_cache_version} is older than ${MDDLOG_CPPMCACHE_MINIMUM_VERSION}. Not using it")
-            else()
+            mddlog_cache_is_usable("${mddlog_cache_candidate}" "${mddlog_cache_kind}"
+                "${mddlog_cache_version}" mddlog_cache_usable)
+            if(mddlog_cache_usable)
                 set(mddlog_resolved_cache_binary "${mddlog_found_cache}")
                 break()
             endif()
+            message(WARNING
+                "${mddlog_found_cache} does not answer as cppmcache ${MDDLOG_CPPMCACHE_MINIMUM_VERSION} or later. Not using it")
         endif()
         unset(mddlog_found_cache)
     endforeach()
@@ -94,11 +92,13 @@ if(NOT mddlog_resolved_cache_binary)
     return()
 endif()
 
-if(mddlog_cache_kind STREQUAL "cppmcache" AND
-   mddlog_cache_version VERSION_LESS MDDLOG_CPPMCACHE_MINIMUM_VERSION)
-    message(WARNING
-        "cppmcache ${mddlog_cache_version} is older than ${MDDLOG_CPPMCACHE_MINIMUM_VERSION}. Not using it")
-    return()
+if(CACHE_BINARY)
+    mddlog_cache_is_usable("" "${mddlog_cache_kind}" "${mddlog_cache_version}" mddlog_cache_usable)
+    if(NOT mddlog_cache_usable)
+        message(WARNING
+            "cppmcache ${mddlog_cache_version} is older than ${MDDLOG_CPPMCACHE_MINIMUM_VERSION}. Not using it")
+        return()
+    endif()
 endif()
 
 set(MDDLOG_CACHE_BINARY "${mddlog_resolved_cache_binary}"
