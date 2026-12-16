@@ -433,7 +433,10 @@ if(MDDLOG_BUILD_TESTS)
             -D "CONSUMER_KIND=${_mddlog_consumer_kind}"
             -D "FILE_STORAGE=${MDDLOG_BUILD_FILE_STORAGE}"
             -D "AUDIT_TOOL=${MDDLOG_BUILD_AUDIT_TOOLS}"
-            -D "ENABLE_CACHE=${ENABLE_CACHE}"
+            -D "CACHE_KIND=${MDDLOG_CACHE_KIND}"
+            -D "CACHE_OPTION=${CACHE_OPTION}"
+            -D "CACHE_BINARY=${MDDLOG_CACHE_BINARY}"
+            -D "COMPILER_LAUNCHER=${CMAKE_CXX_COMPILER_LAUNCHER}"
             -D "PYTHON=${Python3_EXECUTABLE}"
             -P "${CMAKE_SOURCE_DIR}/cmake/TestInstallConsumer.cmake"
         )

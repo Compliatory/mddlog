@@ -13,7 +13,8 @@
 # Run via: cmake -D BUILD_DIR=... -D CXX_COMPILER=... -D GENERATOR=...
 #              -D EXPECTED_VERSION=... -D SOURCE_DIR=... -D CONSUMER_KIND=full|core|source|archive
 #              [-D CONFIG=<configuration under test>] [-D FILE_STORAGE=ON|OFF] [-D AUDIT_TOOL=ON|OFF]
-#              [-D PYTHON=<interpreter, for archive>] [-D ENABLE_CACHE=ON|OFF]
+#              [-D PYTHON=<interpreter, for archive>] [-D COMPILER_LAUNCHER=<this build's launcher>]
+#              [-D CACHE_KIND=... -D CACHE_OPTION=... -D CACHE_BINARY=...]
 #              -P TestInstallConsumer.cmake
 # (see the consumer add_test() calls in the top-level CMakeLists.txt)
 
@@ -122,9 +123,12 @@ else()
         endif()
     endif()
     list(APPEND mode_arguments -DMDDLOG_CONSUMER_MODE=source "-DMDDLOG_SOURCE_DIR=${source_tree}")
-    # These consumers compile the library itself: they cache it only if this build does.
-    if(DEFINED ENABLE_CACHE)
-        list(APPEND mode_arguments "-DENABLE_CACHE=${ENABLE_CACHE}")
+    # These consumers compile the library itself, with the cache this build resolved or none.
+    if(DEFINED CACHE_KIND AND NOT CACHE_KIND STREQUAL "disabled")
+        list(APPEND mode_arguments -DENABLE_CACHE=ON "-DCACHE_OPTION=${CACHE_OPTION}"
+            "-DCACHE_BINARY=${CACHE_BINARY}")
+    else()
+        list(APPEND mode_arguments -DENABLE_CACHE=OFF)
     endif()
 endif()
 
@@ -145,6 +149,15 @@ if(NOT consumer_config STREQUAL "")
     # A multi-config consumer ignores CMAKE_BUILD_TYPE and receives the configuration through --config.
     list(APPEND consumer_toolchain_arguments "-DCMAKE_BUILD_TYPE=${consumer_config}")
 endif()
+
+# Never the environment's launcher: the one this build was given, or none. A cache that mddlog
+# resolved is selected again by the source consumers themselves (above).
+set(consumer_launcher "")
+if(NOT DEFINED CACHE_KIND OR CACHE_KIND STREQUAL "disabled")
+    set(consumer_launcher "${COMPILER_LAUNCHER}")
+endif()
+string(REPLACE ";" "\\;" consumer_launcher "${consumer_launcher}")
+list(APPEND mode_arguments "-DCMAKE_CXX_COMPILER_LAUNCHER=${consumer_launcher}")
 
 set(consumer_profile_arguments "-DMDDLOG_CONSUMER_PROFILE=${profile}"
     "-DMDDLOG_CONSUMER_EXPECTED_VERSION=${EXPECTED_VERSION}")
