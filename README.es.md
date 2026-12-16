@@ -33,7 +33,18 @@ int main() {
 
 La versión de referencia es la francesa ([README](README.md)); los documentos enlazados están en inglés.
 
-## Novedades de la versión 0.3.0
+## Novedades de la versión 0.4.0
+
+La v0.4.0 prepara la explotación hacia la 1.0, que sigue abierta.
+
+- **Persistencia y testigo (Linux)**: [adaptador de archivos](docs/file-storage.md), [posición retenida](docs/retained-position.md) y [testigo independiente](docs/independent-witness.md). Ningún despliegue está cualificado físicamente.
+- **Explotación**: [servicio de auditoría centralizado](docs/audit-service.md), [lectura acotada](docs/audit-resource-budgets.md), [diagnóstico acotado](docs/diagnostic-budgets.md) y la [herramienta `mddlog-audit`](docs/audit-tools.md).
+- **Formato v2**: hora civil dudosa y tiempo monótono desde el arranque ([migración](docs/migration/audit-time.md)). La v0.3.0 y las anteriores rechazan este formato.
+- **Paquete CMake**: cambios incompatibles para los consumidores ([migración](docs/migration/v0.2-to-1.0.md)).
+
+Lea los [límites conocidos](CHANGELOG.md) antes de adoptarla.
+
+## Capacidades entregadas en 0.3.0
 
 La v0.3.0 entrega la API contextual de [#113](https://github.com/Compliatory/mddlog/issues/113), diseñada en [ADR-005](docs/adr/ADR-005-contextual-logging-api.md). La configuración permanece en el punto de composición; las funciones de negocio reciben un vínculo reutilizable.
 
@@ -234,7 +245,7 @@ Las pruebas descargan una revisión fijada de [SpecLab](https://github.com/Compl
 ### Consumir mddlog
 
 ```cmake
-find_package(mddlog 0.3 CONFIG REQUIRED COMPONENTS core full)   # + file_storage, audit_tool en Linux
+find_package(mddlog 0.4 CONFIG REQUIRED COMPONENTS core full)   # + file_storage, audit_tool en Linux
 target_link_libraries(application PRIVATE mddlog::mddlog)       # o solo mddlog::core
 ```
 

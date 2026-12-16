@@ -1,6 +1,6 @@
 # Host civil time quality and monotonic audit time (#154, #155)
 
-Unreleased: `RawTime::doubtful(value)` retains UTC nanoseconds while marking them unreliable.
+Since 0.4.0, `RawTime::doubtful(value)` retains UTC nanoseconds while marking them unreliable.
 Only the host detects clock jumps and decides when a subsequent time is available again. No
 factory reads a clock or checks plausibility; neither unavailable nor doubtful time refuses an
 event. `RawTime::value()` is meaningful for Available and Doubtful.
@@ -31,6 +31,6 @@ preserves doubtful acceptance/retirement times. Upgrade live witness client and 
 the authority reads existing v1 state and writes v2 on its next durable update. Old binaries refuse
 unknown versions. Keep a copy of old state if a deployment needs rollback to an old binary.
 
-See [canonical contract](../adr/ADR-004-audit-persistence-and-tamper-evidence.md#82a-canonical-version-2-154-155-unreleased)
+See [canonical contract](../adr/ADR-004-audit-persistence-and-tamper-evidence.md#82a-canonical-version-2-154-155-since-040)
 and [export formats](../audit-export-format.md). These changes do not qualify a deployment or
 validate its clocks.

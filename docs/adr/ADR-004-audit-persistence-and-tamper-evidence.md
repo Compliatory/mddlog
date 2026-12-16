@@ -593,7 +593,7 @@ this decision. Changing one is a new version (8.5).
 - **Self-delimiting.** A reader that knows version 1 finds the end of a record from its own bytes.
   How records are framed in storage is Decision 9 (9.4).
 
-#### 8.2a Canonical version 2 (#154, #155, unreleased)
+#### 8.2a Canonical version 2 (#154, #155, since 0.4.0)
 
 The current writer emits version 2. Version 1 above remains a frozen read contract, including
 its reference vectors in 8.7; both versions remain readable and verifiable from their original

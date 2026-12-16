@@ -31,7 +31,18 @@ int main() {
 
 [Décisions d'architecture](docs/adr/README.md) · [Validation de la persistance d'audit](docs/audit-persistence-validation.md) · [Guide d'admission d'audit](docs/migration/audit-admission.md) · [Guide du registre d'audit](docs/migration/audit-ledger.md) · [Preuves du cœur gouverné](docs/governed-evidence.md) · [Journal des modifications](CHANGELOG.md) · [Versions](https://github.com/Compliatory/mddlog/releases)
 
-## Nouveautés de la version 0.3.0
+## Nouveautés de la version 0.4.0
+
+La v0.4.0 prépare l’exploitation vers la 1.0, qui reste ouverte.
+
+- **Persistance et témoin (Linux)** : [adaptateur fichiers](docs/file-storage.md), [position retenue](docs/retained-position.md) et [témoin indépendant](docs/independent-witness.md). Aucune qualification physique d’un déploiement n’est acquise.
+- **Exploitation** : [service d’audit centralisé](docs/audit-service.md), [lecture bornée](docs/audit-resource-budgets.md), [diagnostic borné](docs/diagnostic-budgets.md) et [outil `mddlog-audit`](docs/audit-tools.md).
+- **Format v2** : heure civile douteuse et temps monotone depuis le démarrage ([migration](docs/migration/audit-time.md)). La v0.3.0 et les versions antérieures refusent ce format.
+- **Paquet CMake** : changements incompatibles pour les consommateurs ([migration](docs/migration/v0.2-to-1.0.md)).
+
+Lire les [limites connues](CHANGELOG.md) avant adoption.
+
+## Capacités livrées en 0.3.0
 
 La v0.3.0 livre l’API contextualisée de [#113](https://github.com/Compliatory/mddlog/issues/113), conçue dans [ADR-005](docs/adr/ADR-005-contextual-logging-api.md). La configuration reste au point de composition ; les fonctions métier reçoivent une liaison réutilisable.
 
@@ -262,7 +273,7 @@ Les tests récupèrent une révision figée de [SpecLab](https://github.com/Comp
 ### Consommer mddlog
 
 ```cmake
-find_package(mddlog 0.3 CONFIG REQUIRED COMPONENTS core full)   # + file_storage, audit_tool sous Linux
+find_package(mddlog 0.4 CONFIG REQUIRED COMPONENTS core full)   # + file_storage, audit_tool sous Linux
 target_link_libraries(application PRIVATE mddlog::mddlog)       # ou mddlog::core seul
 ```
 
