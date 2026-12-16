@@ -41,8 +41,9 @@ runs:
       codename="$(. /etc/os-release && echo "$VERSION_CODENAME")"
       echo "deb [signed-by=/etc/apt/keyrings/llvm.gpg] https://apt.llvm.org/${codename}/ llvm-toolchain-${codename}-21 main" \
         | sudo tee /etc/apt/sources.list.d/llvm-toolchain-21.list
-      # The distribution may carry its own libc++ 21 headers with a newer libc++ runtime
-      # (ubuntu-26.04: headers 21.1.8, runtime 22.1.2). Take the whole toolchain from apt.llvm.org.
+      # The distribution may carry its own libc++ 21 headers with a newer libc++ runtime. Take the
+      # whole toolchain from apt.llvm.org. Its jobs run on ubuntu-24.04: for ubuntu-26.04,
+      # apt.llvm.org publishes no libc++ 21 runtime, only headers over the distribution's 22.
       printf 'Package: *\nPin: origin apt.llvm.org\nPin-Priority: 1001\n' \
         | sudo tee /etc/apt/preferences.d/llvm-toolchain-21
       sudo apt-get update

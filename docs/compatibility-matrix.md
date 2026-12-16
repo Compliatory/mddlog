@@ -12,7 +12,7 @@ candidate jusqu’au gel 1.0 après #122.
 | --- | --- | --- | --- | --- | --- |
 | Linux x86_64 | GCC 16.1.0 / libstdc++ (conteneur `gcc:16.1.0`) | 4.3.1 | Release (suite complète) ; Debug ASan/UBSan et TSan (`sanitizers.yml`) | installés complet et cœur, sous-répertoire, archive | exact |
 | Linux x86_64 | Clang 20 amont / libstdc++ de GCC 16.1.0 (conteneur `gcc:16.1.0`) | 4.3.1 | Release, avertissements en erreurs, exemples et suite complète (`clang-build.yml`) | installés complet et cœur, sous-répertoire, archive | majeure Clang 20 contrôlée, GCC exact |
-| Linux x86_64 — **profil de référence** | Clang 21 amont / libc++ (apt.llvm.org) | 4.3.1 | Release avec outil CLI ; Debug ASan/UBSan ; fuzzing ; campagnes | installés complet et cœur, sous-répertoire, archive | majeure 21 contrôlée, correctif flottant |
+| Linux x86_64 — **profil de référence** | Clang 21 amont / libc++ (apt.llvm.org, image `ubuntu-24.04`) | 4.3.1 | Release avec outil CLI ; Debug ASan/UBSan ; fuzzing ; campagnes | installés complet et cœur, sous-répertoire, archive | majeure 21 contrôlée, correctif flottant |
 | macOS 15 arm64 | Clang 21.1.8 amont / libc++ (Homebrew `llvm@21`) | 4.3.1 | Release ; Debug ASan/UBSan | installés complet et cœur, sous-répertoire, archive | exact (refus sinon) |
 | Windows x64 | MSVC de l’image `windows-latest` | 4.3.1 | Release | installés complet et cœur, sous-répertoire, archive | version de l’image flottante |
 
