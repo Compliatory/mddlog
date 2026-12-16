@@ -2174,7 +2174,7 @@
       "id": "DEP-003",
       "name": "CPM.cmake",
       "scope": "build",
-      "version": "0.42.0, copie intégrée au dépôt",
+      "version": "0.43.2, copie intégrée au dépôt",
       "provenance": "cmake/CPM.cmake",
       "license": "MIT ; notice conservée dans le fichier.",
       "classification": "Outil de construction, non déployé.",

@@ -34,7 +34,7 @@ jobs:
     - name: Checkout repository history
       # No `ref:`: under `pull_request_target` this checks out the default branch, never the pull
       # request head.
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         fetch-depth: 0
         persist-credentials: false

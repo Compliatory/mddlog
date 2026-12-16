@@ -79,10 +79,10 @@ that shares a forbidden API's name; renaming it is preferable to weakening the r
 
 | CI configuration | Dependency/source checks | Allocation and exception scans |
 | --- | --- | --- |
-| Linux GCC 16.1 / libstdc++ / CMake 4.1.1 | P1689 scans and Python | GNU/LLVM `nm -u -C`, ELF objects |
-| Linux Clang 21 / libc++ / CMake 4.1.1 | P1689 scans and Python | LLVM `nm -u -C`, ELF objects |
+| Linux GCC 16.1 / libstdc++ / CMake 4.3.1 | P1689 scans and Python | GNU/LLVM `nm -u -C`, ELF objects |
+| Linux Clang 21 / libc++ / CMake 4.3.1 | P1689 scans and Python | LLVM `nm -u -C`, ELF objects |
 | macOS arm64 Clang 21.1.8 / libc++ / CMake 4.3.1 | P1689 scans and Python | LLVM `nm -u -C`, Mach-O objects |
-| Windows MSVC / CMake 4.1.1 | CMake-normalized P1689 scans and Python | `dumpbin /SYMBOLS`, only `UNDEF` entries in COFF objects |
+| Windows MSVC / CMake 4.3.1 | CMake-normalized P1689 scans and Python | `dumpbin /SYMBOLS`, only `UNDEF` entries in COFF objects |
 
 These are configured CI gates, not a claim that an unexecuted platform passed. Each of the four
 build workflows prints the checks and negative-control results in a dedicated verbose step. The

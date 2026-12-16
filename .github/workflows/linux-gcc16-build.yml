@@ -33,7 +33,7 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         persist-credentials: false
 
@@ -49,7 +49,7 @@ jobs:
 
     - name: Install pinned CMake
       run: |
-        CMAKE_VERSION="4.1.1"
+        CMAKE_VERSION="4.3.1"
         CMAKE_ARCHIVE="${RUNNER_TEMP}/cmake-${CMAKE_VERSION}-linux-x86_64.tar.gz"
         wget -O "$CMAKE_ARCHIVE" https://github.com/Kitware/CMake/releases/download/v${CMAKE_VERSION}/cmake-${CMAKE_VERSION}-linux-x86_64.tar.gz
         tar -xzf "$CMAKE_ARCHIVE" -C /opt/
