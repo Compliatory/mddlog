@@ -2244,12 +2244,12 @@
       "id": "DEP-008",
       "name": "Outils optionnels",
       "scope": "build",
-      "version": "ccache 4.8+ pour BMIs ; Doxygen/cppcheck selon options",
+      "version": "cppmcache 0.7.0+ (préféré) ou ccache 4.8+ pour BMIs ; Doxygen/cppcheck selon options",
       "provenance": "cmake/Cache.cmake",
       "license": "Licences et versions exactes à relever si utilisés, GAP-005.",
       "classification": "Outils optionnels, non déployés.",
-      "knownIssues": "Cache nommé soumis au contrôle d’intégrité ; outils absents ne prouvent pas une analyse passée.",
-      "monitoring": "Plan : mainteneur examine, si utilisés, https://ccache.dev/releasenotes.html pour le cache BMI, https://www.doxygen.nl/manual/changelog.html pour la génération documentaire et https://github.com/cppcheck-opensource/cppcheck/releases pour l’analyse, avant mise à jour et release ; rejouer les contrôles concernés et noter versions/options et anomalies.",
+      "knownIssues": "Cache de compilation soumis au contrôle d’intégrité build.cache.namedModuleIntegrity, qui ne couvre qu’un changement d’interface. cppmcache est un prototype avant 1.0 (GPL-3.0-or-later, non distribué ni lié) ; une entrée de cache erronée donnerait un objet faux : vérification de release avec ENABLE_CACHE=OFF. Outils absents ne prouvent pas une analyse passée.",
+      "monitoring": "Plan : mainteneur examine, si utilisés, https://github.com/ambroise-leclerc/cppmcache/releases et https://ccache.dev/releasenotes.html pour le cache de compilation, https://www.doxygen.nl/manual/changelog.html pour la génération documentaire et https://github.com/cppcheck-opensource/cppcheck/releases pour l’analyse, avant mise à jour et release ; rejouer les contrôles concernés et noter versions/options et anomalies.",
       "gaps": [
         "GAP-005"
       ]

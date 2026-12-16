@@ -7,6 +7,26 @@ endforeach()
 
 include("${SOURCE_DIR}/cmake/MddlogCompilerCache.cmake")
 
+foreach(case
+        "cppmcache version 0.7.0\n|cppmcache|0.7.0"
+        "ccache version 4.11.3\nFeatures: file-storage\n|ccache|4.11.3"
+        "sccache 0.10.0\n|other|"
+        "not-cppmcache version 9.9\n|other|")
+    string(REPLACE "|" ";" fields "${case}")
+    list(GET fields 0 banner)
+    list(GET fields 1 expected_kind)
+    list(LENGTH fields field_count)
+    set(expected_version "")
+    if(field_count GREATER 2)
+        list(GET fields 2 expected_version)
+    endif()
+    mddlog_parse_cache_banner("${banner}" kind version)
+    if(NOT kind STREQUAL "${expected_kind}" OR NOT version STREQUAL "${expected_version}")
+        message(FATAL_ERROR
+            "Banner '${banner}' read as '${kind}' '${version}', expected '${expected_kind}' '${expected_version}'")
+    endif()
+endforeach()
+
 set(fixture_directory "${BINARY_DIR}/compiler-cache-classifier")
 file(REMOVE_RECURSE "${fixture_directory}")
 file(MAKE_DIRECTORY "${fixture_directory}/bmis")

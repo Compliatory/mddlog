@@ -1,5 +1,21 @@
 include_guard(GLOBAL)
 
+# The first cppmcache release this project supports.
+set(MDDLOG_CPPMCACHE_MINIMUM_VERSION "0.7.0")
+
+# Identify a compiler cache from its --version output: "cppmcache", "ccache" or "other", with the
+# version of the two recognised ones.
+function(mddlog_parse_cache_banner banner out_kind out_version)
+    set(kind "other")
+    set(version "")
+    if(banner MATCHES "(^|\n)(cppmcache|ccache) version ([0-9]+(\\.[0-9]+)+)")
+        set(kind "${CMAKE_MATCH_2}")
+        set(version "${CMAKE_MATCH_3}")
+    endif()
+    set("${out_kind}" "${kind}" PARENT_SCOPE)
+    set("${out_version}" "${version}" PARENT_SCOPE)
+endfunction()
+
 # Classify a Clang CMake module-map response file. Only a list composed entirely of imported BMI
 # arguments is cacheable. Provider output or any syntax this project does not understand fails
 # closed, because a missed cache opportunity is preferable to an object built against a stale BMI.

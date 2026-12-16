@@ -12,6 +12,10 @@ is a certification, a validation for medical-device use, or a production-readine
 
 ## Unreleased
 
+- Use [cppmcache](https://github.com/ambroise-leclerc/cppmcache) 0.7.0 or later as the compiler
+  cache when it is found: module interfaces and their importers are cached. ccache remains the
+  fallback, `CACHE_OPTION` now defaults to `auto`, and a compiler launcher already set is no longer
+  replaced. An existing build directory keeps its cached `CACHE_OPTION` (#163).
 - Update the tooling: CI uses CMake 4.3.1 on every leg (Linux GCC and Windows were on 4.1.1),
   Ninja 1.13.2 on Windows, current majors of the GitHub actions and CPM.cmake 0.43.2. The Linux
   Clang 21 jobs run on ubuntu-24.04 and take libc++ headers and runtime from the same apt.llvm.org

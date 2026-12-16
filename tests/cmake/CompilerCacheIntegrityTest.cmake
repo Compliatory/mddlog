@@ -1,5 +1,5 @@
 foreach(required_variable
-        SOURCE_DIR BINARY_DIR CXX_COMPILER GENERATOR CACHE_BINARY CXX_FLAGS EXE_LINKER_FLAGS)
+        SOURCE_DIR BINARY_DIR CXX_COMPILER GENERATOR CACHE_BINARY CACHE_KIND CXX_FLAGS EXE_LINKER_FLAGS)
     if(NOT DEFINED ${required_variable})
         message(FATAL_ERROR
             "CompilerCacheIntegrityTest.cmake: ${required_variable} must be set")
@@ -52,7 +52,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_CXX_SCAN_FOR_MODULES ON)
 set(ENABLE_CACHE ON CACHE BOOL "" FORCE)
-set(CACHE_OPTION "ccache" CACHE STRING "" FORCE)
+set(CACHE_OPTION "@CACHE_KIND@" CACHE STRING "" FORCE)
 set(CACHE_BINARY "@CACHE_BINARY@" CACHE FILEPATH "" FORCE)
 include("@cache_module@")
 
@@ -78,33 +78,42 @@ int compiledLayoutSize();
 int main() { std::printf("%d\n", compiledLayoutSize()); }
 ]=])
 
+# An empty, private cache: nothing from the surrounding environment may serve or bypass it.
 set(cache_environment
     "${CMAKE_COMMAND}" -E env
+    --unset=CMAKE_CXX_COMPILER_LAUNCHER
     --unset=CCACHE_DISABLE
     --unset=CCACHE_RECACHE
+    --unset=CPPMCACHE_DISABLE
+    --unset=CPPMCACHE_RECACHE
+    --unset=CPPMCACHE_REMOTE
+    --unset=CPPMCACHE_BASEDIR
     "CCACHE_DIR=${fixture_cache}"
-    "CCACHE_CONFIGPATH=${fixture_config}")
+    "CCACHE_CONFIGPATH=${fixture_config}"
+    "CPPMCACHE_DIR=${fixture_cache}")
 
 run_checked("Fixture configure"
     ${cache_environment} "${CMAKE_COMMAND}"
     -S "${fixture_source}" -B "${fixture_build}" -G "${GENERATOR}"
     "-DCMAKE_CXX_COMPILER=${CXX_COMPILER}"
     "-DCMAKE_CXX_FLAGS=${CXX_FLAGS}"
-    "-DCMAKE_EXE_LINKER_FLAGS=${EXE_LINKER_FLAGS}")
+    "-DCMAKE_EXE_LINKER_FLAGS=${EXE_LINKER_FLAGS}"
+    -DCMAKE_BUILD_TYPE=Release)
 file(READ "${fixture_build}/CMakeCache.txt" fixture_cache_contents)
-foreach(expected_cache_entry
-        "CACHE_BINARY:FILEPATH=${CACHE_BINARY}"
-        "MDDLOG_CACHE_BINARY:INTERNAL=${CACHE_BINARY}"
-        "MDDLOG_CACHE_KIND:INTERNAL=ccache"
-        "MDDLOG_CACHE_CAN_HASH_BMIS:INTERNAL=ON")
+set(expected_cache_entries
+    "CACHE_BINARY:FILEPATH=${CACHE_BINARY}"
+    "MDDLOG_CACHE_BINARY:INTERNAL=${CACHE_BINARY}"
+    "MDDLOG_CACHE_KIND:INTERNAL=${CACHE_KIND}")
+if(CACHE_KIND STREQUAL "ccache")
+    list(APPEND expected_cache_entries "MDDLOG_CACHE_CAN_HASH_BMIS:INTERNAL=ON")
+endif()
+foreach(expected_cache_entry IN LISTS expected_cache_entries)
     string(FIND "${fixture_cache_contents}" "${expected_cache_entry}" cache_entry_index)
     if(cache_entry_index EQUAL -1)
         message(FATAL_ERROR
             "Fixture cache does not contain the expected entry: ${expected_cache_entry}")
     endif()
 endforeach()
-run_checked("Ccache statistics reset"
-    ${cache_environment} "${CACHE_BINARY}" --zero-stats)
 run_checked("Baseline module build"
     ${cache_environment} "${CMAKE_COMMAND}" --build "${fixture_build}")
 assert_probe("4" "${fixture_build}")
@@ -123,6 +132,9 @@ assert_probe("16" "${fixture_build}")
 # for consumers. Sleeping makes the timestamp change observable on filesystems with 1 s granularity.
 run_checked("Timestamp separation" "${CMAKE_COMMAND}" -E sleep 1)
 file(TOUCH "${fixture_source}/Consumer.cpp")
+# Only the rebuild below may account for the hit.
+run_checked("Cache statistics reset"
+    ${cache_environment} "${CACHE_BINARY}" --zero-stats)
 run_checked("Content-identical consumer rebuild"
     ${cache_environment} "${CMAKE_COMMAND}" --build "${fixture_build}")
 assert_probe("16" "${fixture_build}")
@@ -134,23 +146,23 @@ execute_process(
     ERROR_VARIABLE stats_error
 )
 if(NOT stats_result EQUAL 0)
-    message(FATAL_ERROR "Reading ccache statistics failed: ${stats_error}")
+    message(FATAL_ERROR "Reading ${CACHE_KIND} statistics failed: ${stats_error}")
 endif()
-string(REGEX MATCH "direct_cache_hit[	 ]+([0-9]+)" unused "${stats_output}")
-set(direct_hits "${CMAKE_MATCH_1}")
-string(REGEX MATCH "preprocessed_cache_hit[	 ]+([0-9]+)" unused "${stats_output}")
-set(preprocessed_hits "${CMAKE_MATCH_1}")
-if(direct_hits STREQUAL "")
-    set(direct_hits 0)
+if(CACHE_KIND STREQUAL "cppmcache")
+    set(hit_counters hit)
+else()
+    set(hit_counters direct_cache_hit preprocessed_cache_hit)
 endif()
-if(preprocessed_hits STREQUAL "")
-    set(preprocessed_hits 0)
-endif()
-math(EXPR cache_hits "${direct_hits} + ${preprocessed_hits}")
+set(cache_hits 0)
+foreach(hit_counter IN LISTS hit_counters)
+    if(stats_output MATCHES "(^|\n)${hit_counter}[\t ]+([0-9]+)")
+        math(EXPR cache_hits "${cache_hits} + ${CMAKE_MATCH_2}")
+    endif()
+endforeach()
 if(cache_hits LESS 1)
     message(FATAL_ERROR
-        "The unchanged module consumer did not produce a ccache hit:\n${stats_output}")
+        "The unchanged module consumer did not produce a ${CACHE_KIND} hit:\n${stats_output}")
 endif()
 
 message(STATUS
-    "Compiler cache integrity: layout change invalidated the consumer and an unchanged rebuild hit ccache")
+    "Compiler cache integrity: layout change invalidated the consumer and an unchanged rebuild hit ${CACHE_KIND}")

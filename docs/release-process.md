@@ -106,7 +106,7 @@ misdescribes its own content.
 ### 6. Run the full suite locally if you can, and let CI decide
 
 ```console
-$ cmake --preset <your-preset>
+$ cmake --preset <your-preset> -DENABLE_CACHE=OFF   # release verification compiles everything
 $ cmake --build --preset <your-preset>
 $ ctest --preset <your-preset> -L governed --verbose --no-tests=error
 $ ctest --preset <your-preset> --output-on-failure --no-tests=error
