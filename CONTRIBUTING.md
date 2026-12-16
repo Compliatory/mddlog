@@ -126,13 +126,14 @@ The reference tool version is **LLVM 21** (the same toolchain `clang-build.yml` 
 ### Formatting a change
 
 Run clang-format 21 over the formatted scope (`include/**/*.cppm`, `tests/**/*.cpp`,
-`tests/**/*.hpp`, `examples/**/*.cpp`):
+`tests/**/*.hpp`, `examples/**/*.cpp`, `tools/**/*.cpp`):
 
 ```bash
 clang-format-21 --style=file -i \
   $(find include -type f -name '*.cppm') \
   $(find tests -type f \( -name '*.cpp' -o -name '*.hpp' \)) \
-  $(find examples -type f -name '*.cpp')
+  $(find examples -type f -name '*.cpp') \
+  $(find tools -type f -name '*.cpp')
 ```
 
 To check without modifying anything, use the same entry point CI runs (added by the formatting-check
@@ -158,7 +159,7 @@ scripts/run-clang-tidy.sh build-clang
 ```
 
 - **Version**: clang-tidy 21 (`clang-tidy-21`), verified at run time; any other major version fails.
-- **Scope** (translation units): `include/mddlog/**/*.cppm`, `tests/spec/*.cpp`, `examples/*.cpp`.
+- **Scope** (translation units): `include/mddlog/**/*.cppm`, `tests/spec/*.cpp`, `tests/bench/*.cpp`, `examples/*.cpp`, `tools/*.cpp` when the optional CLI is enabled.
   `tests/framework/*.hpp` is a header, analysed through the specs that include it.
 - **What fails the run**: any diagnostic (findings are promoted to errors), any tool failure, a
   missing or unbuilt Clang preset, a file of the scope absent from `compile_commands.json`, or an
@@ -173,6 +174,26 @@ scripts/run-clang-tidy.sh build-clang
   in examples, the deliberately out-of-range enum cast in `LogLevelSpec.cpp`), never a blanket one.
   `tests/.clang-tidy` and `examples/.clang-tidy` (inheriting the root config) turn off only the two
   magic-number checks there, because scenario data are literals; `include/` keeps them.
+
+## Compiler cache
+
+`ENABLE_CACHE` (on by default) puts a compiler cache in front of the build. With the default
+`CACHE_OPTION=auto`, [cppmcache](https://github.com/ambroise-leclerc/cppmcache) 0.7.0 or later is
+used when it is on the `PATH`, and ccache otherwise:
+
+- **cppmcache** restores the object and the BMI of a module interface, and the units that import it.
+  Install the archive of your platform from its
+  [releases](https://github.com/ambroise-leclerc/cppmcache/releases/tag/v0.7.0) and check it
+  (`gh attestation verify <archive> --repo ambroise-leclerc/cppmcache`). With MSVC, a Debug build is
+  only cached with `-DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded`.
+- **ccache** does not model named modules: `cmake/Cache.cmake` compiles module providers directly.
+
+`CACHE_OPTION=cppmcache|ccache|sccache` or `CACHE_BINARY=<path>` select one, `ENABLE_CACHE=OFF`
+none. With `ENABLE_CACHE=ON`, a cache that is found replaces any `CMAKE_CXX_COMPILER_LAUNCHER`; to
+use a launcher of your own, set `ENABLE_CACHE=OFF`.
+`build.cache.namedModuleIntegrity` checks that the selected cache does not serve a stale object
+after a module interface changes. A cache is a development and CI tool: it is not part of the
+library, and release verification is built without it.
 
 ## Development file
 
@@ -189,9 +210,36 @@ python3 scripts/check-development-file.py
 python3 -m unittest discover -s tests/documentation -p 'Test*.py'
 ```
 
+Selected verification evidence may be preserved under `docs/validation/` when requested
+and reviewed by a maintainer. Preserve original bytes, tested revisions, profiles, commands,
+results and limitations with a SHA-256 manifest and an offline check. Retain accepted evidence
+with project history; add a new dated set for a later campaign instead of replacing an older
+one. This does not permit committing build directories, objects, modules or compiled workers.
+
 These checks do not accept content or qualify a deployment. A maintainer's decision must identify
 the reviewed revision, date and reservations; #124 accepts the initial baseline and #122 the final
 release dossier. Follow the dossier README's [integration and traceability section](software_development_file/README.md#utilisation-et-traçabilité) when reusing its templates.
+
+## Public surface and compatibility
+
+[`docs/api/public-surface.json`](docs/api/public-surface.json) inventories every module, umbrella
+name, installed target, package component and format version, with the tier of
+[ADR-007](docs/adr/ADR-007-compatibility-and-distribution.md). A change that adds, moves or removes
+one of them, or changes a format's bytes or meaning, updates the inventory in the same review:
+
+- a new public name or module gets `"since": "unreleased"` and a tier;
+- a removal follows the ADR-007 deprecation path and adds a `removed[]` record with its migration;
+- a format change increments that format's version constant and the inventory together;
+- a migration example quoted by `docs/migration/v0.2-to-1.0.md` changes only in
+  `tests/consumer/package/MigrationExamples.cpp`, and the guide quotes the region verbatim.
+
+```bash
+python3 -B scripts/check-compatibility.py --git
+```
+
+Package and consumer changes are exercised by the `build;consumer` CTest label: the independent
+project of `tests/consumer/package` builds against the installed package, a source subdirectory
+and a source archive, and `build.package.refusals` checks the package's configure-time refusals.
 
 ## Pull Requests
 

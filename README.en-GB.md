@@ -29,13 +29,24 @@ int main() {
 - **Bounded, allocation-free core**: fixed capacity, explicit refusal rather than silent overwriting.
 - **Audit trail**: events kept apart from logs, persisted, chained and verifiable against an independent anchor.
 
-[Architecture decisions](docs/adr/README.md) · [Audit persistence validation](docs/audit-persistence-validation.md) · [Audit admission guide](docs/migration/audit-admission.md) · [Audit ledger guide](docs/migration/audit-ledger.md) · [Governed-core evidence](docs/governed-evidence.md) · [Changelog](CHANGELOG.md) · [Releases](https://github.com/ambroise-leclerc/mddlog/releases)
+[Architecture decisions](docs/adr/README.md) · [Audit persistence validation](docs/audit-persistence-validation.md) · [Audit admission guide](docs/migration/audit-admission.md) · [Audit ledger guide](docs/migration/audit-ledger.md) · [Governed-core evidence](docs/governed-evidence.md) · [Changelog](CHANGELOG.md) · [Releases](https://github.com/Compliatory/mddlog/releases)
 
 The French [README](README.md) is the reference version.
 
-## What is new in version 0.3.0
+## What is new in version 0.4.0
 
-v0.3.0 delivers the contextual API from [#113](https://github.com/ambroise-leclerc/mddlog/issues/113), designed in [ADR-005](docs/adr/ADR-005-contextual-logging-api.md). Configuration stays at the composition point; business functions receive a reusable binding.
+v0.4.0 prepares operation on the way to 1.0, which remains open.
+
+- **Persistence and witness (Linux)**: [file adapter](docs/file-storage.md), [retained position](docs/retained-position.md) and [independent witness](docs/independent-witness.md). No deployment is physically qualified.
+- **Operation**: [centralised audit service](docs/audit-service.md), [bounded reading](docs/audit-resource-budgets.md), [bounded diagnostics](docs/diagnostic-budgets.md) and the [`mddlog-audit` tool](docs/audit-tools.md).
+- **Format v2**: doubtful civil time and monotonic time since startup ([migration](docs/migration/audit-time.md)). v0.3.0 and earlier refuse this format.
+- **CMake package**: breaking changes for consumers ([migration](docs/migration/v0.2-to-1.0.md)).
+
+Read the [known limits](CHANGELOG.md) before adopting.
+
+## Delivered in version 0.3.0
+
+v0.3.0 delivers the contextual API from [#113](https://github.com/Compliatory/mddlog/issues/113), designed in [ADR-005](docs/adr/ADR-005-contextual-logging-api.md). Configuration stays at the composition point; business functions receive a reusable binding.
 
 - **Diagnostics**: `DiagnosticContext` owns component, operation and correlation; `DiagnosticBinding` preserves the actual caller source with `SimpleLogger` or `TextLogger`.
 - **Expensive messages**: `debugLazy(factory)` and `logLazy(level, factory)` construct the message after the adapter filter.
@@ -176,7 +187,7 @@ Further reading: [audit admission and hand-off](docs/migration/audit-admission.m
 
 - **Tamper evidence, relative to an anchor.** A rewrite, a truncation or an old restored state is reported when it affects records an independent anchor covers, or a position the reader retained. The log remains modifiable by anyone who can write the medium: mddlog does not prevent it.
 - **Past the last anchor, nothing is detectable.** Later records are only consistent with each other, and the report says so.
-- **No proof of authorship.** Nothing is signed: chaining shows consistency, not who wrote a record. Signing, key management and an export format are deferred (ADR-004, Decision 11).
+- **No proof of authorship.** Nothing is signed: chaining shows consistency, not who wrote a record. Signing and key management are deferred (ADR-004, Decision 11); candidate export formats are available for review ([ADR-006](docs/adr/ADR-006-audit-tools-and-export.md)).
 - **The library ships no real medium or provider.** `InMemoryStorageMedium` and `InMemoryAnchorProvider` are test doubles. Qualifying a suitable medium (file, flash, device log) and provider is the integrator's task.
 - **One consumer thread** for the audit adapter, the transport consumer and the persisting sink.
 
@@ -196,12 +207,12 @@ The [evidence note](docs/governed-evidence.md) states what the module graph, sou
 
 ### Deliveries and roadmap
 
-- **Delivered (v0.1.0):** allocation-free bounded logging core ([ADR-001](docs/adr/ADR-001-allocation-free-governed-logging-core.md); epic [#8](https://github.com/ambroise-leclerc/mddlog/issues/8)).
-- **Delivered (v0.2.0):** bounded audit admission, per-stream sequence, explicit refusal and hand-off with health ([ADR-002](docs/adr/ADR-002-regulatory-audit-event-model.md); epic [#9](https://github.com/ambroise-leclerc/mddlog/issues/9)).
-- **Delivered (v0.2.0):** synchronised sink registry, bounded transport consumer and text logger, with WebFront as the reference consumer ([ADR-003](docs/adr/ADR-003-application-integration-and-sink-ownership.md); epic [#10](https://github.com/ambroise-leclerc/mddlog/issues/10)).
-- **Delivered (v0.2.0), evidence under review:** durable confirmation on an eligible medium, tamper evidence relative to an independent anchor, restart, rotation and retention ([ADR-004](docs/adr/ADR-004-audit-persistence-and-tamper-evidence.md); epic [#11](https://github.com/ambroise-leclerc/mddlog/issues/11)). Accepting that evidence is a separate review decision.
-- **Delivered (v0.3.0):** diagnostic/audit contexts and bindings, lazy filtering and verified usages ([ADR-005](docs/adr/ADR-005-contextual-logging-api.md) ; [#113](https://github.com/ambroise-leclerc/mddlog/issues/113)). Local component integration is accepted; independent application #122, budgets #117, robustness #120 and the freeze #121 remain open.
-- **Deferred:** signing and key management, export format ([ADR-004, Decision 11](docs/adr/ADR-004-audit-persistence-and-tamper-evidence.md)).
+- **Delivered (v0.1.0):** allocation-free bounded logging core ([ADR-001](docs/adr/ADR-001-allocation-free-governed-logging-core.md); epic [#8](https://github.com/Compliatory/mddlog/issues/8)).
+- **Delivered (v0.2.0):** bounded audit admission, per-stream sequence, explicit refusal and hand-off with health ([ADR-002](docs/adr/ADR-002-regulatory-audit-event-model.md); epic [#9](https://github.com/Compliatory/mddlog/issues/9)).
+- **Delivered (v0.2.0):** synchronised sink registry, bounded transport consumer and text logger, with WebFront as the reference consumer ([ADR-003](docs/adr/ADR-003-application-integration-and-sink-ownership.md); epic [#10](https://github.com/Compliatory/mddlog/issues/10)).
+- **Delivered (v0.2.0), evidence under review:** durable confirmation on an eligible medium, tamper evidence relative to an independent anchor, restart, rotation and retention ([ADR-004](docs/adr/ADR-004-audit-persistence-and-tamper-evidence.md); epic [#11](https://github.com/Compliatory/mddlog/issues/11)). Accepting that evidence is a separate review decision.
+- **Delivered (v0.3.0):** diagnostic/audit contexts and bindings, lazy filtering and verified usages ([ADR-005](docs/adr/ADR-005-contextual-logging-api.md) ; [#113](https://github.com/Compliatory/mddlog/issues/113)). Local component integration is accepted; independent application #122, budgets #117, robustness #120 and the freeze #121 remain open.
+- **Deferred:** signing and key management ([ADR-004, Decision 11](docs/adr/ADR-004-audit-persistence-and-tamper-evidence.md)); export format acceptance remains open ([ADR-006](docs/adr/ADR-006-audit-tools-and-export.md)).
 
 ## Build and verify
 
@@ -212,12 +223,12 @@ cmake -S . -B build -G Ninja -DMDDLOG_BUILD_EXAMPLES=OFF -DMDDLOG_BUILD_TESTS=OF
 cmake --build build --parallel
 ```
 
-CI configurations:
+CI configurations ([detailed matrix](docs/compatibility-matrix.md)):
 
 | Platform | Compiler and standard library | CMake |
 | --- | --- | --- |
-| Windows x64 | MSVC 19.40+ | 4.1.1 |
-| Linux x86_64 | GCC 16.1.0 / libstdc++ | 4.1.1 |
+| Windows x64 | MSVC 19.40+ | 4.3.1 |
+| Linux x86_64 | GCC 16.1.0 / libstdc++ | 4.3.1 |
 | Linux x86_64 | upstream Clang 21 / libc++ | 4.3.1 |
 | macOS arm64 | upstream Clang 21.1.8 / libc++ | 4.3.1 |
 
@@ -229,8 +240,26 @@ cmake --build --preset ninja-gcc
 ctest --preset ninja-gcc --output-on-failure
 ```
 
-Tests fetch a pinned [SpecLab](https://github.com/ambroise-leclerc/SpecLab) revision, only when enabled. `SourceTreeCoreConsumer` and `InstallTreeCoreConsumer` separately exercise the core-only target. CI also runs sanitisers and the governed-core checks; see [the evidence note](docs/governed-evidence.md) for their scope. A successful configuration is neither a build nor a test result.
+Tests fetch a pinned [SpecLab](https://github.com/Compliatory/SpecLab) revision, only when enabled. `SourceTreeCoreConsumer` and `InstallTreeCoreConsumer` separately exercise the core-only target. An independent consumer project is built against the installed package (full and core-only), against this repository added as a subdirectory and against a source archive (CTest label `consumer`).
+
+### Consuming mddlog
+
+```cmake
+find_package(mddlog 0.4 CONFIG REQUIRED COMPONENTS core full)   # + file_storage, audit_tool on Linux
+target_link_libraries(application PRIVATE mddlog::mddlog)       # or mddlog::core alone
+```
+
+The consumer itself selects C++23 without extensions and the `import std` gate before `project()`, with the same compiler the package was built with. The package no longer changes the consumer's directory and explicitly refuses a combination it does not serve. See the [consumer requirements](docs/consumer-requirements.md), the [matrix and source archive](docs/compatibility-matrix.md), the [candidate compatibility policy](docs/adr/ADR-007-compatibility-and-distribution.md) and the [migration from v0.2](docs/migration/v0.2-to-1.0.md) (in French). CI also runs sanitisers and the governed-core checks; see [the evidence note](docs/governed-evidence.md) for their scope. A successful configuration is neither a build nor a test result.
 
 ## Licence and participation
 
-mddlog is offered under the [European Union Public Licence 1.2](LICENSE) or separate commercial terms; see [LICENSING.md](LICENSING.md). [CONTRIBUTING.md](CONTRIBUTING.md) describes the invitation-only contribution process and review rules. For questions or defects, use [GitHub Issues](https://github.com/ambroise-leclerc/mddlog/issues).
+mddlog is offered under the [European Union Public Licence 1.2](LICENSE) or separate commercial terms; see [LICENSING.md](LICENSING.md). [CONTRIBUTING.md](CONTRIBUTING.md) describes the invitation-only contribution process and review rules. For questions or defects, use [GitHub Issues](https://github.com/Compliatory/mddlog/issues).
+
+### Optional audit tools (#119)
+
+The Linux `mddlog-audit` CLI inspects journals, exports JSON projections or complete
+evidence packages, and replays packages with explicit anchor trust and reader-state
+provenance. Build with `-DMDDLOG_BUILD_AUDIT_TOOLS=ON`; see [usage](docs/audit-tools.md),
+[candidate schemas](docs/audit-export-format.md) and [local verification](docs/audit-tools-validation.md).
+Projection/evidence v1 is proposed for maintainer review; no compliance attestation or
+self-authenticating package is claimed. Final schema/support acceptance remains #121/#122.

@@ -6,7 +6,8 @@ on:
   push:
     branches: [ master, develop ]
   pull_request:
-    branches: [ master, develop ]
+    # '[0-9]+-*' covers stacked pull requests, whose base is another issue branch.
+    branches: [ master, develop, '[0-9]+-*' ]
     # Markdown changes nothing this workflow builds or tests; pushes to develop/master still run.
     paths-ignore: [ '**.md' ]
 
@@ -32,7 +33,7 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         persist-credentials: false
 
@@ -41,9 +42,14 @@ jobs:
         apt-get update
         apt-get install -y cmake ninja-build python3
 
+    # The container user does not own the checkout. Trust it before configuring, so the build
+    # manifest records the revision and SourceArchiveConsumer can list the tracked files.
+    - name: Trust the checkout for Git
+      run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
     - name: Install pinned CMake
       run: |
-        CMAKE_VERSION="4.1.1"
+        CMAKE_VERSION="4.3.1"
         CMAKE_ARCHIVE="${RUNNER_TEMP}/cmake-${CMAKE_VERSION}-linux-x86_64.tar.gz"
         wget -O "$CMAKE_ARCHIVE" https://github.com/Kitware/CMake/releases/download/v${CMAKE_VERSION}/cmake-${CMAKE_VERSION}-linux-x86_64.tar.gz
         tar -xzf "$CMAKE_ARCHIVE" -C /opt/
@@ -57,6 +63,12 @@ jobs:
         g++ --version
         cmake --version
         ninja --version
+
+    - name: Set up cppmcache
+      uses: ./.github/actions/setup-cppmcache
+      with:
+        compiler: g++
+        cache-key: release
 
     # Through the preset, not a hand-written configure line: CMakePresets.json's ninja-gcc
     # description names this workflow, and the only way that statement stays true is for the job
@@ -73,6 +85,13 @@ jobs:
     # -LE governed: the step above already ran (and verbosely logged) every governed test.
     - name: Run tests
       run: ctest --preset ninja-gcc -LE governed --parallel --output-on-failure --no-tests=error --timeout 120
+
+    - name: Verify cppmcache invalidates named-module consumers
+      run: ctest --preset ninja-gcc -R '^build\.cache\.namedModuleIntegrity$' -V --no-tests=error
+
+    - name: cppmcache statistics
+      if: always()
+      run: cppmcache -s
 
     - name: Verify no source-tree writes
       run: |

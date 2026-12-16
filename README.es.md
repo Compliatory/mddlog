@@ -29,13 +29,24 @@ int main() {
 - **Núcleo acotado, sin asignación de memoria**: capacidad fija, rechazo explícito en lugar de sobrescritura silenciosa.
 - **Registro de auditoría**: eventos separados de los logs, persistidos, encadenados y verificables frente a un anclaje independiente.
 
-[Decisiones de arquitectura](docs/adr/README.md) · [Validación de la persistencia de auditoría](docs/audit-persistence-validation.md) · [Guía de admisión de auditoría](docs/migration/audit-admission.md) · [Guía del libro de registro de auditoría](docs/migration/audit-ledger.md) · [Evidencias del núcleo gobernado](docs/governed-evidence.md) · [Registro de cambios](CHANGELOG.md) · [Versiones](https://github.com/ambroise-leclerc/mddlog/releases)
+[Decisiones de arquitectura](docs/adr/README.md) · [Validación de la persistencia de auditoría](docs/audit-persistence-validation.md) · [Guía de admisión de auditoría](docs/migration/audit-admission.md) · [Guía del libro de registro de auditoría](docs/migration/audit-ledger.md) · [Evidencias del núcleo gobernado](docs/governed-evidence.md) · [Registro de cambios](CHANGELOG.md) · [Versiones](https://github.com/Compliatory/mddlog/releases)
 
 La versión de referencia es la francesa ([README](README.md)); los documentos enlazados están en inglés.
 
-## Novedades de la versión 0.3.0
+## Novedades de la versión 0.4.0
 
-La v0.3.0 entrega la API contextual de [#113](https://github.com/ambroise-leclerc/mddlog/issues/113), diseñada en [ADR-005](docs/adr/ADR-005-contextual-logging-api.md). La configuración permanece en el punto de composición; las funciones de negocio reciben un vínculo reutilizable.
+La v0.4.0 prepara la explotación hacia la 1.0, que sigue abierta.
+
+- **Persistencia y testigo (Linux)**: [adaptador de archivos](docs/file-storage.md), [posición retenida](docs/retained-position.md) y [testigo independiente](docs/independent-witness.md). Ningún despliegue está cualificado físicamente.
+- **Explotación**: [servicio de auditoría centralizado](docs/audit-service.md), [lectura acotada](docs/audit-resource-budgets.md), [diagnóstico acotado](docs/diagnostic-budgets.md) y la [herramienta `mddlog-audit`](docs/audit-tools.md).
+- **Formato v2**: hora civil dudosa y tiempo monótono desde el arranque ([migración](docs/migration/audit-time.md)). La v0.3.0 y las anteriores rechazan este formato.
+- **Paquete CMake**: cambios incompatibles para los consumidores ([migración](docs/migration/v0.2-to-1.0.md)).
+
+Lea los [límites conocidos](CHANGELOG.md) antes de adoptarla.
+
+## Capacidades entregadas en 0.3.0
+
+La v0.3.0 entrega la API contextual de [#113](https://github.com/Compliatory/mddlog/issues/113), diseñada en [ADR-005](docs/adr/ADR-005-contextual-logging-api.md). La configuración permanece en el punto de composición; las funciones de negocio reciben un vínculo reutilizable.
 
 - **Diagnóstico**: `DiagnosticContext` posee componente, operación y correlación; `DiagnosticBinding` conserva el origen del llamante real con `SimpleLogger` o `TextLogger`.
 - **Mensajes costosos**: `debugLazy(factory)` y `logLazy(level, factory)` construyen el mensaje después del filtro del adaptador.
@@ -176,7 +187,7 @@ Para saber más: [admisión y entrega de auditoría](docs/migration/audit-admiss
 
 - **Detección de alteraciones, relativa a un anclaje.** Una reescritura, un truncamiento o un estado antiguo restaurado se señala cuando afecta a registros que cubre un anclaje independiente, o a una posición que el lector ha conservado. El registro sigue siendo modificable por cualquiera que pueda escribir el soporte: mddlog no lo impide.
 - **Más allá del último anclaje, nada es detectable.** Los registros posteriores solo son coherentes entre sí, y el informe lo dice.
-- **Ninguna prueba de autoría.** Nada está firmado: el encadenamiento muestra coherencia, no quién escribió un registro. La firma, la gestión de claves y un formato de exportación quedan aplazados (ADR-004, decisión 11).
+- **Ninguna prueba de autoría.** Nada está firmado: el encadenamiento muestra coherencia, no quién escribió un registro. La firma y la gestión de claves quedan aplazadas (ADR-004, decisión 11); los formatos candidatos de exportación están disponibles para revisión ([ADR-006](docs/adr/ADR-006-audit-tools-and-export.md)).
 - **La biblioteca no incluye ni soporte ni proveedor reales.** `InMemoryStorageMedium` e `InMemoryAnchorProvider` son dobles de prueba. Cualificar un soporte (archivo, flash, registro de dispositivo) y un proveedor adecuados corresponde al integrador.
 - **Un solo hilo consumidor** para el adaptador de auditoría, el consumidor de transporte y el sink persistente.
 
@@ -196,12 +207,12 @@ La [nota de evidencias](docs/governed-evidence.md) indica qué cubren los contro
 
 ### Entregas y hoja de ruta
 
-- **Entregado (v0.1.0):** núcleo de registro acotado sin asignación de memoria ([ADR-001](docs/adr/ADR-001-allocation-free-governed-logging-core.md); épica [#8](https://github.com/ambroise-leclerc/mddlog/issues/8)).
-- **Entregado (v0.2.0):** admisión de auditoría acotada, secuencia por flujo, rechazo explícito y entrega con estado ([ADR-002](docs/adr/ADR-002-regulatory-audit-event-model.md); épica [#9](https://github.com/ambroise-leclerc/mddlog/issues/9)).
-- **Entregado (v0.2.0):** registro de sinks sincronizado, consumidor de transporte acotado y registro de texto, con WebFront como consumidor de referencia ([ADR-003](docs/adr/ADR-003-application-integration-and-sink-ownership.md); épica [#10](https://github.com/ambroise-leclerc/mddlog/issues/10)).
-- **Entregado (v0.2.0), evidencias en revisión:** confirmación duradera en un soporte apto, detección de alteraciones relativa a un anclaje independiente, reinicio, rotación y retención ([ADR-004](docs/adr/ADR-004-audit-persistence-and-tamper-evidence.md); épica [#11](https://github.com/ambroise-leclerc/mddlog/issues/11)). La aceptación de estas evidencias es una decisión de revisión aparte.
-- **Entregado (v0.3.0):** contextos y vínculos de diagnóstico/auditoría, filtrado perezoso y usos verificados ([ADR-005](docs/adr/ADR-005-contextual-logging-api.md) ; [#113](https://github.com/ambroise-leclerc/mddlog/issues/113)). La integración del componente local está aceptada; la aplicación independiente #122, los presupuestos #117, la robustez #120 y la congelación #121 siguen abiertos.
-- **Aplazado:** firma y gestión de claves, formato de exportación ([ADR-004, decisión 11](docs/adr/ADR-004-audit-persistence-and-tamper-evidence.md)).
+- **Entregado (v0.1.0):** núcleo de registro acotado sin asignación de memoria ([ADR-001](docs/adr/ADR-001-allocation-free-governed-logging-core.md); épica [#8](https://github.com/Compliatory/mddlog/issues/8)).
+- **Entregado (v0.2.0):** admisión de auditoría acotada, secuencia por flujo, rechazo explícito y entrega con estado ([ADR-002](docs/adr/ADR-002-regulatory-audit-event-model.md); épica [#9](https://github.com/Compliatory/mddlog/issues/9)).
+- **Entregado (v0.2.0):** registro de sinks sincronizado, consumidor de transporte acotado y registro de texto, con WebFront como consumidor de referencia ([ADR-003](docs/adr/ADR-003-application-integration-and-sink-ownership.md); épica [#10](https://github.com/Compliatory/mddlog/issues/10)).
+- **Entregado (v0.2.0), evidencias en revisión:** confirmación duradera en un soporte apto, detección de alteraciones relativa a un anclaje independiente, reinicio, rotación y retención ([ADR-004](docs/adr/ADR-004-audit-persistence-and-tamper-evidence.md); épica [#11](https://github.com/Compliatory/mddlog/issues/11)). La aceptación de estas evidencias es una decisión de revisión aparte.
+- **Entregado (v0.3.0):** contextos y vínculos de diagnóstico/auditoría, filtrado perezoso y usos verificados ([ADR-005](docs/adr/ADR-005-contextual-logging-api.md) ; [#113](https://github.com/Compliatory/mddlog/issues/113)). La integración del componente local está aceptada; la aplicación independiente #122, los presupuestos #117, la robustez #120 y la congelación #121 siguen abiertos.
+- **Aplazado:** firma y gestión de claves ([ADR-004, decisión 11](docs/adr/ADR-004-audit-persistence-and-tamper-evidence.md)); la aceptación de los formatos de exportación sigue pendiente ([ADR-006](docs/adr/ADR-006-audit-tools-and-export.md)).
 
 ## Compilar y verificar
 
@@ -212,12 +223,12 @@ cmake -S . -B build -G Ninja -DMDDLOG_BUILD_EXAMPLES=OFF -DMDDLOG_BUILD_TESTS=OF
 cmake --build build --parallel
 ```
 
-Configuraciones de la CI:
+Configuraciones de la CI ([matriz detallada](docs/compatibility-matrix.md)):
 
 | Plataforma | Compilador y biblioteca estándar | CMake |
 | --- | --- | --- |
-| Windows x64 | MSVC 19.40+ | 4.1.1 |
-| Linux x86_64 | GCC 16.1.0 / libstdc++ | 4.1.1 |
+| Windows x64 | MSVC 19.40+ | 4.3.1 |
+| Linux x86_64 | GCC 16.1.0 / libstdc++ | 4.3.1 |
 | Linux x86_64 | Clang 21 de origen / libc++ | 4.3.1 |
 | macOS arm64 | Clang 21.1.8 de origen / libc++ | 4.3.1 |
 
@@ -229,8 +240,28 @@ cmake --build --preset ninja-gcc
 ctest --preset ninja-gcc --output-on-failure
 ```
 
-Las pruebas descargan una revisión fijada de [SpecLab](https://github.com/ambroise-leclerc/SpecLab), solo cuando están activadas. `SourceTreeCoreConsumer` e `InstallTreeCoreConsumer` comprueban por separado el objetivo del núcleo solo. La CI ejecuta además los sanitizadores y los controles del núcleo gobernado; su alcance figura en [la nota de evidencias](docs/governed-evidence.md). Una configuración correcta no es ni una compilación ni un resultado de prueba.
+Las pruebas descargan una revisión fijada de [SpecLab](https://github.com/Compliatory/SpecLab), solo cuando están activadas. `SourceTreeCoreConsumer` e `InstallTreeCoreConsumer` comprueban por separado el objetivo del núcleo solo. Un proyecto consumidor independiente se compila contra el paquete instalado (completo y solo núcleo), contra este repositorio añadido como subdirectorio y contra un archivo de fuentes (etiqueta CTest `consumer`).
+
+### Consumir mddlog
+
+```cmake
+find_package(mddlog 0.4 CONFIG REQUIRED COMPONENTS core full)   # + file_storage, audit_tool en Linux
+target_link_libraries(application PRIVATE mddlog::mddlog)       # o solo mddlog::core
+```
+
+El consumidor fija él mismo C++23 sin extensiones y la puerta `import std` antes de `project()`, con el mismo compilador que construyó el paquete. El paquete ya no modifica el directorio del consumidor y rechaza explícitamente una combinación que no sirve. Véanse los [requisitos del consumidor](docs/consumer-requirements.md), la [matriz y el archivo de fuentes](docs/compatibility-matrix.md), la [política de compatibilidad candidata](docs/adr/ADR-007-compatibility-and-distribution.md) y la [migración desde v0.2](docs/migration/v0.2-to-1.0.md) (en francés). La CI ejecuta además los sanitizadores y los controles del núcleo gobernado; su alcance figura en [la nota de evidencias](docs/governed-evidence.md). Una configuración correcta no es ni una compilación ni un resultado de prueba.
 
 ## Licencia y participación
 
-mddlog se ofrece bajo la [Licencia Pública de la Unión Europea 1.2](LICENSE) o bajo condiciones comerciales separadas; véase [LICENSING.md](LICENSING.md). [CONTRIBUTING.md](CONTRIBUTING.md) describe el proceso de contribución por invitación y las reglas de revisión. Para preguntas o defectos, utilice las [issues de GitHub](https://github.com/ambroise-leclerc/mddlog/issues).
+mddlog se ofrece bajo la [Licencia Pública de la Unión Europea 1.2](LICENSE) o bajo condiciones comerciales separadas; véase [LICENSING.md](LICENSING.md). [CONTRIBUTING.md](CONTRIBUTING.md) describe el proceso de contribución por invitación y las reglas de revisión. Para preguntas o defectos, utilice las [issues de GitHub](https://github.com/Compliatory/mddlog/issues).
+
+### Herramientas de auditoría opcionales (#119)
+
+La herramienta Linux `mddlog-audit` inspecciona registros, exporta proyecciones JSON o
+archivos completos de pruebas y verifica estos archivos explicitando la confianza en
+las anclas y la procedencia del estado del lector. Active `-DMDDLOG_BUILD_AUDIT_TOOLS=ON`;
+consulte la [guía](docs/audit-tools.md), los [esquemas candidatos](docs/audit-export-format.md)
+y la [validación local](docs/audit-tools-validation.md).
+Los formatos de proyección/pruebas v1 se proponen para revisión de los mantenedores;
+no constituyen una certificación de conformidad ni archivos autoautenticados.
+La aceptación final de los esquemas y del soporte sigue vinculada a #121/#122.

@@ -10,6 +10,166 @@ is a certification, a validation for medical-device use, or a production-readine
 
 ---
 
+## 0.4.0 — 17 December 2026
+
+Operability release towards 1.0: a Linux file storage adapter, an independent witness, a
+centralized audit service, bounded reading and diagnostics, a versioned audit command-line tool,
+a checked compatibility surface and package, and audit format v2. It covers the work of epics
+#114–#120; the 1.0 epics #112, #121 and #122 remain open, and so do the qualification gaps of the
+[software development file](software_development_file/README.md).
+
+**Source and behaviour compatibility.** Consumers of the CMake package must adapt (see the
+breaking change below and [the migration guide](docs/migration/v0.2-to-1.0.md)).
+`TimeAvailability` gains `Doubtful`, so review exhaustive switches and `!= Unavailable` tests.
+Writers emit format v2, which 0.3.0 and earlier readers refuse. Diagnostic logging now refuses
+events under saturation instead of growing without limit.
+
+### Added
+
+- Persist the reader's retained position and run an independent Linux witness in its own process
+  and account, with an authenticated Unix client, per-stream permissions and lost-reply
+  reconciliation ([docs/independent-witness.md](docs/independent-witness.md), #115).
+- Add `mddlog.adapter.auditservice`, composing one consumer and one persisting sink behind a
+  host-driven `poll()`, with health, anchoring, retention and shutdown policies
+  ([docs/audit-service.md](docs/audit-service.md), #116).
+- Bound audit reading, recovery and retention with `AuditResourceLimits`, explicit refusals and a
+  measured Linux x86_64 profile ([docs/audit-resource-budgets.md](docs/audit-resource-budgets.md),
+  #117).
+- Add the optional Linux `mddlog-audit` tool (`MDDLOG_BUILD_AUDIT_TOOLS`) to inspect, export and
+  verify journals, with a versioned JSON projection and evidence package
+  ([docs/audit-tools.md](docs/audit-tools.md), #119).
+
+### Changed and fixed
+
+- Build every CI leg through cppmcache 0.7.0, pinned by commit and archive digests; only the
+  default branch saves the caches. The ccache fallback is still verified on Linux Clang 21 (#163).
+- Use [cppmcache](https://github.com/ambroise-leclerc/cppmcache) 0.7.0 or later as the compiler
+  cache when it is found: module interfaces and their importers are cached. ccache remains the
+  fallback, `CACHE_OPTION` now defaults to `auto`. An existing build directory keeps its cached `CACHE_OPTION` (#163).
+- Update the tooling: CI uses CMake 4.3.1 on every leg (Linux GCC and Windows were on 4.1.1),
+  Ninja 1.13.2 on Windows, current majors of the GitHub actions and CPM.cmake 0.43.2. The Linux
+  Clang 21 jobs run on ubuntu-24.04 and take libc++ headers and runtime from the same apt.llvm.org
+  release (#163).
+- Record a first reference integration (a simulated pump in its own repository), its retained
+  observations and limits ([docs/adoption/reference-app.md](docs/adoption/reference-app.md)); no
+  acceptance is recorded (#122).
+- Classify the Clang/libc++ ThreadSanitizer report as an instrumentation limitation (#147).
+
+- Add the reference adoption protocol template for the independent integration of #122
+  ([docs/adoption/protocol.md](docs/adoption/protocol.md)); no integration or acceptance is recorded.
+
+- Propose a private security reporting channel ([SECURITY.md](SECURITY.md)) and a support and
+  anomaly policy ([docs/support-policy.md](docs/support-policy.md)), and keep the
+  `mddlog-build-info.json` of the package tested by the floating Linux Clang and Windows CI legs
+  as a run artifact (#121). Neither policy is accepted yet.
+- Consuming the source tree from a project that already enabled CXX now fails at configuration with
+  the missing parent setting (`import std` gate, or GNU extensions left on with Clang) instead of a
+  later toolchain or module error, and the README documents the settings required before
+  `project()` (#152).
+- Fix `mddlog::mddlog` failing to compile with Clang on libstdc++ (Clang's Linux default) under
+  warnings-as-errors: `SinkRegistry`'s deliberate use of the deprecated `shared_ptr` atomic free
+  functions is now silenced for Clang too, including clang-cl on MSVC's STL. The core was not
+  affected (#150).
+- Exercise Clang 20 with GCC 16.1's libstdc++ in CI under warnings-as-errors, including the full
+  suite and independent package consumers (#151). The inventory lifecycle example now uses
+  bounded producer/consumer handoffs instead of an aggregate throughput deadline; Windows CI
+  repeats the scenario twenty times (#150).
+- Carry optional host-supplied startup nanoseconds through `AuditInput`, `AuditEvent` and
+  `AuditEventOptions`; persist and project them without consuming detail capacity (#154).
+- Add `TimeAvailability::Doubtful` and `RawTime::doubtful(value)`, preserving civil time with
+  an explicit quality flag in audit and diagnostic text adapters (#155).
+- Write canonical, witness, evidence and projection format v2. Keep canonical/evidence v1
+  archives and witness v1 durable state readable; live witness peers upgrade together.
+  See [audit time migration](docs/migration/audit-time.md).
+
+- Propose the 1.0 compatibility commitments in
+  [ADR-007](docs/adr/ADR-007-compatibility-and-distribution.md): surface tiers recorded in a
+  checked [inventory](docs/api/public-surface.json), SemVer and deprecation without an ABI/BMI
+  promise, format read duration and explicit refusal of unknown versions, the qualified matrix
+  and a reproducible source archive. Candidates until the #122 feedback; nothing is frozen (#121).
+- **Breaking for package consumers:** `mddlogConfig.cmake` no longer sets the consumer's C++
+  standard, `import std` or directory compile options; the consumer selects C++23 without
+  extensions and the `import std` gate before `project()`. `find_package` accepts only the same
+  minor version before 1.0 (`SameMinorVersion`). `MDDLOG_VERSION_*`, `MDDLOG_PLATFORM_*`,
+  `NOMINMAX`/`WIN32_LEAN_AND_MEAN` and MSVC `/W4`/`/permissive-` no longer reach consumer
+  translation units; query `mddlog::getVersion()`. Installed interface units move from
+  `include/modules/include/mddlog/` to `include/modules/mddlog/`. See the
+  [migration guide](docs/migration/v0.2-to-1.0.md).
+- The project's `-Werror` warning target is neither installed nor exported, so it no longer
+  governs a consumer's rebuild of the installed BMIs. The package offers components `core`,
+  `full`, `file_storage` and `audit_tool` (new imported executable `mddlog::audit_tool`), writes
+  `mddlog-build-info.json` (source revision stamped at every build, flags of the built
+  configuration, MSVC runtime), and refuses an unknown component, a non-Ninja generator or a compiler
+  other than its build's, with the remedy in the message.
+- An independent consumer project (`tests/consumer/package`) builds with its own strict warnings
+  against the installed full and core packages, a source subdirectory and a source archive;
+  `build.package.refusals` checks the refusals. `scripts/package-source.py` produces the
+  reproducible archive and its file/dependency manifest. The GAP-013 decision of #148 is
+  synchronized in the development file.
+- Known consumer constraints: `-Wextra` on GCC 16.1 and Clang 21 reports
+  `-Wmissing-field-initializers` on the designated-initializer idiom of mddlog's option structs;
+  CMake's redundant `-c` on Clang BMI precompilation warns under a global `-Werror`. The Linux
+  Clang and Windows MSVC CI legs are exercised but not pinned to a patch version, and the
+  #147 TSan/libc++ observation keeps that tuple unqualified for TSan.
+
+- Bound diagnostic messages, text bytes, pending/active flushes and sink registrations
+  through `DiagnosticConfig`; refuse newest events with independent health counters.
+  Preserve short emission methods, report per-sink flush/stop failures, expire waits
+  without cancelling admitted commands, and protect registry callbacks and shutdown.
+  Add migration, overload/allocation evidence and centralized supervision example (#118).
+
+- Publish the Orin Nano power-cut campaign profile, cycle records and external image
+  index, with template wording removed on maintainer confirmation. Record documentary
+  review findings and remaining qualification reservations; images stay outside Git (#114).
+
+- Add bounded audit-reader fuzzing with a versioned corpus and LLVM coverage,
+  generated admission/recovery models, concurrent audit retries/observers and
+  independent SHA-256 checks. Extend TSan and separate short/long CI campaigns (#120).
+- Protect the asynchronous logger's shutdown predicate with its condition mutex
+  to prevent a lost wake-up; stress repeated idle shutdown (#118, #120).
+
+- Add an executable file-storage test protocol and Linux campaign worker/supervisor
+  for observed SIGKILL checkpoints, real EACCES/ENOSPC, counter corruption and resource
+  cycles. CI repeats interruptions and archives evidence; physical power-loss
+  qualification remains open (#114, #120).
+
+- Add the optional Linux `FileStorageMedium` adapter, with private segment files,
+  exclusive writer/shared offline reader ownership, bounded capacity and reads,
+  complete short transfers, and explicit file/directory barriers (#114, part of #112).
+  Durability remains `Unsupported` unless the integrator declares a qualified
+  deployment. Failed mutations stop the writer and leave evidence for recovery.
+- Reserve segment identities with a persistent counter before creation, including after
+  reclamation and reopening. Reject substituted segment inodes, avoid FIFO blocking,
+  close descriptors on exec, and distinguish inventory validation from syscall errors.
+- Add common `StorageMedium` conformity checks, real file reopening and deterministic
+  syscall failures, plus the standalone `FileAudit` composition example. Physical
+  qualification of a deployment remains open.
+
+### Known limits
+
+- **Not certified or validated.** This is not a 1.0 qualification, a certification or a validation
+  for a medical device.
+- **The file storage is not physically qualified.** Epic #114 is closed on GitHub with two of its
+  criteria still unchecked (a published reference platform and support, and a standalone example on
+  that support), and GAP-007 stays open: the Orin Nano power-cut dossier keeps the reservations of
+  [docs/orin-nano-campaign-review.md](docs/orin-nano-campaign-review.md).
+- **Closing an epic did not close its gap.** GAP-008 to GAP-012 (witness, audit service, resource
+  budgets, diagnostic overload, audit tool) stay open in the development file until the evidence is
+  accepted on a real profile. The witness is a local Unix profile with no remote TLS; nothing is
+  signed (#123).
+- **Compatibility is proposed, not frozen.** ADR-006, ADR-007, the support policy, the security
+  reporting channel and the adoption protocol are not accepted; the recorded reference
+  integration is a simulated pump and carries no acceptance. Independent application validation
+  is #122.
+- The file storage, the witness, the retained position and the audit tool are Linux only; the
+  resource budgets are measured on Linux x86_64 Clang/libc++ 21 Release, with no WCET claim.
+- ThreadSanitizer with Clang/libc++ reports on `promise`/`future`; #147 classifies it as an
+  instrumentation limitation, and that tuple stays unqualified for TSan.
+- On macOS, LLVM 21 failed to build the libc++ `std` module against the macOS 27.2 SDK
+  (`INFINITY`/`NAN` undeclared); the same checkout builds against the macOS 26 SDK.
+- `import std` remains experimental and tied to the documented CMake/compiler tuple. cppmcache is
+  a pre-1.0 development tool and is not distributed with mddlog.
+
 ## 0.3.0 — 5 October 2026
 
 Closes epic #113 and its four sub-issues #127–130: owned contexts and reusable bindings

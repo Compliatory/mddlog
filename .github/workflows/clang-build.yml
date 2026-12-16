@@ -4,7 +4,8 @@ on:
   push:
     branches: [ master, develop ]
   pull_request:
-    branches: [ master, develop ]
+    # '[0-9]+-*' covers stacked pull requests, whose base is another issue branch.
+    branches: [ master, develop, '[0-9]+-*' ]
     # Markdown changes nothing this workflow builds or tests; pushes to develop/master still run.
     paths-ignore: [ '**.md' ]
   workflow_dispatch:
@@ -19,21 +20,96 @@ concurrency:
 permissions:
   contents: read
 
-# Three independent jobs instead of one sequential one: the Release build and its tests, the
-# clang-tidy analysis (sharded), and the ASan/UBSan Debug configuration. Each sets up the same
-# toolchain through .github/actions/setup-clang21, so they cannot drift apart.
+# The reference build, analysis and sanitizers share setup-clang21. A separate job exercises
+# the admitted Clang 20 floor with GCC 16.1's libstdc++ instead of libc++ (#150/#151).
 jobs:
-  clang-build:
-    name: Linux (Clang 21, libc++)
+  clang20-libstdcxx:
+    name: Linux (Clang 20, libstdc++ GCC 16.1)
     runs-on: ubuntu-latest
+    container: gcc:16.1.0
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         persist-credentials: false
 
-    - name: Set up Clang 21, libc++ and ccache
+    - name: Install Clang 20 and host tools
+      run: |
+        set -eu
+        apt-get update
+        apt-get install -y ca-certificates curl gnupg ninja-build python3
+        curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key -o /tmp/llvm-snapshot.asc
+        gpg --show-keys --with-colons --fingerprint /tmp/llvm-snapshot.asc \
+          | awk -F: '/^fpr:/ {print $10}' | grep -qx '6084F3CF814B57C1CF12EFD515CF4D18AF4F7421'
+        install -d -m 0755 /etc/apt/keyrings
+        gpg --dearmor < /tmp/llvm-snapshot.asc > /etc/apt/keyrings/llvm.gpg
+        codename="$(. /etc/os-release && echo "$VERSION_CODENAME")"
+        echo "deb [signed-by=/etc/apt/keyrings/llvm.gpg] https://apt.llvm.org/${codename}/ llvm-toolchain-${codename}-20 main" \
+          > /etc/apt/sources.list.d/llvm20.list
+        apt-get update
+        apt-get install -y clang-20 clang-tools-20 llvm-20
+        git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+    - name: Setup pinned CMake
+      uses: jwlawson/actions-setup-cmake@v2
+      with:
+        cmake-version: '4.3.1'
+
+    - name: Verify Clang and selected standard library
+      run: |
+        set -eu
+        test "$(g++ -dumpfullversion)" = '16.1.0'
+        clang++-20 --version
+        clang++-20 --version | grep -E 'clang version 20\.'
+        printf '#include <bits/c++config.h>\nstatic_assert(_GLIBCXX_RELEASE == 16);\n' \
+          | clang++-20 --gcc-toolchain=/usr/local -stdlib=libstdc++ -std=c++23 -x c++ -fsyntax-only -
+        cmake --version
+        ninja --version
+
+    - name: Set up cppmcache
+      uses: ./.github/actions/setup-cppmcache
+      with:
+        compiler: clang++-20
+        cache-key: clang20-libstdcxx
+
+    - name: Configure CMake with warnings as errors
+      run: cmake --preset ninja-clang20-libstdcxx
+
+    - name: Build both libraries, examples and tests
+      run: cmake --build --preset ninja-clang20-libstdcxx
+
+    - name: Verify cppmcache invalidates named-module consumers
+      run: |
+        grep -x 'MDDLOG_CACHE_KIND:INTERNAL=cppmcache' build-clang20-libstdcxx/CMakeCache.txt
+        ctest --preset ninja-clang20-libstdcxx -R '^build\.cache\.namedModuleIntegrity$' -V --no-tests=error
+
+    - name: Verify governed boundary and negative controls
+      run: ctest --preset ninja-clang20-libstdcxx -L governed --verbose --no-tests=error --timeout 120
+
+    - name: Run full suite and independent consumers
+      run: ctest --preset ninja-clang20-libstdcxx -LE governed --parallel --output-on-failure --no-tests=error --timeout 120
+
+    - name: Verify no source-tree writes
+      run: |
+        status="$(git status --porcelain)"
+        if [ -n "$status" ]; then
+          echo "Build wrote into the source tree:"
+          echo "$status"
+          exit 1
+        fi
+
+  clang-build:
+    name: Linux (Clang 21, libc++)
+    runs-on: ubuntu-24.04
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+
+    - name: Set up Clang 21, libc++ and cppmcache
       uses: ./.github/actions/setup-clang21
       with:
         cache-key: release
@@ -41,7 +117,7 @@ jobs:
     # The preset, not an equivalent-looking configure line: CMakePresets.json's ninja-clang
     # description exists precisely to keep the preset and CI from drifting apart.
     - name: Configure CMake
-      run: cmake --preset ninja-clang
+      run: cmake --preset ninja-clang -DMDDLOG_BUILD_AUDIT_TOOLS=ON
 
     - name: Build
       run: cmake --build --preset ninja-clang
@@ -53,15 +129,83 @@ jobs:
     - name: Run tests
       run: ctest --preset ninja-clang -LE governed --parallel --output-on-failure --no-tests=error --timeout 120
 
+    # Privileged namespace setup maps five high UIDs; test actors drop all UID authority.
+    # This job requires the independent-authority proof instead of accepting a CTest SKIP.
+    - name: Verify independent witness authorities
+      run: |
+        # newuidmap/newgidmap require subordinate ranges even when invoked by root.
+        sudo apt-get install -y uidmap
+        sudo usermod --add-subuids 100000-100004 --add-subgids 100000-100004 root
+        # The mapped UIDs cannot traverse the runner's private home directory.
+        witness_bin_dir="$(mktemp -d /tmp/mddlog-witness-bin.XXXXXX)"
+        trap 'rm -rf "$witness_bin_dir"' EXIT
+        chmod 755 "$witness_bin_dir"
+        install -m 755 build-clang/tests/mddlog_witness_deployment "$witness_bin_dir/"
+        install -m 755 build-clang/examples/mddlog_witness "$witness_bin_dir/"
+        sudo python3 scripts/run-witness-deployment.py \
+          --worker "$witness_bin_dir/mddlog_witness_deployment" \
+          --service "$witness_bin_dir/mddlog_witness" --require-isolation
+
+    - name: Repeat observed storage interruptions
+      run: |
+        python3 scripts/run-file-storage-campaign.py \
+          --worker build-clang/tests/mddlog_file_storage_campaign \
+          --output build-clang/storage-interruptions --iterations 10
+
+    # Real ENOSPC on a bounded tmpfs in a private mount namespace. Containers may
+    # skip the optional volume test in CTest; this host job requires it to execute.
+    - name: Test storage on a real full private volume
+      run: |
+        sudo python3 scripts/run-file-storage-campaign.py \
+          --worker "$PWD/build-clang/tests/mddlog_file_storage_campaign" \
+          --output "$PWD/build-clang/storage-full-volume" --volume-only --require-volume
+
+    - name: Make privileged campaign evidence readable
+      if: always()
+      run: |
+        if [ -d build-clang/storage-full-volume ]; then
+          sudo chown -R "$(id -u):$(id -g)" build-clang/storage-full-volume
+        fi
+
+    # Records the exact floating Clang patch version behind this run (#121).
+    - name: Keep the tested package build record
+      uses: actions/upload-artifact@v7
+      with:
+        name: build-info-linux-clang21-${{ github.sha }}
+        path: 'build-clang/_test_consumer_full/prefix/**/mddlog-build-info.json'
+        if-no-files-found: error
+
+    - name: Archive storage campaign evidence
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: file-storage-campaign-${{ github.sha }}
+        path: |
+          build-clang/tests/file-storage-campaign/
+          build-clang/storage-interruptions/
+          build-clang/storage-full-volume/
+        if-no-files-found: error
+
     # #280-style negative case: only the provider changes, and the second rebuild still has to be
     # a cache hit for the unchanged consumer. Kept as a named step with --no-tests=error so losing
     # the registration cannot masquerade as a green run.
-    - name: Verify ccache invalidates named-module consumers
-      run: ctest --preset ninja-clang -R '^build\.cache\.namedModuleIntegrity$' -V --no-tests=error
+    - name: Verify cppmcache invalidates named-module consumers
+      run: |
+        grep -x 'MDDLOG_CACHE_KIND:INTERNAL=cppmcache' build-clang/CMakeCache.txt
+        ctest --preset ninja-clang -R '^build\.cache\.namedModuleIntegrity$' -V --no-tests=error
 
-    - name: ccache statistics
+    # The fallback keeps its own guards (cmake/MddlogCompilerCacheLauncher.cmake): same scenario.
+    - name: Verify the ccache fallback invalidates named-module consumers
+      run: >-
+        cmake -DSOURCE_DIR="$PWD" -DBINARY_DIR="$RUNNER_TEMP/ccache-integrity"
+        -DCXX_COMPILER=/usr/lib/llvm-21/bin/clang++ -DGENERATOR=Ninja
+        -DCACHE_BINARY="$(command -v ccache)" -DCACHE_KIND=ccache
+        -DCXX_FLAGS=-stdlib=libc++ -DEXE_LINKER_FLAGS=
+        -P tests/cmake/CompilerCacheIntegrityTest.cmake
+
+    - name: cppmcache statistics
       if: always()
-      run: ccache --show-stats
+      run: cppmcache -s
 
     - name: Verify no source-tree writes
       run: |
@@ -74,7 +218,7 @@ jobs:
 
   clang-tidy:
     name: clang-tidy 21 (shard ${{ matrix.shard }}/6)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -82,19 +226,19 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         persist-credentials: false
 
-    # Same Release preset as the clang-build job, so its ccache entry serves this rebuild.
-    - name: Set up Clang 21, libc++ and ccache
+    # Same Release preset as the clang-build job, so its cache serves this rebuild.
+    - name: Set up Clang 21, libc++ and cppmcache
       uses: ./.github/actions/setup-clang21
       with:
         cache-key: release
         save-cache: 'false'
 
     - name: Configure CMake
-      run: cmake --preset ninja-clang
+      run: cmake --preset ninja-clang -DMDDLOG_BUILD_AUDIT_TOOLS=ON
 
     # clang-tidy needs the preset's compile_commands.json AND its built module interfaces
     # (std, mddlog.*), hence a full build of the preset before the analysis.
@@ -115,15 +259,15 @@ jobs:
     # instrumentation differs from libstdc++'s, so this is not redundant with sanitizers.yml's
     # GCC 16.1 Debug leg.
     name: Linux (Clang 21, libc++, ASan + UBSan)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         persist-credentials: false
 
-    - name: Set up Clang 21, libc++ and ccache
+    - name: Set up Clang 21, libc++ and cppmcache
       uses: ./.github/actions/setup-clang21
       with:
         cache-key: debug-asan-ubsan
@@ -132,6 +276,7 @@ jobs:
       run: |
         cmake --preset ninja-clang-debug \
           -DMDDLOG_BUILD_EXAMPLES=OFF \
+          -DMDDLOG_BUILD_AUDIT_TOOLS=ON \
           -DENABLE_SANITIZER_ADDRESS=ON \
           -DENABLE_SANITIZER_UNDEFINED_BEHAVIOR=ON
 
@@ -142,7 +287,7 @@ jobs:
       env:
         ASAN_OPTIONS: detect_leaks=1
         UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
-      run: ctest --preset ninja-clang-debug -E 'InstallTree(Consumer|CoreConsumer)' --parallel --output-on-failure --no-tests=error --timeout 120
+      run: ctest --preset ninja-clang-debug -LE consumer --parallel --output-on-failure --no-tests=error --timeout 120
 
     - name: Verify no source-tree writes
       run: |

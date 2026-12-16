@@ -1,0 +1,49 @@
+{
+  "components" : [ "core", "full", "file_storage", "audit_tool" ],
+  "dependencies" : 
+  [
+    {
+      "name" : "C++ standard library and its std module",
+      "provider" : "toolchain",
+      "scope" : "deployed"
+    },
+    {
+      "name" : "Threads::Threads",
+      "provider" : "toolchain",
+      "scope" : "deployed"
+    }
+  ],
+  "formatVersion" : 1,
+  "options" : 
+  {
+    "ENABLE_COVERAGE" : false,
+    "ENABLE_IPO" : false,
+    "ENABLE_SANITIZER_ADDRESS" : false,
+    "ENABLE_SANITIZER_LEAK" : false,
+    "ENABLE_SANITIZER_MEMORY" : false,
+    "ENABLE_SANITIZER_THREAD" : false,
+    "ENABLE_SANITIZER_UNDEFINED_BEHAVIOR" : false,
+    "MDDLOG_BUILD_AUDIT_TOOLS" : true,
+    "MDDLOG_BUILD_FILE_STORAGE" : true
+  },
+  "package" : "mddlog",
+  "sourceRevision" : 
+  {
+    "commit" : "e7425329c2433aaa1bfbd28a368fe0018fbf49ca",
+    "state" : "clean-checkout"
+  },
+  "toolchain" : 
+  {
+    "cmakeVersion" : "4.3.1",
+    "compilerId" : "Clang",
+    "compilerVersion" : "21.1.8",
+    "configuration" : "Release",
+    "cxxConfigurationFlags" : "-O3 -DNDEBUG",
+    "cxxFlags" : "-stdlib=libc++",
+    "generator" : "Ninja",
+    "processor" : "x86_64",
+    "stdlibModulesJson" : "/usr/lib/llvm-21/lib/libc++.modules.json",
+    "system" : "Linux"
+  },
+  "version" : "0.3.0"
+}

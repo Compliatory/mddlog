@@ -52,9 +52,9 @@
       "id": "GAP-003",
       "title": "Rattacher les résultats effectifs aux profils et révisions",
       "status": "open",
-      "issue": 120,
-      "owner": "Mainteneur et responsable de campagne à désigner en #120",
-      "closure": "Journal de campagne ou CI identifié avec SHA, profil exact, options, commandes, résultats, anomalies et décision finale #122."
+      "issue": 122,
+      "owner": "Mainteneur et responsable d’intégration #122",
+      "closure": "Campagne prolongée #120 exécutée sur 6bf13770bd7732ab2640fc6fe28a06ccf5d38d32, revue AM-L et fusion #146 à b73ab46acb7e6d008535b3871c1980e1f7b94fc3. Archive originale, quatre rapports, inventaire de 8109 fichiers et logs sélectionnés conservés dans Git : docs/validation/audit-robustness/2026-10-08/README.md ; vérification hors ligne et relecture de 32 traces par scripts/verify-audit-evidence.py. Conservation avec l’historique du projet, sans expiration ni remplacement des octets originaux. Le rattachement logiciel/profil est réalisé ; GAP reste ouvert sous #122 pour les preuves du déploiement réel et la décision finale du dossier."
     },
     {
       "id": "GAP-004",
@@ -70,7 +70,7 @@
       "status": "open",
       "issue": 121,
       "owner": "Ambroise Leclerc et intégrateur du profil",
-      "closure": "Versions exactes, licences, anomalies et justification de classement examinées sur la chaîne réellement utilisée."
+      "closure": "Versions exactes, licences, anomalies et justification de classement examinées sur la chaîne réellement utilisée. Depuis #121, chaque paquet installé consigne sa chaîne exacte dans mddlog-build-info.json et chaque archive source ses dépendances épinglées ; ces relevés ne remplacent pas l’examen des licences, anomalies et classement sur le profil."
     },
     {
       "id": "GAP-006",
@@ -86,7 +86,7 @@
       "status": "open",
       "issue": 114,
       "owner": "Ambroise Leclerc",
-      "closure": "Backend et suite de conformité démontrant le contrat de sync, coupures et reprise sur le profil choisi."
+      "closure": "Backend et suite de conformité démontrant le contrat de sync, coupures et reprise sur le profil choisi. Backend Linux et banc SIGKILL/permissions/ENOSPC livrés ; qualification physique et intégration #115/#116/#122 non acceptées. Le mainteneur confirme le 2026-10-06 la provenance réelle du dossier électrique Orin Nano : paramètres, cycles et observations publiés dans docs/validation/orin-nano/ORIN-PWR-EX-001, bilan docs/orin-nano-electrical-results.md. Revue docs/orin-nano-campaign-review.md : décomptes/renvois cohérents, mentions du template retirées, mais réserves RN-02–07 sur révision réellement exécutée, preuves externes/oracle, incohérences et écarts ; GAP-007 reste ouvert. Images et traces électriques conservées hors Git ; leurs empreintes ne sont pas vérifiées par cette revue documentaire. Ce lot raccorde FileAudit au premier AuditService de #116 et prépare la vérification des images externes par scripts/verify-orin-archive.py ; aucune image ni trace réelle supplémentaire examinée, aucune réserve RN-02–07 levée. Voir docs/file-storage-closure.md."
     },
     {
       "id": "GAP-008",
@@ -94,7 +94,7 @@
       "status": "open",
       "issue": 115,
       "owner": "Ambroise Leclerc",
-      "closure": "Indépendance, indisponibilité, rollback combiné et redémarrage du lecteur démontrés sur stockage réel."
+      "closure": "Indépendance, indisponibilité, rollback combiné et redémarrage du lecteur démontrés sur stockage réel. Lot #115 : checkpoint versionné/atomique, autorité persistante sous UID séparé, client/service Unix authentifiés, permissions par flux, réconciliation des réponses perdues et profil à quatre UID/processus implémentés ; docs/independent-witness.md et docs/independent-witness-validation.md. GAP conservé ouvert pour revue/acceptation et qualification du déploiement physique, des comptes/ACL et du support ; aucune résistance à root ou au fournisseur de confiance compromis."
     },
     {
       "id": "GAP-009",
@@ -102,7 +102,7 @@
       "status": "open",
       "issue": 116,
       "owner": "Ambroise Leclerc",
-      "closure": "Composition et arrêt/reprise revus ; sync, tick, ancrage et rétention hors fonctions métier ; limites de durabilité explicites."
+      "closure": "Pilotage livré par #141 et dernier critère logiciel observateurs/budgets complété par les lots #117/#116 de clôture. Tous les observateurs permis sont testés sous profils déclarés et sous TSan ; VER-059 mesure 32 producteurs, saturation, indisponibilité/retour du témoin, poll et arrêt, avec enveloppes de régression Linux x86_64. VER-060 conserve Degraded sur refus de ressources même sans backlog ni position non confirmée/non ancrée. Preuves : docs/audit-service-validation.md et docs/audit-resource-validation.md. Revue/CI et fusion des deux lots requises pour clôture ; aucune nouvelle acceptation système, WCET ou qualification physique présumée. GAP-015/#122 restent ouverts."
     },
     {
       "id": "GAP-010",
@@ -110,7 +110,7 @@
       "status": "open",
       "issue": 117,
       "owner": "Ambroise Leclerc",
-      "closure": "Budgets fixés sur le profil puis mesurés sous charge, y compris archive et reprise."
+      "closure": "Limites de lecture/reprise/rétention, refus explicites, checkpoint candidat et plafonds d’historique implémentés en #117. Profil Linux x86_64 Clang/libc++ 21 Release et comparaison v0.2 : docs/audit-resource-budgets.md et docs/audit-resource-validation.md, VER-054–059. Livré pour revue ; clôture après revue/CI du lot, sans nouvelle acceptation système ou WCET. Pilotage observé et budgets complétés dans le lot de clôture #116 ; qualification applicative indépendante en #122."
     },
     {
       "id": "GAP-011",
@@ -118,7 +118,7 @@
       "status": "open",
       "issue": 118,
       "owner": "Ambroise Leclerc",
-      "closure": "Politiques de saturation et de panne mesurées, compteurs observables, file diagnostique maîtrisée."
+      "closure": "Implémentation bornée et preuves locales livrées en #118 (CTRL-017, VER-064/065). Revoir et accepter capacités, refus, compteurs, migration, plateau mémoire et obligations de durée/quiescence des sinks sur le profil ; livraison distincte de l’acceptation de l’épique."
     },
     {
       "id": "GAP-012",
@@ -126,15 +126,15 @@
       "status": "open",
       "issue": 119,
       "owner": "Ambroise Leclerc",
-      "closure": "Inspection réelle avec verdicts et limites explicites, format versionné et compatible avec archives v0.2."
+      "closure": "CLI optionnelle, projection JSON v1 et paquet de preuves v1 livrés pour revue dans le lot #119 ; VER-066–069 couvrent équivalence bibliothèque, checkpoint, confiance, filtrage, budgets et corpus original v0.2. Décision de schéma ADR-006 proposée ; revue/acceptation, matrice #120/#121 et adoption #122 restent ouvertes. Aucun paquet autonome authentique ni attestation réglementaire."
     },
     {
       "id": "GAP-013",
       "title": "Étendre robustesse et concurrence",
-      "status": "open",
+      "status": "closed",
       "issue": 120,
       "owner": "Ambroise Leclerc",
-      "closure": "Campagnes génératives, fuzz et concurrence avec critères et anomalies tracés ; limites des doubles conservées."
+      "closure": "Clos par la décision nominative AM-L sur le lot de conservation : PR #148 approuvée le 2026-10-08 à 21:58:47 UTC sur f5b015c08a0fb9bda55ee792f039309d86debc5e, fusionnée à 21:58:57 UTC dans develop au commit 2b606df47d5bf2d7db5e021a8bf359173ee5490e, contrôles CI de la tête revue réussis ; décision consignée dans #120, fermée comme réalisée. Elle accepte la conservation et la disposition de clôture logicielle pour les profils finis de #146, approuvée par AM-L le 2026-10-08 sur 6bf13770bd7732ab2640fc6fe28a06ccf5d38d32 et fusionnée à b73ab46acb7e6d008535b3871c1980e1f7b94fc3. VER-070–072 : 32 histoires, 49152 événements, 32 déploiements isolés et archives v0.2/v0.3 ; fuzz CI 1000000 entrées. Preuves, empreintes, limites et contrôles négatifs conservés dans docs/validation/audit-robustness/2026-10-08/README.md. Portée bornée : oracle fondé sur une trace du worker, profils finis, aucune exhaustivité des interleavings ni qualification physique. Le signalement autonome TSan/libc++ reste ouvert dans #147 et non qualifié pour la matrice #121 ; GAP-003, le profil réel et l’acceptation finale restent #122 ; politique des archives et matrice : GAP-014. Synchronisé dans le registre par le lot compatibilité de #121."
     },
     {
       "id": "GAP-014",
@@ -142,7 +142,7 @@
       "status": "open",
       "issue": 121,
       "owner": "Ambroise Leclerc",
-      "closure": "Matrice exacte, compatibilité, migrations et consommateurs source/installés validés."
+      "closure": "Matrice exacte, compatibilité, migrations et consommateurs source/installés validés. Lot #121 livré pour revue : ADR-007 candidate (niveaux de surface, SemVer, dépréciation, absence de promesse ABI/BMI, durée de lecture et refus des formats inconnus), inventaire docs/api/public-surface.json contrôlé, paquet assaini avec composants et refus, consommateurs indépendants installés/sources/archive, guide de migration compilé, archive source reproductible, matrice et procédure de qualification (VER-073–077). Reste ouvert jusqu’au gel : décisions sur les reduction-candidate, épinglage exact des jobs Clang Linux et MSVC, évaluation #147, acceptation des engagements après #122."
     },
     {
       "id": "GAP-015",
@@ -217,11 +217,15 @@
       "title": "Admission d’audit et identité/séquence par flux",
       "status": "implemented",
       "design": [
-        "docs/adr/ADR-002-regulatory-audit-event-model.md"
+        "docs/adr/ADR-002-regulatory-audit-event-model.md",
+        "docs/audit-robustness-test-plan.md",
+        "docs/migration/audit-time.md"
       ],
       "implementation": [
         "include/mddlog/core/AuditEvent.cppm",
-        "include/mddlog/core/AuditRing.cppm"
+        "include/mddlog/core/AuditRing.cppm",
+        "include/mddlog/core/Record.cppm",
+        "include/mddlog/core/AuditBinding.cppm"
       ]
     },
     {
@@ -229,11 +233,15 @@
       "title": "Transmission et santé sans promesse de durabilité",
       "status": "implemented",
       "design": [
-        "docs/adr/ADR-002-regulatory-audit-event-model.md"
+        "docs/adr/ADR-002-regulatory-audit-event-model.md",
+        "docs/audit-robustness-test-plan.md",
+        "docs/audit-service.md"
       ],
       "implementation": [
         "include/mddlog/adapter/AuditDrain.cppm",
-        "include/mddlog/sinks/AuditSink.cppm"
+        "include/mddlog/sinks/AuditSink.cppm",
+        "include/mddlog/adapter/AuditService.cppm",
+        "examples/AuditApplication.cpp"
       ]
     },
     {
@@ -241,7 +249,8 @@
       "title": "Encodage canonique et chaînage",
       "status": "implemented",
       "design": [
-        "docs/adr/ADR-004-audit-persistence-and-tamper-evidence.md"
+        "docs/adr/ADR-004-audit-persistence-and-tamper-evidence.md",
+        "docs/audit-robustness-test-plan.md"
       ],
       "implementation": [
         "include/mddlog/adapter/AuditCanonical.cppm",
@@ -254,12 +263,19 @@
       "title": "Verdicts relatifs à l’ancrage et à la position retenue",
       "status": "implemented",
       "design": [
-        "docs/adr/ADR-004-audit-persistence-and-tamper-evidence.md"
+        "docs/adr/ADR-004-audit-persistence-and-tamper-evidence.md",
+        "docs/audit-robustness-test-plan.md",
+        "docs/retained-position.md",
+        "docs/independent-witness.md"
       ],
       "implementation": [
         "include/mddlog/adapter/AuditAnchor.cppm",
         "include/mddlog/adapter/AuditVerifier.cppm",
-        "include/mddlog/adapter/AuditLogVerifier.cppm"
+        "include/mddlog/adapter/AuditLogVerifier.cppm",
+        "include/mddlog/adapter/FileRetainedPosition.cppm",
+        "include/mddlog/adapter/WitnessCodec.cppm",
+        "include/mddlog/adapter/FileAnchorAuthority.cppm",
+        "include/mddlog/adapter/UnixAnchorProvider.cppm"
       ]
     },
     {
@@ -267,11 +283,21 @@
       "title": "Confirmation après sync et santé du stockage",
       "status": "implemented",
       "design": [
-        "docs/adr/ADR-004-audit-persistence-and-tamper-evidence.md"
+        "docs/adr/ADR-004-audit-persistence-and-tamper-evidence.md",
+        "docs/file-storage.md",
+        "docs/file-storage-test-plan.md",
+        "docs/audit-robustness-test-plan.md",
+        "docs/orin-nano-electrical-results.md",
+        "docs/orin-nano-campaign-review.md",
+        "docs/audit-service.md",
+        "docs/file-storage-closure.md"
       ],
       "implementation": [
         "include/mddlog/adapter/AuditStore.cppm",
-        "include/mddlog/adapter/AuditMedium.cppm"
+        "include/mddlog/adapter/AuditMedium.cppm",
+        "include/mddlog/adapter/FileStorageMedium.cppm",
+        "include/mddlog/adapter/AuditService.cppm",
+        "examples/AuditApplication.cpp"
       ]
     },
     {
@@ -279,7 +305,8 @@
       "title": "Ledger, reprise, rotation et rétention",
       "status": "implemented",
       "design": [
-        "docs/adr/ADR-004-audit-persistence-and-tamper-evidence.md"
+        "docs/adr/ADR-004-audit-persistence-and-tamper-evidence.md",
+        "docs/audit-robustness-test-plan.md"
       ],
       "implementation": [
         "include/mddlog/adapter/AuditLedger.cppm",
@@ -292,7 +319,8 @@
       "title": "SPSC et acquittement explicite",
       "status": "implemented",
       "design": [
-        "docs/adr/ADR-001-allocation-free-governed-logging-core.md"
+        "docs/adr/ADR-001-allocation-free-governed-logging-core.md",
+        "docs/audit-robustness-test-plan.md"
       ],
       "implementation": [
         "include/mddlog/core/Ring.cppm",
@@ -358,6 +386,84 @@
       "implementation": [
         "examples/InventoryWorker.hpp",
         "examples/ContextualInventory.cpp"
+      ]
+    },
+    {
+      "id": "CTRL-015",
+      "title": "Arrêt du worker diagnostic synchronisé avec son attente",
+      "status": "implemented",
+      "design": [
+        "docs/audit-robustness-test-plan.md"
+      ],
+      "implementation": [
+        "include/mddlog/adapter/Logger.cppm"
+      ]
+    },
+    {
+      "id": "CTRL-016",
+      "title": "Inventaires et travail de lecture plafonnés, refus explicites et checkpoint candidat",
+      "status": "implemented",
+      "design": [
+        "docs/audit-resource-budgets.md"
+      ],
+      "implementation": [
+        "include/mddlog/adapter/AuditResources.cppm",
+        "include/mddlog/adapter/AuditMedium.cppm",
+        "include/mddlog/adapter/AuditLog.cppm",
+        "include/mddlog/adapter/AuditLogVerifier.cppm",
+        "include/mddlog/adapter/AuditStore.cppm"
+      ]
+    },
+    {
+      "id": "CTRL-017",
+      "title": "Budgets centralisés du diagnostic et santé hors sinks",
+      "status": "implemented",
+      "design": [
+        "docs/diagnostic-budgets.md",
+        "docs/migration/bounded-diagnostics.md"
+      ],
+      "implementation": [
+        "include/mddlog/adapter/Logger.cppm",
+        "include/mddlog/sinks/Sink.cppm",
+        "include/mddlog/Log.cppm",
+        "examples/BoundedDiagnostic.cpp",
+        "include/mddlog/sinks/ConsoleSink.cppm"
+      ]
+    },
+    {
+      "id": "CTRL-018",
+      "title": "CLI d’inspection et formats projection/preuves versionnés avec confiance explicite",
+      "status": "implemented",
+      "design": [
+        "docs/adr/ADR-006-audit-tools-and-export.md",
+        "docs/audit-export-format.md",
+        "docs/audit-tools.md"
+      ],
+      "implementation": [
+        "include/mddlog/adapter/AuditEvidence.cppm",
+        "include/mddlog/adapter/AuditProjection.cppm",
+        "tools/AuditTool.cpp"
+      ]
+    },
+    {
+      "id": "CTRL-019",
+      "title": "Surface inventoriée, paquet sans effet de bord, refus explicites et consommateurs indépendants",
+      "status": "implemented",
+      "design": [
+        "docs/adr/ADR-007-compatibility-and-distribution.md",
+        "docs/consumer-requirements.md",
+        "docs/compatibility-matrix.md",
+        "docs/api/README.md"
+      ],
+      "implementation": [
+        "docs/api/public-surface.json",
+        "scripts/check-compatibility.py",
+        "CMakeLists.txt",
+        "cmake/mddlogConfig.cmake.in",
+        "cmake/MddlogBuildInfo.cmake",
+        "cmake/CompilerSettings.cmake",
+        "scripts/package-source.py",
+        "tests/consumer/package/CMakeLists.txt"
       ]
     }
   ],
@@ -626,6 +732,761 @@
       "scenario": "context-integration-interrupted-scope",
       "evidence": "docs/contextual-api-integration.md",
       "limits": "Composant applicatif local ; revue mainteneur acceptée pour #113/#130, décision enregistrée dans docs/contextual-api-integration.md ; application indépendante encore à valider en #122, sans qualification exhaustive de concurrence."
+    },
+    {
+      "id": "VER-023",
+      "title": "Support fichiers Linux, conformité et erreurs de barrières",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-007"
+      ],
+      "test": "tests/spec/FileStorageSpec.cpp",
+      "scenario": "file-storage-barriers",
+      "evidence": "docs/file-storage-validation.md",
+      "limits": "Transferts/erreurs injectés sur vrais fichiers et réouverture ; aucune qualification matérielle ou campagne de coupures. GAP-007 reste ouvert."
+    },
+    {
+      "id": "VER-024",
+      "title": "Réouverture sans liens, blocage FIFO ni fuite à exec",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-007"
+      ],
+      "test": "tests/spec/FileStorageSpec.cpp",
+      "scenario": "file-storage-reopening-protection",
+      "evidence": "docs/file-storage-validation.md",
+      "limits": "Substitutions observées et fork/exec réels ; accès concurrent soumis au verrou consultatif, sans protection contre un propriétaire malveillant."
+    },
+    {
+      "id": "VER-025",
+      "title": "Allocation persistante sans réutilisation des références",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-007"
+      ],
+      "test": "tests/spec/FileStorageSpec.cpp",
+      "scenario": "file-storage-reference-allocation",
+      "evidence": "docs/file-storage-validation.md",
+      "limits": "Retrait, redémarrage et erreurs de réservation injectées ; restauration externe du compteur et qualification physique hors preuve."
+    },
+    {
+      "id": "VER-026",
+      "title": "Diagnostic exact des rejets d’inventaire",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-007"
+      ],
+      "test": "tests/spec/FileStorageSpec.cpp",
+      "scenario": "file-storage-inventory-diagnostics",
+      "evidence": "docs/file-storage-validation.md",
+      "limits": "Rejets sémantiques sans errno et erreur de lecture injectée ; conditions physiques des appels système non exhaustives."
+    },
+    {
+      "id": "VER-027",
+      "title": "Arrêts réels observés et reprise du support fichiers",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-007"
+      ],
+      "test": "scripts/run-file-storage-campaign.py",
+      "scenario": null,
+      "evidence": "docs/file-storage-campaign-results.md",
+      "limits": "26 checkpoints SIGKILL ; préfixes et identités comparés à un oracle de fichiers indépendant. Noyau/caches restent actifs ; pas une coupure électrique."
+    },
+    {
+      "id": "VER-028",
+      "title": "Erreurs réelles de permissions et volume borné plein",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-007"
+      ],
+      "test": "scripts/run-file-storage-campaign.py",
+      "scenario": null,
+      "evidence": "docs/file-storage-campaign-results.md",
+      "limits": "EACCES sans privilèges et trois ENOSPC sur tmpfs privé ; volume obligatoire en CI hôte, SKIP explicite ailleurs. Ni quota réel, ni durabilité matérielle."
+    },
+    {
+      "id": "VER-029",
+      "title": "Corruption du compteur et ressources après cycles/refus",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-007"
+      ],
+      "test": "scripts/run-file-storage-campaign.py",
+      "scenario": null,
+      "evidence": "docs/file-storage-campaign-results.md",
+      "limits": "Quatre compteurs invalides et 64 cycles/refus dans le même worker ; budgets locaux et contrôles négatifs du superviseur. Pas un budget global ou une preuve exhaustive."
+    },
+    {
+      "id": "VER-030",
+      "title": "Modèle génératif d’admission et acquittement",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-003",
+        "CTRL-009"
+      ],
+      "test": "tests/spec/AuditRobustnessSpec.cpp",
+      "scenario": "audit-generated-admission-model",
+      "evidence": "docs/audit-robustness-results.md",
+      "limits": "32 seeds et file abstraite ; preuve bornée, aucun budget temporel universel."
+    },
+    {
+      "id": "VER-031",
+      "title": "Concurrence audit, retries et observateurs autorisés",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-003",
+        "CTRL-004",
+        "CTRL-007",
+        "CTRL-009"
+      ],
+      "test": "tests/spec/AuditRobustnessSpec.cpp",
+      "scenario": "audit-concurrent-retries-observers",
+      "evidence": "docs/audit-robustness-results.md",
+      "limits": "Trois producteurs SPSC, un consommateur, un observateur ; fournisseur en mémoire, pas de mutations concurrentes interdites."
+    },
+    {
+      "id": "VER-032",
+      "title": "Fuzzing borné des lecteurs et collecte de couverture",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-005",
+        "CTRL-006",
+        "CTRL-008"
+      ],
+      "test": "scripts/run-audit-robustness.py",
+      "scenario": null,
+      "evidence": "docs/audit-robustness-results.md",
+      "limits": "Clang libFuzzer ASan/UBSan, 64 Kio et 512 Mio ; LSan désactivé explicitement en local sous ptrace, couverture partielle documentée."
+    },
+    {
+      "id": "VER-033",
+      "title": "SHA-256 comparé à hashlib",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-005"
+      ],
+      "test": "scripts/run-audit-robustness.py",
+      "scenario": null,
+      "evidence": "docs/audit-robustness-results.md",
+      "limits": "268 entrées reproductibles ; comparaison indépendante et vecteurs existants, sans preuve exhaustive."
+    },
+    {
+      "id": "VER-034",
+      "title": "Reprise générative et réponse du témoin perdue",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-007",
+        "CTRL-008"
+      ],
+      "test": "tests/spec/AuditGeneratedRecoverySpec.cpp",
+      "scenario": "audit-generated-storage-recovery",
+      "evidence": "docs/audit-robustness-results.md",
+      "limits": "64 seeds et oracle de préfixes ; medium/témoin en mémoire, pas le fournisseur indépendant de #115."
+    },
+    {
+      "id": "VER-035",
+      "title": "Arrêt répété du worker diagnostic",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-015"
+      ],
+      "test": "tests/spec/SinkFailureSpec.cpp",
+      "scenario": "sink-idle-worker-stop-stress",
+      "evidence": "docs/audit-robustness-results.md",
+      "limits": "2000 cycles par passage ; correction d’une course identifiée, pas reproduction certaine du blocage initial ni réalisation de #118."
+    },
+    {
+      "id": "VER-036",
+      "title": "Pilotage : budget par anneau, arrêt borné et budget invalide, accès au stockage",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-004",
+        "CTRL-007"
+      ],
+      "test": "tests/spec/AuditServiceSpec.cpp",
+      "scenario": "audit-service-fair-stop",
+      "evidence": "docs/file-storage-closure.md",
+      "limits": "Orchestration sur doubles en mémoire ; pas de qualification électrique, temporelle ou d’un fournisseur indépendant. Premier lot de #116 uniquement."
+    },
+    {
+      "id": "VER-037",
+      "title": "Flux inactif : synchronisation et reprise des tentatives d’ancrage",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-007"
+      ],
+      "test": "tests/spec/AuditServiceSpec.cpp",
+      "scenario": "audit-service-idle-sync-anchor",
+      "evidence": "docs/file-storage-closure.md",
+      "limits": "Orchestration sur doubles en mémoire ; pas de qualification électrique, temporelle ou d’un fournisseur indépendant. Premier lot de #116 uniquement."
+    },
+    {
+      "id": "VER-038",
+      "title": "Pilotage non qualifié sans promotion à durabilité",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-004",
+        "CTRL-007"
+      ],
+      "test": "tests/spec/AuditServiceSpec.cpp",
+      "scenario": "audit-service-unqualified",
+      "evidence": "docs/file-storage-closure.md",
+      "limits": "Orchestration sur doubles en mémoire ; pas de qualification électrique, temporelle ou d’un fournisseur indépendant. Premier lot de #116 uniquement."
+    },
+    {
+      "id": "VER-039",
+      "title": "Signal indépendant des pertes après échec de sync",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-004",
+        "CTRL-007"
+      ],
+      "test": "tests/spec/AuditServiceSpec.cpp",
+      "scenario": "audit-service-loss-signal",
+      "evidence": "docs/file-storage-closure.md",
+      "limits": "Orchestration sur doubles en mémoire ; pas de qualification électrique, temporelle ou d’un fournisseur indépendant. Premier lot de #116 uniquement."
+    },
+    {
+      "id": "VER-040",
+      "title": "Observateurs concurrents du service de pilotage",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-004",
+        "CTRL-007"
+      ],
+      "test": "tests/spec/AuditServiceSpec.cpp",
+      "scenario": "audit-service-concurrent-health",
+      "evidence": "docs/file-storage-closure.md",
+      "limits": "Un producteur, un consommateur et un observateur sur doubles en mémoire ; sélection explicite du scénario en CI TSan, sans preuve temporelle ni qualification du profil."
+    },
+    {
+      "id": "VER-041",
+      "title": "Position retenue persistante : restauration, rollback et erreurs atomiques",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-006"
+      ],
+      "test": "tests/spec/FileRetainedPositionSpec.cpp",
+      "scenario": "audit-retained-file",
+      "evidence": "docs/retained-position-validation.md",
+      "limits": "Sauvegarde réelle Linux avec fournisseur en mémoire ; aucune qualification physique, preuve de séparation des autorités ou service authentifié."
+    },
+    {
+      "id": "VER-042",
+      "title": "Autorité durable : monotonie, retraits et restauration",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-006"
+      ],
+      "test": "tests/spec/WitnessSpec.cpp",
+      "scenario": "witness-durable-authority",
+      "evidence": "docs/independent-witness-validation.md",
+      "limits": "Fichiers réels, fautes injectées ; pas de qualification électrique."
+    },
+    {
+      "id": "VER-043",
+      "title": "Service authentifié : droits, délais et réponses perdues",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-006"
+      ],
+      "test": "tests/spec/WitnessSpec.cpp",
+      "scenario": "witness-unix-transport",
+      "evidence": "docs/independent-witness-validation.md",
+      "limits": "Transport Unix réel sous le même UID ; indépendance non établie par ce scénario."
+    },
+    {
+      "id": "VER-044",
+      "title": "Profil réel : UID séparés, cycle de vie et rollback après redémarrage du lecteur",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-004",
+        "CTRL-006",
+        "CTRL-007"
+      ],
+      "test": "tests/spec/WitnessDeployment.cpp",
+      "scenario": null,
+      "evidence": "docs/independent-witness-validation.md",
+      "limits": "Namespace multi-UID/processus réel et backend fichiers sur tmpfs : deux producteurs, budget global et fermeture confirmée/ancrée ; sans qualification physique ni acceptation finale. Le mode requis de CI refuse SKIP."
+    },
+    {
+      "id": "VER-045",
+      "title": "Budget global, rotation et refus d’enrôlement observables sans drain",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-004",
+        "CTRL-007"
+      ],
+      "test": "tests/spec/AuditServiceSpec.cpp",
+      "scenario": "audit-service-global-budget",
+      "evidence": "docs/audit-service-validation.md",
+      "limits": "Orchestration avec doubles et horloge contrôlée ; pas de WCET, qualification électrique ni acceptation du profil."
+    },
+    {
+      "id": "VER-046",
+      "title": "Réconciliation des réponses d’ancrage, couverture prudente et blocage après divergence",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-004",
+        "CTRL-007",
+        "CTRL-006"
+      ],
+      "test": "tests/spec/AuditServiceSpec.cpp",
+      "scenario": "audit-service-anchor-reconciliation",
+      "evidence": "docs/audit-service-validation.md",
+      "limits": "Orchestration avec doubles et horloge contrôlée ; pas de WCET, qualification électrique ni acceptation du profil."
+    },
+    {
+      "id": "VER-047",
+      "title": "Ancrage inactif par âge et exposition",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-004",
+        "CTRL-007",
+        "CTRL-006"
+      ],
+      "test": "tests/spec/AuditServiceSpec.cpp",
+      "scenario": "audit-service-anchor-age",
+      "evidence": "docs/audit-service-validation.md",
+      "limits": "Orchestration avec doubles et horloge contrôlée ; pas de WCET, qualification électrique ni acceptation du profil."
+    },
+    {
+      "id": "VER-048",
+      "title": "Délai souple, qualité de fermeture préservée et écarts de positions bornés",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-004",
+        "CTRL-007"
+      ],
+      "test": "tests/spec/AuditServiceSpec.cpp",
+      "scenario": "audit-service-stop-deadline",
+      "evidence": "docs/audit-service-validation.md",
+      "limits": "Orchestration avec doubles et horloge contrôlée ; pas de WCET, qualification électrique ni acceptation du profil."
+    },
+    {
+      "id": "VER-049",
+      "title": "Validation et panne au démarrage",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-004",
+        "CTRL-007"
+      ],
+      "test": "tests/spec/AuditServiceSpec.cpp",
+      "scenario": "audit-service-startup-failure",
+      "evidence": "docs/audit-service-validation.md",
+      "limits": "Orchestration avec doubles et horloge contrôlée ; pas de WCET, qualification électrique ni acceptation du profil."
+    },
+    {
+      "id": "VER-050",
+      "title": "Callback défaillant et retour explicite du support",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-004",
+        "CTRL-007"
+      ],
+      "test": "tests/spec/AuditServiceSpec.cpp",
+      "scenario": "audit-service-callback-recovery",
+      "evidence": "docs/audit-service-validation.md",
+      "limits": "Orchestration avec doubles et horloge contrôlée ; pas de WCET, qualification électrique ni acceptation du profil."
+    },
+    {
+      "id": "VER-051",
+      "title": "Composition portable et instrumentation métier séparée",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-004",
+        "CTRL-007"
+      ],
+      "test": "examples/AuditApplication.cpp",
+      "scenario": null,
+      "evidence": "docs/audit-service-validation.md",
+      "limits": "Exemple sur doubles, compilation de la matrice soumise à CI ; intégration réelle par VER-044, sans qualification physique."
+    },
+    {
+      "id": "VER-052",
+      "title": "Rétention explicite du service et reprise après plein",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-004",
+        "CTRL-007"
+      ],
+      "test": "tests/spec/AuditServiceSpec.cpp",
+      "scenario": "audit-service-declared-retention",
+      "evidence": "docs/audit-service-validation.md",
+      "limits": "Double de support borné ; pas de qualification électrique ni preuve temporelle du profil."
+    },
+    {
+      "id": "VER-053",
+      "title": "Équité face à une instance défaillante",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-004",
+        "CTRL-007"
+      ],
+      "test": "tests/spec/AuditServiceSpec.cpp",
+      "scenario": "audit-service-rejected-fairness",
+      "evidence": "docs/audit-service-validation.md",
+      "limits": "Double de support borné ; pas de qualification électrique ni preuve temporelle du profil."
+    },
+    {
+      "id": "VER-054",
+      "title": "Métadonnées hostiles refusées avant lecture",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-016"
+      ],
+      "test": "tests/spec/AuditResourceSpec.cpp",
+      "scenario": "audit-resource-inventory",
+      "evidence": "docs/audit-resource-validation.md",
+      "limits": "Profil logiciel Linux x86_64 ; limites avant croissance des structures détenues par le lecteur. Allocations internes des backends personnalisés sous contrat hôte ; aucune preuve WCET ou physique."
+    },
+    {
+      "id": "VER-055",
+      "title": "Chunks et limites exactes sans promotion de verdict",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-016"
+      ],
+      "test": "tests/spec/AuditResourceSpec.cpp",
+      "scenario": "audit-resource-chunks-records",
+      "evidence": "docs/audit-resource-validation.md",
+      "limits": "Profil logiciel Linux x86_64 ; limites avant croissance des structures détenues par le lecteur. Allocations internes des backends personnalisés sous contrat hôte ; aucune preuve WCET ou physique."
+    },
+    {
+      "id": "VER-056",
+      "title": "Budget fournisseur et checkpoint inchangé",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-016"
+      ],
+      "test": "tests/spec/AuditResourceSpec.cpp",
+      "scenario": "audit-resource-provider-checkpoint",
+      "evidence": "docs/audit-resource-validation.md",
+      "limits": "Profil logiciel Linux x86_64 ; limites avant croissance des structures détenues par le lecteur. Allocations internes des backends personnalisés sous contrat hôte ; aucune preuve WCET ou physique."
+    },
+    {
+      "id": "VER-057",
+      "title": "Historique fermé et reprise sans nouvel origin hors profil",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-016"
+      ],
+      "test": "tests/spec/AuditResourceSpec.cpp",
+      "scenario": "audit-resource-consumer-history",
+      "evidence": "docs/audit-resource-validation.md",
+      "limits": "Profil logiciel Linux x86_64 ; limites avant croissance des structures détenues par le lecteur. Allocations internes des backends personnalisés sous contrat hôte ; aucune preuve WCET ou physique."
+    },
+    {
+      "id": "VER-058",
+      "title": "Reprise avec registre de fautes plafonné",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-016"
+      ],
+      "test": "tests/spec/AuditResourceSpec.cpp",
+      "scenario": "audit-resource-fault-budget",
+      "evidence": "docs/audit-resource-validation.md",
+      "limits": "Profil logiciel Linux x86_64 ; limites avant croissance des structures détenues par le lecteur. Allocations internes des backends personnalisés sous contrat hôte ; aucune preuve WCET ou physique."
+    },
+    {
+      "id": "VER-059",
+      "title": "Mesures reproductibles v0.2 et profil ressources, équivalence sur le corpus de reprise/rétention",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-016",
+        "CTRL-004",
+        "CTRL-007"
+      ],
+      "test": "scripts/run-resource-bench.py",
+      "scenario": null,
+      "evidence": "docs/audit-resource-validation.md",
+      "limits": "Trois répétitions sur le tuple déclaré ; RSS et enveloppes de régression, pas WCET. Contexte/formatage et fsync mesurés avec messages et support déclarés ; qualification indépendante en #122."
+    },
+    {
+      "id": "VER-060",
+      "title": "Arrêt avec refus de ressources et observateurs sous profil déclaré",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-004",
+        "CTRL-007",
+        "CTRL-016"
+      ],
+      "test": "tests/spec/AuditServiceSpec.cpp",
+      "scenario": "audit-service-resource-stop",
+      "evidence": "docs/audit-service-validation.md",
+      "limits": "Consommateur avancé sous quiescence ; les observateurs permis sont couverts avec cardinalités explicites et par le benchmark concurrent de VER-059. Qualification de dispositif et acceptation indépendante conservées en #122."
+    },
+    {
+      "id": "VER-061",
+      "title": "Allocation défaillante après un trim durable : position conservée et rejeu sans second trim",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-016",
+        "CTRL-007"
+      ],
+      "test": "tests/spec/AuditRetentionAllocation.cpp",
+      "scenario": null,
+      "evidence": "docs/audit-resource-validation.md",
+      "limits": "Injection isolée après la confirmation du trim, avant ancrage du registre et suppression ; preuve logicielle, sans qualification physique."
+    },
+    {
+      "id": "VER-062",
+      "title": "Vérificateurs non transférables, budget partagé unique et remise à zéro des lots autonomes",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-016"
+      ],
+      "test": "tests/spec/AuditResourceSpec.cpp",
+      "scenario": "audit-resource-verifier-lifetime-budget",
+      "evidence": "docs/audit-resource-validation.md",
+      "limits": "Assertions de type et doubles logiciels ; aucun délai externe maximal ou qualification physique déduit."
+    },
+    {
+      "id": "VER-063",
+      "title": "Refus de session au démarrage sans diagnostic de segment illisible fabriqué",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-016"
+      ],
+      "test": "tests/spec/AuditResourceSpec.cpp",
+      "scenario": "audit-resource-startup-refusal",
+      "evidence": "docs/audit-resource-validation.md",
+      "limits": "Assertions de type et doubles logiciels ; aucun délai externe maximal ou qualification physique déduit."
+    },
+    {
+      "id": "VER-064",
+      "title": "Saturation, barrières, pannes, registre et arrêt du diagnostic",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-017"
+      ],
+      "test": "tests/consumer/BoundedDiagnosticConsumer.cpp",
+      "scenario": null,
+      "evidence": "docs/diagnostic-validation.md",
+      "limits": "Sinks hôte à durée bornée ; refus synchrones avant attente, façade sans réinitialisation et concurrence diagnostique sous TSan ciblé ; pas tous les interleavings ni interruption hôte."
+    },
+    {
+      "id": "VER-065",
+      "title": "Plateau des allocations sous surcharge diagnostique",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-017"
+      ],
+      "test": "tests/consumer/DiagnosticMemoryConsumer.cpp",
+      "scenario": null,
+      "evidence": "docs/diagnostic-validation.md",
+      "limits": "Un million de refus avec drain immobile et injections d’échecs de préparation record/flush ; allocations C++ ordinaires, pas RSS global, allocations sinks ou qualification temps réel."
+    },
+    {
+      "id": "VER-066",
+      "title": "Équivalence des rapports et positions après capture/relecture",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-018"
+      ],
+      "test": "tests/spec/AuditExportSpec.cpp",
+      "scenario": "audit-export-roundtrip",
+      "evidence": "docs/audit-tools-validation.md",
+      "limits": "Profil local Clang/libc++ 21, preuve logicielle avec fournisseur de test ; aucune authenticité intrinsèque du paquet, acceptation de schéma ou qualification physique."
+    },
+    {
+      "id": "VER-067",
+      "title": "Refus de paquets inconnus, tronqués, dupliqués et hors budgets",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-018"
+      ],
+      "test": "tests/spec/AuditExportSpec.cpp",
+      "scenario": "audit-export-refusals",
+      "evidence": "docs/audit-tools-validation.md",
+      "limits": "Profil local Clang/libc++ 21, preuve logicielle avec fournisseur de test ; aucune authenticité intrinsèque du paquet, acceptation de schéma ou qualification physique."
+    },
+    {
+      "id": "VER-068",
+      "title": "Confiance explicite et maintien des positions après refus de travail",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-018"
+      ],
+      "test": "tests/spec/AuditExportSpec.cpp",
+      "scenario": "audit-export-trust-budgets",
+      "evidence": "docs/audit-tools-validation.md",
+      "limits": "Profil local Clang/libc++ 21, preuve logicielle avec fournisseur de test ; aucune authenticité intrinsèque du paquet, acceptation de schéma ou qualification physique."
+    },
+    {
+      "id": "VER-069",
+      "title": "Parcours CLI sur fichiers réels et corpus original v0.2 depuis un consommateur Python",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-018"
+      ],
+      "test": "scripts/run-audit-tools.py",
+      "scenario": null,
+      "evidence": "docs/audit-tools-validation.md",
+      "limits": "Journal réel temporaire, oracle direct LogVerifier, transport Unix sous un seul UID ; séparation des autorités vérifiée séparément par witness.deployment. Corpus issu de v0.2.0 ; matrice complète #120/#121 et adoption/acceptation #122 non acquises."
+    },
+    {
+      "id": "VER-070",
+      "title": "Oracle indépendant des admissions/octets/digests sur chaîne fichiers, témoin et checkpoint réels",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-003",
+        "CTRL-004",
+        "CTRL-005",
+        "CTRL-006",
+        "CTRL-007",
+        "CTRL-008",
+        "CTRL-009"
+      ],
+      "test": "tests/spec/AuditChainCampaign.cpp",
+      "scenario": null,
+      "evidence": "docs/audit-chain-campaign.md",
+      "limits": "Histoires séquentielles bornées, EIO injectés sur vrais descripteurs, checkpoint rechargé ; même UID pour les autorités fonctionnelles, pas une qualification physique. Oracle Python selon ADR-004, familles obligatoires, suffixes incertains explicités ; revue logicielle #146 approuvée sur la révision citée ; conservation et limites dans docs/validation/audit-robustness/2026-10-08/README.md, acceptation finale #122 ouverte."
+    },
+    {
+      "id": "VER-071",
+      "title": "Campagnes prolongées de flux/démarrages/saturation/indisponibilité avec intégrations requises et contrôles négatifs",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-003",
+        "CTRL-004",
+        "CTRL-006",
+        "CTRL-007",
+        "CTRL-008",
+        "CTRL-016",
+        "CTRL-018"
+      ],
+      "test": "scripts/run-audit-chain-campaign.py",
+      "scenario": null,
+      "evidence": "docs/audit-chain-campaign.md",
+      "limits": "32 seeds × 24 flux × 64 événements, 1000 refus/polls par flux au maximum. Multi-UID et CLI optionnels déclarés NOT_EXECUTED si omis, obligatoires sans SKIP si demandés ; limites numériques couvertes séparément par les fixtures existantes, durée de campagne finie. Archives v0.2/v0.3 relues ; politique des futures archives #121 et acceptation #122 ouvertes."
+    },
+    {
+      "id": "VER-072",
+      "title": "Corpus lecteurs enrichi des segments originaux produits par v0.2.0 et v0.3.0",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-005",
+        "CTRL-006",
+        "CTRL-008",
+        "CTRL-018"
+      ],
+      "test": "scripts/run-audit-robustness.py",
+      "scenario": null,
+      "evidence": "docs/audit-chain-campaign.md",
+      "limits": "Quatre segments identiques aux corpus originaux v0.2.0 et v0.3.0, reconstruits aux SHA publiés ; pas une politique complète de futures archives. Profil fuzz instrumenté séparé, budget et absence locale de LSan explicités ; revue logicielle #146 approuvée sur la révision citée ; conservation et limites dans docs/validation/audit-robustness/2026-10-08/README.md, acceptation finale #122 ouverte."
+    },
+    {
+      "id": "VER-073",
+      "title": "Inventaire de surface, versions de formats et historique des releases",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-019"
+      ],
+      "test": "tests/documentation/TestCompatibility.py",
+      "scenario": null,
+      "evidence": "docs/compatibility-validation.md",
+      "limits": "Cohérence de l’inventaire avec CMake, le parapluie, les constantes de format, les tags et les extraits ; aucune vérification des signatures C++ ni de la compatibilité binaire."
+    },
+    {
+      "id": "VER-074",
+      "title": "Consommateurs indépendants installés, sous-répertoire et archive source",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-019"
+      ],
+      "test": "cmake/TestInstallConsumer.cmake",
+      "scenario": null,
+      "evidence": "docs/compatibility-validation.md",
+      "limits": "Programmes représentatifs sous avertissements stricts du consommateur, sur les chaînes exécutées ; ne couvre ni toutes les options d’un intégrateur ni une chaîne non qualifiée."
+    },
+    {
+      "id": "VER-075",
+      "title": "Refus de configuration du paquet installé",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-019"
+      ],
+      "test": "cmake/TestPackageRefusals.cmake",
+      "scenario": null,
+      "evidence": "docs/compatibility-validation.md",
+      "limits": "Version, composant inconnu, générateur non Ninja hors Windows ; compilateur différent seulement si MDDLOG_TEST_OTHER_CXX_COMPILER est fourni. Options ABI de la bibliothèque standard non détectées."
+    },
+    {
+      "id": "VER-076",
+      "title": "Archive source reproductible et manifeste des dépendances",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-019"
+      ],
+      "test": "tests/documentation/TestSourcePackage.py",
+      "scenario": null,
+      "evidence": "docs/compatibility-validation.md",
+      "limits": "Flux tar reproductible pour un commit avec la même version de Python ; octets gzip dépendants de zlib ; pas de signature de l’archive."
+    },
+    {
+      "id": "VER-077",
+      "title": "Exemples de migration v0.2 compilés et exécutés",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-019"
+      ],
+      "test": "tests/consumer/package/MigrationExamples.cpp",
+      "scenario": null,
+      "evidence": "docs/compatibility-validation.md",
+      "limits": "Cinq usages représentatifs avant/après ; les autres guides de migration gardent leurs propres exemples."
+    },
+    {
+      "id": "VER-078",
+      "title": "Temps civil qualifié et temps monotone après persistance et export",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-003",
+        "CTRL-005"
+      ],
+      "test": "tests/spec/AuditTimeSpec.cpp",
+      "scenario": "audit-host-time-persistence",
+      "evidence": "docs/migration/audit-time.md",
+      "limits": "Scénarios logiciels ciblés #154/#155 ; horloges fournies par l’hôte, aucune détection de saut ni qualification de déploiement."
+    },
+    {
+      "id": "VER-079",
+      "title": "Altération des champs temporels et refus des encodages tronqués",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-005",
+        "CTRL-003"
+      ],
+      "test": "tests/spec/AuditTimeSpec.cpp",
+      "scenario": "audit-host-time-tampering",
+      "evidence": "docs/migration/audit-time.md",
+      "limits": "Scénarios logiciels ciblés #154/#155 ; horloges fournies par l’hôte, aucune détection de saut ni qualification de déploiement."
+    },
+    {
+      "id": "VER-080",
+      "title": "Restitution du temps douteux par les adaptateurs texte",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-002",
+        "CTRL-004"
+      ],
+      "test": "tests/spec/AuditTimeSpec.cpp",
+      "scenario": "diagnostic-doubtful-time",
+      "evidence": "docs/migration/audit-time.md",
+      "limits": "Scénarios logiciels ciblés #154/#155 ; horloges fournies par l’hôte, aucune détection de saut ni qualification de déploiement."
+    },
+    {
+      "id": "VER-081",
+      "title": "Relecture état témoin v1 et mise à jour v2",
+      "status": "coverage-existing",
+      "controls": [
+        "CTRL-005"
+      ],
+      "test": "tests/spec/WitnessSpec.cpp",
+      "scenario": "witness-durable-authority",
+      "evidence": "docs/migration/audit-time.md",
+      "limits": "Scénarios logiciels ciblés #154/#155 ; horloges fournies par l’hôte, aucune détection de saut ni qualification de déploiement."
     }
   ],
   "risks": [
@@ -688,7 +1549,8 @@
       "controls": [
         "CTRL-005",
         "CTRL-006",
-        "CTRL-008"
+        "CTRL-008",
+        "CTRL-018"
       ],
       "gaps": [
         "GAP-007",
@@ -715,9 +1577,10 @@
     {
       "id": "RISK-006",
       "title": "Fournisseur compromis ou indisponible",
-      "effect": "Une autorité compromise invalide les garanties ; une panne réduit la couverture vérifiable.",
+      "effect": "Une autorité compromise invalide les garanties ; une panne réduit la couverture vérifiable. Un UID enrôlé peut saturer le témoin mono-consommateur par des connexions lentes répétées malgré un délai borné par connexion.",
       "controls": [
-        "CTRL-006"
+        "CTRL-006",
+        "CTRL-018"
       ],
       "gaps": [
         "GAP-008",
@@ -729,11 +1592,13 @@
     {
       "id": "RISK-007",
       "title": "Saturation et épuisement de ressources",
-      "effect": "Queue diagnostique non bornée, lecteur allouant ou consommateur lent : mémoire ou service épuisés.",
+      "effect": "Budgets diagnostiques mal dimensionnés ou pertes ignorées, lecteurs/observateurs allouants hors budgets, sink hôte bloqué : observabilité ou service épuisés malgré une file bornée.",
       "controls": [
         "CTRL-003",
         "CTRL-009",
-        "CTRL-010"
+        "CTRL-010",
+        "CTRL-016",
+        "CTRL-017"
       ],
       "gaps": [
         "GAP-010",
@@ -752,7 +1617,8 @@
         "CTRL-011",
         "CTRL-012",
         "CTRL-013",
-        "CTRL-014"
+        "CTRL-014",
+        "CTRL-017"
       ],
       "gaps": [
         "GAP-006",
@@ -766,7 +1632,9 @@
       "id": "RISK-009",
       "title": "Fuite de données sensibles",
       "effect": "Messages et identifiants persistés accessibles sans chiffrement ni contrôle d’accès fourni par mddlog.",
-      "controls": [],
+      "controls": [
+        "CTRL-018"
+      ],
       "gaps": [
         "GAP-017",
         "GAP-015"
@@ -777,7 +1645,7 @@
     {
       "id": "RISK-010",
       "title": "Mauvaise utilisation de l’API",
-      "effect": "Contexte implicite ou destruction de portée interprétée comme réussite ; orchestration oubliée.",
+      "effect": "Contexte implicite ou destruction de portée interprétée comme réussite ; orchestration oubliée. Temps civil douteux pris pour fiable, ou temps monotones comparés entre producteurs/démarrages.",
       "controls": [
         "CTRL-003",
         "CTRL-004",
@@ -790,13 +1658,15 @@
         "GAP-009"
       ],
       "status": "open",
-      "systemAssessment": "Gravité, probabilité et acceptabilité à établir par le fabricant pour son dispositif."
+      "systemAssessment": "Gravité, probabilité et acceptabilité à établir par le fabricant pour son dispositif. #154/#155 : l’hôte détecte les sauts, définit la remise à l’heure et limite la comparaison monotone au flux ; VER-078–080 établissent la conservation logicielle, sans qualifier les horloges."
     },
     {
       "id": "RISK-011",
       "title": "Chaîne de construction ou dépendance défectueuse",
       "effect": "BMI corrompu, outil ou dépendance compromis : logiciel ou preuves incorrects.",
-      "controls": [],
+      "controls": [
+        "CTRL-019"
+      ],
       "gaps": [
         "GAP-004",
         "GAP-005",
@@ -818,6 +1688,19 @@
       ],
       "status": "open",
       "systemAssessment": "Gravité, probabilité et acceptabilité à établir par le fabricant pour son dispositif."
+    },
+    {
+      "id": "RISK-013",
+      "title": "Paquet modifiable pris pour une autorité indépendante",
+      "effect": "Journal, ancrages et checkpoint remplacés ensemble ; faux sentiment de couverture authentique ou de protection contre rollback. Projection filtrée confondue avec historique complet.",
+      "controls": [
+        "CTRL-018"
+      ],
+      "gaps": [
+        "GAP-012"
+      ],
+      "status": "open",
+      "systemAssessment": "Le fabricant qualifie les autorités indépendantes, la confidentialité des exports, leur conservation et les hypothèses acceptées. Voir docs/audit-tools.md ; aucune signature ni confiance implicite des données embarquées."
     }
   ],
   "requirements": [
@@ -847,7 +1730,8 @@
         "CTRL-002"
       ],
       "verifications": [
-        "VER-002"
+        "VER-002",
+        "VER-080"
       ],
       "gaps": [
         "GAP-018"
@@ -855,7 +1739,7 @@
     },
     {
       "id": "REQ-003",
-      "text": "L’audit expose admission explicite, identité et ordre par flux sans preuve d’exécution.",
+      "text": "L’audit expose admission explicite, identité et ordre par flux sans preuve d’exécution. Le temps monotone facultatif et la qualité du temps civil fournis par l’hôte sont conservés.",
       "status": "implemented",
       "risks": [
         "RISK-001",
@@ -866,7 +1750,13 @@
         "CTRL-003"
       ],
       "verifications": [
-        "VER-003"
+        "VER-003",
+        "VER-030",
+        "VER-031",
+        "VER-070",
+        "VER-071",
+        "VER-078",
+        "VER-079"
       ],
       "gaps": [
         "GAP-015"
@@ -881,10 +1771,29 @@
         "RISK-002"
       ],
       "controls": [
-        "CTRL-004"
+        "CTRL-004",
+        "CTRL-016"
       ],
       "verifications": [
-        "VER-004"
+        "VER-004",
+        "VER-031",
+        "VER-036",
+        "VER-038",
+        "VER-039",
+        "VER-040",
+        "VER-045",
+        "VER-046",
+        "VER-047",
+        "VER-048",
+        "VER-049",
+        "VER-050",
+        "VER-051",
+        "VER-052",
+        "VER-053",
+        "VER-059",
+        "VER-060",
+        "VER-070",
+        "VER-071"
       ],
       "gaps": [
         "GAP-009"
@@ -902,7 +1811,14 @@
         "CTRL-005"
       ],
       "verifications": [
-        "VER-005"
+        "VER-005",
+        "VER-032",
+        "VER-033",
+        "VER-070",
+        "VER-072",
+        "VER-078",
+        "VER-079",
+        "VER-081"
       ],
       "gaps": [
         "GAP-014",
@@ -919,10 +1835,24 @@
         "RISK-006"
       ],
       "controls": [
-        "CTRL-006"
+        "CTRL-006",
+        "CTRL-018"
       ],
       "verifications": [
-        "VER-006"
+        "VER-006",
+        "VER-032",
+        "VER-041",
+        "VER-042",
+        "VER-043",
+        "VER-044",
+        "VER-046",
+        "VER-047",
+        "VER-066",
+        "VER-068",
+        "VER-069",
+        "VER-070",
+        "VER-071",
+        "VER-072"
       ],
       "gaps": [
         "GAP-008",
@@ -944,7 +1874,35 @@
       ],
       "verifications": [
         "VER-007",
-        "VER-008"
+        "VER-008",
+        "VER-023",
+        "VER-024",
+        "VER-025",
+        "VER-026",
+        "VER-027",
+        "VER-028",
+        "VER-029",
+        "VER-031",
+        "VER-032",
+        "VER-034",
+        "VER-036",
+        "VER-037",
+        "VER-038",
+        "VER-039",
+        "VER-040",
+        "VER-044",
+        "VER-045",
+        "VER-046",
+        "VER-047",
+        "VER-048",
+        "VER-049",
+        "VER-050",
+        "VER-051",
+        "VER-052",
+        "VER-053",
+        "VER-070",
+        "VER-071",
+        "VER-072"
       ],
       "gaps": [
         "GAP-007",
@@ -963,7 +1921,10 @@
         "CTRL-009"
       ],
       "verifications": [
-        "VER-009"
+        "VER-009",
+        "VER-030",
+        "VER-031",
+        "VER-070"
       ],
       "gaps": [
         "GAP-013"
@@ -1039,13 +2000,21 @@
     },
     {
       "id": "REQ-012",
-      "text": "La lecture d’archives et le diagnostic SimpleLogger sous surcharge respectent des budgets mémoire et temporels mesurés sur le profil retenu.",
+      "text": "Les budgets de lecture d’archives de REQ-017 et les bornes du diagnostic SimpleLogger sont implémentés ; les preuves locales du diagnostic sont livrées en #118, REQ-012 reste au statut planned dans l’attente de la qualification du profil diagnostique global ; la revue et l’acceptation du lot restent ouvertes sous GAP-011.",
       "status": "planned",
       "risks": [
         "RISK-007"
       ],
-      "controls": [],
-      "verifications": [],
+      "controls": [
+        "CTRL-016",
+        "CTRL-017"
+      ],
+      "verifications": [
+        "VER-059",
+        "VER-064",
+        "VER-065",
+        "VER-071"
+      ],
       "gaps": [
         "GAP-010",
         "GAP-011"
@@ -1058,8 +2027,16 @@
       "risks": [
         "RISK-011"
       ],
-      "controls": [],
-      "verifications": [],
+      "controls": [
+        "CTRL-019"
+      ],
+      "verifications": [
+        "VER-073",
+        "VER-074",
+        "VER-075",
+        "VER-076",
+        "VER-077"
+      ],
       "gaps": [
         "GAP-014",
         "GAP-015"
@@ -1113,6 +2090,55 @@
       "gaps": [
         "GAP-017"
       ]
+    },
+    {
+      "id": "REQ-017",
+      "text": "La lecture, reprise et rétention de l’audit utilisent des limites positives de volume, cardinalité et travail ; un dépassement ou refus mémoire reste incomplet et ne fait pas avancer le checkpoint. Les budgets du profil déclaré sont mesurés sans promesse WCET.",
+      "status": "implemented",
+      "risks": [
+        "RISK-007"
+      ],
+      "controls": [
+        "CTRL-016"
+      ],
+      "verifications": [
+        "VER-054",
+        "VER-055",
+        "VER-056",
+        "VER-057",
+        "VER-058",
+        "VER-059",
+        "VER-061",
+        "VER-062",
+        "VER-063",
+        "VER-071"
+      ],
+      "gaps": []
+    },
+    {
+      "id": "REQ-018",
+      "text": "Un outil optionnel inspecte et exporte l’audit avec schémas/codes versionnés, couverture et confiance visibles ; un paquet complet conserve les octets pour relecture contrôlée, une sélection ne prétend pas être un journal complet, et l’inspection ne sauvegarde pas silencieusement la position du lecteur.",
+      "status": "implemented",
+      "risks": [
+        "RISK-004",
+        "RISK-006",
+        "RISK-009",
+        "RISK-013"
+      ],
+      "controls": [
+        "CTRL-018"
+      ],
+      "verifications": [
+        "VER-066",
+        "VER-067",
+        "VER-068",
+        "VER-069",
+        "VER-071",
+        "VER-072"
+      ],
+      "gaps": [
+        "GAP-012"
+      ]
     }
   ],
   "dependencies": [
@@ -1125,7 +2151,7 @@
       "license": "Licences spécifiques libstdc++ (GPL avec exception runtime), libc++ (Apache-2.0 avec exceptions LLVM) ou runtime MSVC ; notices exactes à relever pour le profil.",
       "classification": "Classement SOUP proposé pour bibliothèques préexistantes ; confirmation GAP-005.",
       "knownIssues": "Garanties std/atomiques/modules liées au tuple ; limites des contrôles de frontière. Les factories de contextes utilisent std::expected (ADR-005) ; leurs valeurs sont inline, les accesseurs levants ne sont pas appelés dans le cœur et les scans sont étendus aux corps de factories.",
-      "monitoring": "Plan : mainteneur et intégrateur examinent avant mise à jour et release les défauts libstdc++ via https://gcc.gnu.org/bugzilla/ (accès automatisé bloqué lors de la consultation du 2026-10-04), les avis libc++/LLVM via https://github.com/llvm/llvm-project/security/advisories et le runtime MSVC via https://msrc.microsoft.com/update-guide. Filtrer sur le runtime réellement déployé et consigner version, avis examinés et anomalies du profil dans GAP-005.",
+      "monitoring": "Plan : mainteneur et intégrateur examinent avant mise à jour et release les défauts libstdc++ via https://gcc.gnu.org/bugzilla/ (accès automatisé bloqué lors de la consultation du 2026-10-04), les avis libc++/LLVM via https://github.com/llvm/llvm-project/security/advisories et le runtime MSVC via https://msrc.microsoft.com/update-guide. Filtrer sur le runtime réellement déployé et consigner version, avis examinés et anomalies du profil dans GAP-005. Suivi autonome promise/future TSan sous libc++ 21 dans #147 ; qualification du tuple à décider en #121/#122, sans suppression globale ni correction présumée.",
       "gaps": [
         "GAP-005"
       ]
@@ -1148,7 +2174,7 @@
       "id": "DEP-003",
       "name": "CPM.cmake",
       "scope": "build",
-      "version": "0.42.0, copie intégrée au dépôt",
+      "version": "0.43.2, copie intégrée au dépôt",
       "provenance": "cmake/CPM.cmake",
       "license": "MIT ; notice conservée dans le fichier.",
       "classification": "Outil de construction, non déployé.",
@@ -1166,7 +2192,7 @@
       "provenance": "CMakeLists.txt",
       "license": "GCC GPL avec exceptions runtime ; LLVM Apache-2.0 avec exceptions ; MSVC propriétaire. À relever pour chaque installation.",
       "classification": "Outils de construction/vérification, non SOUP déployé sauf runtimes DEP-001.",
-      "knownIssues": "GCC 16.2 exclu : corruption BMI ; AppleClang exclu ; import std expérimental.",
+      "knownIssues": "GCC 16.2 exclu : corruption BMI ; AppleClang exclu ; import std expérimental. PR #153 ajoute le job Clang 20/libstdc++ de GCC 16.1.0 (#151), suite complète et consommateurs ; preuve par révision après CI réussie (docs/compatibility-matrix.md).",
       "monitoring": "Plan : mainteneur examine avant mise à jour et release les défauts modules GCC dans https://gcc.gnu.org/bugzilla/ (accès automatisé bloqué le 2026-10-04), les anomalies LLVM dans https://github.com/llvm/llvm-project/issues et avis dans https://github.com/llvm/llvm-project/security/advisories, ainsi que https://msrc.microsoft.com/update-guide pour MSVC. Filtrer compilateur/analyseur exact et tester BMIs, consommateurs et frontière ; exclusions restent dans CMake.",
       "gaps": [
         "GAP-005"
@@ -1180,7 +2206,7 @@
       "provenance": "CMakePresets.json",
       "license": "CMake BSD-3-Clause ; Ninja Apache-2.0 ; distribution exacte à confirmer GAP-005.",
       "classification": "Outils de génération/construction, non déployés.",
-      "knownIssues": "Gate expérimental import std dépendant de version CMake.",
+      "knownIssues": "Clang 20/libstdc++ utilise CMake 4.3.1 et le manifeste du GCC sélectionné (preset ninja-clang20-libstdcxx, #151). Gate expérimental import std dépendant de version CMake. Avec Clang, CMake passe un -c redondant à la précompilation des BMIs (avertissement Clang) ; le module std est créé à l’activation de CXX, d’où CMAKE_CXX_EXTENSIONS OFF avant project() côté consommateur (docs/consumer-requirements.md).",
       "monitoring": "Plan : mainteneur examine avant mise à jour et release https://cmake.org/cmake/help/latest/release/index.html pour les changements import std/FILE_SET et https://github.com/ninja-build/ninja/releases pour le scanning/modules ; vérifier le gate CMake, la génération et les consommateurs sur le tuple retenu.",
       "gaps": [
         "GAP-005"
@@ -1218,14 +2244,60 @@
       "id": "DEP-008",
       "name": "Outils optionnels",
       "scope": "build",
-      "version": "ccache 4.8+ pour BMIs ; Doxygen/cppcheck selon options",
+      "version": "cppmcache 0.7.0+ (préféré ; CI épinglée par commit et empreintes dans .github/actions/setup-cppmcache) ou ccache 4.8+ pour BMIs ; Doxygen/cppcheck selon options",
       "provenance": "cmake/Cache.cmake",
       "license": "Licences et versions exactes à relever si utilisés, GAP-005.",
       "classification": "Outils optionnels, non déployés.",
-      "knownIssues": "Cache nommé soumis au contrôle d’intégrité ; outils absents ne prouvent pas une analyse passée.",
-      "monitoring": "Plan : mainteneur examine, si utilisés, https://ccache.dev/releasenotes.html pour le cache BMI, https://www.doxygen.nl/manual/changelog.html pour la génération documentaire et https://github.com/cppcheck-opensource/cppcheck/releases pour l’analyse, avant mise à jour et release ; rejouer les contrôles concernés et noter versions/options et anomalies.",
+      "knownIssues": "Cache de compilation soumis au contrôle d’intégrité build.cache.namedModuleIntegrity, qui ne couvre qu’un changement d’interface. cppmcache est un prototype avant 1.0 (GPL-3.0-or-later, non distribué ni lié) ; une entrée de cache erronée donnerait un objet faux : vérification de release avec ENABLE_CACHE=OFF. Outils absents ne prouvent pas une analyse passée.",
+      "monitoring": "Plan : mainteneur examine, si utilisés, https://github.com/ambroise-leclerc/cppmcache/releases et https://ccache.dev/releasenotes.html pour le cache de compilation, https://www.doxygen.nl/manual/changelog.html pour la génération documentaire et https://github.com/cppcheck-opensource/cppcheck/releases pour l’analyse, avant mise à jour et release ; rejouer les contrôles concernés et noter versions/options et anomalies.",
       "gaps": [
         "GAP-005"
+      ]
+    },
+    {
+      "id": "DEP-009",
+      "name": "Pile système des adaptateurs fichiers et du témoin Linux",
+      "scope": "deployed",
+      "version": "Linux et libc du déploiement ; versions exactes, système de fichiers, montage, matériel/firmware et caches à archiver en #114",
+      "provenance": "include/mddlog/adapter/FileStorageMedium.cppm",
+      "license": "Noyau Linux GPL-2.0-only avec exception syscall ; libc et pile du profil à inventorier, GAP-005.",
+      "classification": "Composants déployés, classement SOUP à confirmer par le fabricant.",
+      "knownIssues": "flock consultatif ; fsync ne qualifie pas un matériel qui ignore les vidages. Éligibilité non inférée ; Unqualified par défaut. Compteur persistant soumis aux barrières de la même pile ; aucune protection indépendante contre restauration externe. SO_PEERCRED repose sur le noyau et les mappings du namespace partagé ; aucun témoin indépendant si le rédacteur dispose des droits du service ou de privilèges administratifs. Transport borné, pas de WCET de fsync.",
+      "monitoring": "Plan : mainteneur et intégrateur examinent https://www.kernel.org/ et les avis du distributeur, de la libc et du constructeur avant qualification/mise à jour du profil ; rejouer conformité et campagnes physiques, conserver versions et anomalies.",
+      "gaps": [
+        "GAP-005",
+        "GAP-007",
+        "GAP-008"
+      ]
+    },
+    {
+      "id": "DEP-010",
+      "name": "Zstandard CLI pour revue des archives",
+      "scope": "verification",
+      "version": "zstd 1.5.7 exécuté lors des contrôles locaux de ce lot ; chemin et empreinte de l’exécutable consignés par le vérificateur. Distribution/version du poste de revue à relever pour chaque campagne.",
+      "provenance": "scripts/verify-orin-archive.py",
+      "license": "Notices de l’exécutable et de sa distribution exacte à relever pour la revue, GAP-005.",
+      "classification": "Outil de vérification uniquement, non déployé et non lié aux cibles C++.",
+      "knownIssues": "Le succès de décompression et de comparaison SHA-256 ne qualifie ni provenance, ni oracle, ni persistance électrique. Un outil absent ou une décompression échouée ne produisent pas un PASS.",
+      "monitoring": "Plan : mainteneur examine https://github.com/facebook/zstd/releases avant changement de l’outil de revue ; rejouer les contrôles négatifs et conserver la version, l’empreinte et les anomalies.",
+      "gaps": [
+        "GAP-005",
+        "GAP-007"
+      ]
+    },
+    {
+      "id": "DEP-011",
+      "name": "util-linux unshare et helpers uidmap du banc multi-UID",
+      "scope": "verification",
+      "version": "Versions de distribution à figer dans la campagne ; mapping automatique subuid/subgid non privilégié ou explicite par administrateur en CI.",
+      "provenance": "scripts/run-witness-deployment.py",
+      "license": "Licences util-linux et shadow/uidmap de la distribution à inventorier pour le profil, GAP-005.",
+      "classification": "Outils de vérification, non liés et non requis par le composant déployé.",
+      "knownIssues": "Namespaces utilisateur et plages subuid/subgid peuvent être indisponibles ; SKIP explicite local, mode requis en CI. Aucun privilège du rédacteur sur le state du service n’est autorisé par le fixture.",
+      "monitoring": "Mainteneur et intégrateur examinent les avis du distributeur pour util-linux/shadow avant évolution du banc ; rejouer profil à quatre UID et vérifier mappings, droits et absence de SKIP.",
+      "gaps": [
+        "GAP-005",
+        "GAP-008"
       ]
     }
   ]

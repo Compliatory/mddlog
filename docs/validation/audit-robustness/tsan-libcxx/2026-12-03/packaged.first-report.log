@@ -1,0 +1,19 @@
+==================
+WARNING: ThreadSanitizer: data race (pid=51392)
+  Write of size 8 at 0x722000000018 by thread T6160:
+    #0 operator delete(void*, unsigned long) <null> (packaged+0xeb01c) (BuildId: e25e22635d8df6f85269a551147a67d0d996ea7f)
+    #1 std::__1::promise<void>::~promise() <null> (libc++.so.1+0xa992a) (BuildId: c0cb36e625527f8abf38143760bc81d5d9fcc4e4)
+
+  Previous atomic read of size 1 at 0x722000000018 by main thread:
+    #0 pthread_mutex_lock <null> (packaged+0x673bb) (BuildId: e25e22635d8df6f85269a551147a67d0d996ea7f)
+    #1 std::__1::mutex::lock() <null> (libc++.so.1+0xa9ca9) (BuildId: c0cb36e625527f8abf38143760bc81d5d9fcc4e4)
+    #2 <null> <null> (libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+
+  Thread T6160 (tid=57553, running) created by main thread at:
+    #0 pthread_create <null> (packaged+0x656ae) (BuildId: e25e22635d8df6f85269a551147a67d0d996ea7f)
+    #1 std::__1::__libcpp_thread_create[abi:ne210108](unsigned long*, void* (*)(void*), void*) /usr/lib/llvm-21/bin/../include/c++/v1/__thread/support/pthread.h:182:10 (packaged+0xeb795) (BuildId: e25e22635d8df6f85269a551147a67d0d996ea7f)
+    #2 std::__1::thread::thread[abi:ne210108]<main::$_0, 0>(main::$_0&&) /usr/lib/llvm-21/bin/../include/c++/v1/__thread/thread.h:213:16 (packaged+0xeb795)
+    #3 main /__w/mddlog/mddlog/docs/validation/audit-robustness/tsan-libcxx/Repro.cpp:11:41 (packaged+0xeb795)
+
+SUMMARY: ThreadSanitizer: data race (/__w/_temp/work/packaged+0xeb01c) (BuildId: e25e22635d8df6f85269a551147a67d0d996ea7f) in operator delete(void*, unsigned long)
+==================

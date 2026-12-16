@@ -7,7 +7,8 @@ on:
   push:
     branches: [ master, develop ]
   pull_request:
-    branches: [ master, develop ]
+    # '[0-9]+-*' covers stacked pull requests, whose base is another issue branch.
+    branches: [ master, develop, '[0-9]+-*' ]
     # Markdown changes nothing this workflow builds or tests; pushes to develop/master still run.
     paths-ignore: [ '**.md' ]
   schedule:
@@ -34,7 +35,7 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         persist-credentials: false
 
@@ -45,13 +46,19 @@ jobs:
 
     - name: Install pinned CMake
       run: |
-        CMAKE_VERSION="4.1.1"
+        CMAKE_VERSION="4.3.1"
         CMAKE_ARCHIVE="${RUNNER_TEMP}/cmake-${CMAKE_VERSION}-linux-x86_64.tar.gz"
         wget -O "$CMAKE_ARCHIVE" https://github.com/Kitware/CMake/releases/download/v${CMAKE_VERSION}/cmake-${CMAKE_VERSION}-linux-x86_64.tar.gz
         tar -xzf "$CMAKE_ARCHIVE" -C /opt/
         ln -sf /opt/cmake-${CMAKE_VERSION}-linux-x86_64/bin/cmake /usr/bin/cmake
         ln -sf /opt/cmake-${CMAKE_VERSION}-linux-x86_64/bin/ctest /usr/bin/ctest
         cmake --version
+
+    - name: Set up cppmcache
+      uses: ./.github/actions/setup-cppmcache
+      with:
+        compiler: g++
+        cache-key: asan-ubsan
 
     # Not through a preset: the sanitizer build is deliberately not one of the configurations
     # CMakePresets.json describes, because it is not a configuration this project ships. Debug,
@@ -80,16 +87,21 @@ jobs:
       env:
         ASAN_OPTIONS: detect_leaks=1
         UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
-      run: ctest --test-dir build-asan -E 'InstallTree(Consumer|CoreConsumer)' --parallel --output-on-failure --no-tests=error --timeout 120
+      run: ctest --test-dir build-asan -LE consumer --parallel --output-on-failure --no-tests=error --timeout 120
 
   thread-sanitize:
-    name: TSan RingLog (GCC 16.1, Debug)
+    name: TSan rings and audit observers (GCC 16.1, Debug)
     runs-on: ubuntu-latest
-    container: gcc:16.1.0
+    # Recent runner kernels use a vm.mmap_rnd_bits value that this ThreadSanitizer cannot map
+    # around. It must re-exec with ASLR disabled, which Docker's default seccomp profile forbids
+    # (personality(ADDR_NO_RANDOMIZE)), hence "unable to disable ASLR".
+    container:
+      image: gcc:16.1.0
+      options: --security-opt seccomp=unconfined
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         persist-credentials: false
 
@@ -100,13 +112,19 @@ jobs:
 
     - name: Install pinned CMake
       run: |
-        CMAKE_VERSION="4.1.1"
+        CMAKE_VERSION="4.3.1"
         CMAKE_ARCHIVE="${RUNNER_TEMP}/cmake-${CMAKE_VERSION}-linux-x86_64.tar.gz"
         wget -O "$CMAKE_ARCHIVE" https://github.com/Kitware/CMake/releases/download/v${CMAKE_VERSION}/cmake-${CMAKE_VERSION}-linux-x86_64.tar.gz
         tar -xzf "$CMAKE_ARCHIVE" -C /opt/
         ln -sf /opt/cmake-${CMAKE_VERSION}-linux-x86_64/bin/cmake /usr/bin/cmake
         ln -sf /opt/cmake-${CMAKE_VERSION}-linux-x86_64/bin/ctest /usr/bin/ctest
         cmake --version
+
+    - name: Set up cppmcache
+      uses: ./.github/actions/setup-cppmcache
+      with:
+        compiler: g++
+        cache-key: tsan
 
     # Separate build tree and binary from ASan/UBSan. Configuring, linking, and running the
     # import-std tests are distinct checks; no suppression file is used.
@@ -121,10 +139,10 @@ jobs:
     - name: Build and link TSan tests
       run: cmake --build build-tsan
 
-    - name: Run RingLog and SinkRegistry tests under TSan
+    - name: Run rings, audit observers, SinkRegistry, service and diagnostic profiles under TSan
       env:
         TSAN_OPTIONS: halt_on_error=1
-      run: ctest --test-dir build-tsan -R '^mddlog_specs::.*(RingLog|SinkRegistry:)' --output-on-failure --no-tests=error --timeout 60
+      run: ctest --test-dir build-tsan -R '^mddlog_specs::.*(RingLog|AuditRing|Service health observers|Service shutdown preserves a resource refusal|SinkRegistry:)|^audit.service.resourceProfile$|^diagnostic\.' --output-on-failure --no-tests=error --timeout 60
 
     - name: Verify governed boundary and negative controls
       run: ctest --test-dir build-tsan -L governed --verbose --no-tests=error --timeout 120

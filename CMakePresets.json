@@ -91,6 +91,25 @@
             }
         },
         {
+            "name": "ninja-clang20-libstdcxx",
+            "displayName": "Ninja with Clang 20 and libstdc++",
+            "description": "Clang 20 with GCC 16.1 libstdc++, warnings as errors, examples and full tests; clang-build.yml (#151).",
+            "generator": "Ninja",
+            "binaryDir": "build-clang20-libstdcxx",
+            "toolchainFile": "${sourceDir}/cmake/toolchains/linux-clang20-libstdcxx.cmake",
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Linux"
+            },
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "WARNINGS_AS_ERRORS": "ON",
+                "MDDLOG_BUILD_EXAMPLES": "ON",
+                "MDDLOG_BUILD_TESTS": "ON"
+            }
+        },
+        {
             "name": "ninja-clang-debug",
             "displayName": "Ninja with Clang (Debug)",
             "description": "Debug variant of ninja-clang.",
@@ -135,6 +154,7 @@
         { "name": "ninja-gcc", "configurePreset": "ninja-gcc" },
         { "name": "ninja-gcc-debug", "configurePreset": "ninja-gcc-debug" },
         { "name": "ninja-clang", "configurePreset": "ninja-clang" },
+        { "name": "ninja-clang20-libstdcxx", "configurePreset": "ninja-clang20-libstdcxx" },
         { "name": "ninja-clang-debug", "configurePreset": "ninja-clang-debug" },
         { "name": "ninja-macos-clang", "configurePreset": "ninja-macos-clang" },
         { "name": "ninja-macos-clang-debug", "configurePreset": "ninja-macos-clang-debug" }
@@ -145,6 +165,7 @@
         { "name": "ninja-gcc", "configurePreset": "ninja-gcc", "output": { "outputOnFailure": true } },
         { "name": "ninja-gcc-debug", "configurePreset": "ninja-gcc-debug", "output": { "outputOnFailure": true } },
         { "name": "ninja-clang", "configurePreset": "ninja-clang", "output": { "outputOnFailure": true } },
+        { "name": "ninja-clang20-libstdcxx", "configurePreset": "ninja-clang20-libstdcxx", "output": { "outputOnFailure": true } },
         { "name": "ninja-clang-debug", "configurePreset": "ninja-clang-debug", "output": { "outputOnFailure": true } },
         { "name": "ninja-macos-clang", "configurePreset": "ninja-macos-clang", "output": { "outputOnFailure": true } },
         { "name": "ninja-macos-clang-debug", "configurePreset": "ninja-macos-clang-debug", "output": { "outputOnFailure": true } }

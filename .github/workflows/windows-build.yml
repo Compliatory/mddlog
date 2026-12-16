@@ -6,7 +6,8 @@ on:
   push:
     branches: [ master, develop ]
   pull_request:
-    branches: [ master, develop ]
+    # '[0-9]+-*' covers stacked pull requests, whose base is another issue branch.
+    branches: [ master, develop, '[0-9]+-*' ]
     # Markdown changes nothing this workflow builds or tests; pushes to develop/master still run.
     paths-ignore: [ '**.md' ]
 
@@ -27,7 +28,7 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         persist-credentials: false
 
@@ -35,19 +36,19 @@ jobs:
     # specific UUID that only matches CMake's import-std experimental-feature ABI as of this
     # series - a floating version can flip that UUID under this job and turn "could not find
     # module 'std'" into the failure mode instead of a clear version mismatch.
-    - name: Setup CMake (4.1.1)
+    - name: Setup CMake (4.3.1)
       uses: jwlawson/actions-setup-cmake@v2
       with:
-        cmake-version: '4.1.1'
+        cmake-version: '4.3.1'
 
     - name: Setup Python for governed checks
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
         python-version: '3.12'
 
     - name: Install Ninja
       run: |
-        $NINJA_URL = "https://github.com/ninja-build/ninja/releases/download/v1.11.1/ninja-win.zip"
+        $NINJA_URL = "https://github.com/ninja-build/ninja/releases/download/v1.13.2/ninja-win.zip"
         $NINJA_ZIP = "$env:TEMP\ninja.zip"
         $NINJA_DIR = "$env:TEMP\ninja"
         Invoke-WebRequest -Uri $NINJA_URL -OutFile $NINJA_ZIP
@@ -61,6 +62,12 @@ jobs:
       uses: ilammy/msvc-dev-cmd@v1
       with:
         arch: x64
+
+    - name: Set up cppmcache
+      uses: ./.github/actions/setup-cppmcache
+      with:
+        compiler: cl
+        cache-key: release
 
     - name: Configure CMake (MSVC with Ninja)
       run: cmake --preset ninja-msvc
@@ -77,6 +84,26 @@ jobs:
     # -LE governed: the step above already ran (and verbosely logged) every governed test.
     - name: Run tests
       run: ctest --preset ninja-msvc -LE governed --parallel --output-on-failure --no-tests=error --timeout 120
+      shell: cmd
+
+    - name: Verify cppmcache invalidates named-module consumers
+      run: ctest --preset ninja-msvc -R "^build\.cache\.namedModuleIntegrity$" -V --no-tests=error
+      shell: cmd
+
+    - name: cppmcache statistics
+      if: always()
+      run: cppmcache -s
+
+    # Records the exact floating toolchain behind this run (#121).
+    - name: Keep the tested package build record
+      uses: actions/upload-artifact@v7
+      with:
+        name: build-info-windows-msvc-${{ github.sha }}
+        path: '**/_test_consumer_full/prefix/**/mddlog-build-info.json'
+        if-no-files-found: error
+
+    - name: Repeat producer and consumer lifecycle
+      run: ctest --preset ninja-msvc -R "^examples\.contextualInventory\.lifecycle$" --repeat until-fail:20 --output-on-failure --no-tests=error --timeout 60
       shell: cmd
 
     - name: Verify no source-tree writes
