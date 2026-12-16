@@ -150,14 +150,15 @@ if(NOT consumer_config STREQUAL "")
     list(APPEND consumer_toolchain_arguments "-DCMAKE_BUILD_TYPE=${consumer_config}")
 endif()
 
-# Never the environment's launcher: the one this build was given, or none. A cache that mddlog
-# resolved is selected again by the source consumers themselves (above).
-set(consumer_launcher "")
-if(NOT DEFINED CACHE_KIND OR CACHE_KIND STREQUAL "disabled")
-    set(consumer_launcher "${COMPILER_LAUNCHER}")
+# Never the environment's launcher, which CMake's compiler probes would read too: the one this build
+# was given, or none. A cache that mddlog resolved is selected again by the source consumers
+# themselves (above). A preload file keeps a launcher with arguments as one list.
+unset(ENV{CMAKE_CXX_COMPILER_LAUNCHER})
+if((NOT DEFINED CACHE_KIND OR CACHE_KIND STREQUAL "disabled") AND COMPILER_LAUNCHER)
+    file(WRITE "${work_dir}/launcher.cmake"
+        "set(CMAKE_CXX_COMPILER_LAUNCHER [==[${COMPILER_LAUNCHER}]==] CACHE STRING \"\" FORCE)\n")
+    list(APPEND mode_arguments -C "${work_dir}/launcher.cmake")
 endif()
-string(REPLACE ";" "\\;" consumer_launcher "${consumer_launcher}")
-list(APPEND mode_arguments "-DCMAKE_CXX_COMPILER_LAUNCHER=${consumer_launcher}")
 
 set(consumer_profile_arguments "-DMDDLOG_CONSUMER_PROFILE=${profile}"
     "-DMDDLOG_CONSUMER_EXPECTED_VERSION=${EXPECTED_VERSION}")
