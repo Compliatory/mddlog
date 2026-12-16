@@ -34,9 +34,9 @@ function(assert_probe expected fixture_build)
 endfunction()
 
 # cppmcache passes profiling compilations through, so no hit could be observed with these flags.
-# Coverage (--coverage) is cached and stays.
-string(REGEX REPLACE "(^| )-fprofile-[^ ]*" "" CXX_FLAGS "${CXX_FLAGS}")
-string(REGEX REPLACE "(^| )-fprofile-[^ ]*" "" EXE_LINKER_FLAGS "${EXE_LINKER_FLAGS}")
+# GCC-style coverage (--coverage) is cached and stays; -fcoverage-* needs the profile flags.
+string(REGEX REPLACE "(^| )-f(profile-|coverage-mapping|coverage-mcdc)[^ ]*" "" CXX_FLAGS "${CXX_FLAGS}")
+string(REGEX REPLACE "(^| )-f(profile-|coverage-mapping|coverage-mcdc)[^ ]*" "" EXE_LINKER_FLAGS "${EXE_LINKER_FLAGS}")
 
 set(fixture_root "${BINARY_DIR}/compiler-cache-integrity")
 set(fixture_source "${fixture_root}/source")

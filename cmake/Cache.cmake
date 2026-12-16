@@ -65,7 +65,11 @@ else()
         set(mddlog_cache_candidates "${CACHE_OPTION}")
     endif()
     foreach(mddlog_cache_candidate IN LISTS mddlog_cache_candidates)
-        find_program(mddlog_found_cache NAMES "${mddlog_cache_candidate}" NO_CACHE)
+        # A missing cache is never an error, including under CMAKE_FIND_REQUIRED.
+        block(PROPAGATE mddlog_found_cache)
+            set(CMAKE_FIND_REQUIRED OFF)
+            find_program(mddlog_found_cache NAMES "${mddlog_cache_candidate}" NO_CACHE)
+        endblock()
         if(mddlog_found_cache)
             mddlog_probe_cache("${mddlog_found_cache}" mddlog_cache_kind mddlog_cache_version)
             mddlog_cache_is_usable("${mddlog_cache_candidate}" "${mddlog_cache_kind}"
