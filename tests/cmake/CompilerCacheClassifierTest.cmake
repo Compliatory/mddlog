@@ -48,6 +48,32 @@ foreach(case
     endif()
 endforeach()
 
+foreach(case
+        "ccache|ccache"
+        "/usr/bin/ccache|ccache"
+        "C:/tools/sccache.exe|sccache"
+        "$<$<CXX_COMPILER_ID:Clang>:ccache>|ccache"
+        "cppmcache|"
+        "/opt/bin/cppmcache|"
+        "distcc|"
+        "/home/ccache/bin/wrapper|")
+    string(REPLACE "|" ";" fields "${case}")
+    list(GET fields 0 launcher)
+    list(LENGTH fields field_count)
+    set(expected "")
+    if(field_count GREATER 1)
+        list(GET fields 1 expected)
+    endif()
+    mddlog_launcher_module_unaware_cache("${launcher}" name)
+    if(NOT name STREQUAL "${expected}")
+        message(FATAL_ERROR "Launcher '${launcher}' read as '${name}', expected '${expected}'")
+    endif()
+endforeach()
+mddlog_launcher_module_unaware_cache("cmake;-E;env;A=1;ccache" name)
+if(NOT name STREQUAL "ccache")
+    message(FATAL_ERROR "A wrapped ccache launcher was not recognised")
+endif()
+
 set(fixture_directory "${BINARY_DIR}/compiler-cache-classifier")
 file(REMOVE_RECURSE "${fixture_directory}")
 file(MAKE_DIRECTORY "${fixture_directory}/bmis")

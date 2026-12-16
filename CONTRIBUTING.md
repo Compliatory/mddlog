@@ -189,7 +189,8 @@ used when it is on the `PATH`, and ccache otherwise:
 - **ccache** does not model named modules: `cmake/Cache.cmake` compiles module providers directly.
 
 `CACHE_OPTION=cppmcache|ccache|sccache` or `CACHE_BINARY=<path>` select one, `ENABLE_CACHE=OFF`
-none. A `CMAKE_CXX_COMPILER_LAUNCHER` already set is left as it is.
+none. A `CMAKE_CXX_COMPILER_LAUNCHER` already set is left as it is, except ccache and sccache, which
+are replaced by their guarded form.
 `build.cache.namedModuleIntegrity` checks that the selected cache does not serve a stale object
 after a module interface changes. A cache is a development and CI tool: it is not part of the
 library, and release verification is built without it.
