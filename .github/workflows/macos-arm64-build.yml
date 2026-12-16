@@ -53,6 +53,12 @@ jobs:
         echo "MDDLOG_LLVM_ROOT=$llvm_root" >> "$GITHUB_ENV"
         echo "$llvm_root/bin" >> "$GITHUB_PATH"
 
+    - name: Set up cppmcache
+      uses: ./.github/actions/setup-cppmcache
+      with:
+        compiler: clang++
+        cache-key: release
+
     - name: Configure
       run: cmake --preset ninja-macos-clang
 
@@ -65,6 +71,11 @@ jobs:
     # -LE governed: the step above already ran (and verbosely logged) every governed test.
     - name: Run full test suite
       run: ctest --preset ninja-macos-clang -LE governed --parallel --output-on-failure --no-tests=error --timeout 120
+
+    - name: Verify cppmcache invalidates named-module consumers
+      run: |
+        grep -x 'MDDLOG_CACHE_KIND:INTERNAL=cppmcache' build-macos-clang/CMakeCache.txt
+        ctest --preset ninja-macos-clang -R '^build\.cache\.namedModuleIntegrity$' -V --no-tests=error
 
     - name: Configure ASan and UBSan
       run: |
@@ -90,6 +101,10 @@ jobs:
         ASAN_OPTIONS: detect_leaks=0
         UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
       run: ctest --preset ninja-macos-clang-debug -LE consumer --parallel --output-on-failure --no-tests=error --timeout 120
+
+    - name: cppmcache statistics
+      if: always()
+      run: cppmcache -s
 
     - name: Verify no source-tree writes
       shell: bash

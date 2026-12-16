@@ -54,6 +54,12 @@ jobs:
         ln -sf /opt/cmake-${CMAKE_VERSION}-linux-x86_64/bin/ctest /usr/bin/ctest
         cmake --version
 
+    - name: Set up cppmcache
+      uses: ./.github/actions/setup-cppmcache
+      with:
+        compiler: g++
+        cache-key: asan-ubsan
+
     # Not through a preset: the sanitizer build is deliberately not one of the configurations
     # CMakePresets.json describes, because it is not a configuration this project ships. Debug,
     # since ASan's reports are unreadable without frame pointers and line numbers, and examples
@@ -113,6 +119,12 @@ jobs:
         ln -sf /opt/cmake-${CMAKE_VERSION}-linux-x86_64/bin/cmake /usr/bin/cmake
         ln -sf /opt/cmake-${CMAKE_VERSION}-linux-x86_64/bin/ctest /usr/bin/ctest
         cmake --version
+
+    - name: Set up cppmcache
+      uses: ./.github/actions/setup-cppmcache
+      with:
+        compiler: g++
+        cache-key: tsan
 
     # Separate build tree and binary from ASan/UBSan. Configuring, linking, and running the
     # import-std tests are distinct checks; no suppression file is used.

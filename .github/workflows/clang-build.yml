@@ -67,11 +67,22 @@ jobs:
         cmake --version
         ninja --version
 
+    - name: Set up cppmcache
+      uses: ./.github/actions/setup-cppmcache
+      with:
+        compiler: clang++-20
+        cache-key: clang20-libstdcxx
+
     - name: Configure CMake with warnings as errors
       run: cmake --preset ninja-clang20-libstdcxx
 
     - name: Build both libraries, examples and tests
       run: cmake --build --preset ninja-clang20-libstdcxx
+
+    - name: Verify cppmcache invalidates named-module consumers
+      run: |
+        grep -x 'MDDLOG_CACHE_KIND:INTERNAL=cppmcache' build-clang20-libstdcxx/CMakeCache.txt
+        ctest --preset ninja-clang20-libstdcxx -R '^build\.cache\.namedModuleIntegrity$' -V --no-tests=error
 
     - name: Verify governed boundary and negative controls
       run: ctest --preset ninja-clang20-libstdcxx -L governed --verbose --no-tests=error --timeout 120
@@ -98,7 +109,7 @@ jobs:
       with:
         persist-credentials: false
 
-    - name: Set up Clang 21, libc++ and ccache
+    - name: Set up Clang 21, libc++ and cppmcache
       uses: ./.github/actions/setup-clang21
       with:
         cache-key: release
@@ -178,12 +189,23 @@ jobs:
     # #280-style negative case: only the provider changes, and the second rebuild still has to be
     # a cache hit for the unchanged consumer. Kept as a named step with --no-tests=error so losing
     # the registration cannot masquerade as a green run.
-    - name: Verify ccache invalidates named-module consumers
-      run: ctest --preset ninja-clang -R '^build\.cache\.namedModuleIntegrity$' -V --no-tests=error
+    - name: Verify cppmcache invalidates named-module consumers
+      run: |
+        grep -x 'MDDLOG_CACHE_KIND:INTERNAL=cppmcache' build-clang/CMakeCache.txt
+        ctest --preset ninja-clang -R '^build\.cache\.namedModuleIntegrity$' -V --no-tests=error
 
-    - name: ccache statistics
+    # The fallback keeps its own guards (cmake/MddlogCompilerCacheLauncher.cmake): same scenario.
+    - name: Verify the ccache fallback invalidates named-module consumers
+      run: >-
+        cmake -DSOURCE_DIR="$PWD" -DBINARY_DIR="$RUNNER_TEMP/ccache-integrity"
+        -DCXX_COMPILER=/usr/lib/llvm-21/bin/clang++ -DGENERATOR=Ninja
+        -DCACHE_BINARY="$(command -v ccache)" -DCACHE_KIND=ccache
+        -DCXX_FLAGS=-stdlib=libc++ -DEXE_LINKER_FLAGS=
+        -P tests/cmake/CompilerCacheIntegrityTest.cmake
+
+    - name: cppmcache statistics
       if: always()
-      run: ccache --show-stats
+      run: cppmcache -s
 
     - name: Verify no source-tree writes
       run: |
@@ -208,8 +230,8 @@ jobs:
       with:
         persist-credentials: false
 
-    # Same Release preset as the clang-build job, so its ccache entry serves this rebuild.
-    - name: Set up Clang 21, libc++ and ccache
+    # Same Release preset as the clang-build job, so its cache serves this rebuild.
+    - name: Set up Clang 21, libc++ and cppmcache
       uses: ./.github/actions/setup-clang21
       with:
         cache-key: release
@@ -245,7 +267,7 @@ jobs:
       with:
         persist-credentials: false
 
-    - name: Set up Clang 21, libc++ and ccache
+    - name: Set up Clang 21, libc++ and cppmcache
       uses: ./.github/actions/setup-clang21
       with:
         cache-key: debug-asan-ubsan

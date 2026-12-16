@@ -1,0 +1,36 @@
+name: Set up cppmcache
+description: >-
+  cppmcache 0.7.0, pinned by commit and archive digests, with its cache kept between runs. Shared
+  by every build job; cmake/Cache.cmake picks it up from the PATH.
+
+inputs:
+  compiler:
+    description: The compiler of the job; its version is part of the key of the saved cache.
+    required: true
+  cache-key:
+    description: Distinguishes the caches of jobs whose compilations differ.
+    required: true
+  save:
+    description: >-
+      "always", "never" or a branch name. By default only the default branch saves: pull requests
+      restore what it saved.
+    required: false
+    default: ${{ github.event.repository.default_branch }}
+
+runs:
+  using: composite
+  steps:
+  # Moving to another release is a deliberate change: commit, version and the four digests.
+  - uses: ambroise-leclerc/cppmcache@f5257332b8b1dd3b8d12bcce53b755c6956f606c # v0.7.0
+    with:
+      version: 0.7.0
+      sha256sums: |
+        ce61c89a2668ac028ca5fe4f700519997721a3dd05652e2f603096b1436fa659  cppmcache-0.7.0-linux-x86_64.tar.gz
+        51b74173f2c954a4090b9370062e406d25d38106efa6c66eca3334493c09c0f6  cppmcache-0.7.0-linux-aarch64.tar.gz
+        b7a8cb85865400378341a37bcef311b9b2e3719962f713ee54771965857eac93  cppmcache-0.7.0-macos-arm64.tar.gz
+        2b1bbc95f151979542857624bcff0f3ad476421c16ef0e340bbd5aeb0cc8f943  cppmcache-0.7.0-windows-x86_64.zip
+      compiler: ${{ inputs.compiler }}
+      cache-key: ${{ inputs.cache-key }}
+      save: ${{ inputs.save }}
+      # Every run checks out at the same path: relocation would only rewrite the source paths.
+      base-directory: ''
