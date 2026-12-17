@@ -11,9 +11,9 @@ import mddlog.adapter.auditledger;
 import mddlog.adapter.auditlayout;
 import mddlog.sinks.console;
 
-#if defined(__GNUC__)
+#ifdef __GNUC__
     #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-#elif defined(_MSC_VER)
+#elifdef _MSC_VER
     #pragma warning(disable : 4996)
 #endif
 
