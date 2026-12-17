@@ -15,7 +15,7 @@ import mddlog.core.auditbinding;
 namespace {
 
 // [example:loss-state]
-enum class PreviousSession { None, Clean, Unfinished };
+enum class PreviousSession : std::uint8_t { None, Clean, Unfinished };
 
 PreviousSession load(const std::filesystem::path& file) {
     std::error_code error;

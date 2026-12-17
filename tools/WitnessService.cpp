@@ -39,7 +39,8 @@ int main(int argc, const char* argv[]) {  // NOLINT(bugprone-exception-escape,cp
             }
             return 0;
         }
-        if (argc < 9 || std::string_view(args[1]) != "serve") {
+        constexpr int serveArguments = 9;  // program, "serve", six values and at least one stream
+        if (argc < serveArguments || std::string_view(args[1]) != "serve") {
             std::cerr << usage;
             return 1;
         }
