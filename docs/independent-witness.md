@@ -121,8 +121,8 @@ bool save(const std::filesystem::path& file, std::string_view state) {
 }
 
 bool finishedWithoutLoss(const mddlog::adapter::AuditServiceStop& stopped, std::uint64_t refusedByHost) {
-    return stopped.closed && refusedByHost == 0 && stopped.health.delivery.reportedLosses == 0
-        && stopped.health.delivery.pendingInRings == 0 && stopped.health.unconfirmed == 0;
+    return stopped.closed && refusedByHost == 0 && stopped.health.delivery.reportedLosses == 0 && stopped.health.delivery.pendingInRings == 0
+           && stopped.health.unconfirmed == 0;
 }
 ```
 
