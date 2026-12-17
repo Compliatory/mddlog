@@ -165,7 +165,7 @@ if(MDDLOG_BUILD_FILE_STORAGE)
     set_tests_properties(audit.chain-campaign PROPERTIES LABELS "audit;integration;robustness" TIMEOUT 150)
     add_executable(mddlog_witness_deployment spec/WitnessDeployment.cpp)
     target_link_libraries(mddlog_witness_deployment PRIVATE mddlog::mddlog)
-    if(MDDLOG_BUILD_EXAMPLES)
+    if(TARGET mddlog_witness)
         add_test(NAME witness.deployment COMMAND ${Python3_EXECUTABLE}
             ${PROJECT_SOURCE_DIR}/scripts/run-witness-deployment.py
             --worker $<TARGET_FILE:mddlog_witness_deployment>
@@ -218,6 +218,14 @@ if(MDDLOG_BUILD_FUZZERS)
         # this boundary. mddlog and its module importers continue to use libc++.
         target_link_libraries(mddlog_audit_readers_fuzz PRIVATE "-Wl,-lstdc++")
     endif()
+endif()
+
+if(TARGET mddlog_persistent_loss_state)
+    add_test(NAME examples.persistentLossState COMMAND "${CMAKE_COMMAND}"
+        -D "PROGRAM=$<TARGET_FILE:mddlog_persistent_loss_state>"
+        -D "WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/persistent-loss-state"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/PersistentLossStateTest.cmake")
+    set_tests_properties(examples.persistentLossState PROPERTIES LABELS "examples;integration" TIMEOUT 30)
 endif()
 
 # Run the executable before/after usage study when examples are enabled.

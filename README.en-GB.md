@@ -245,7 +245,7 @@ Tests fetch a pinned [SpecLab](https://github.com/Compliatory/SpecLab) revision,
 ### Consuming mddlog
 
 ```cmake
-find_package(mddlog 0.4 CONFIG REQUIRED COMPONENTS core full)   # + file_storage, audit_tool on Linux
+find_package(mddlog 0.4 CONFIG REQUIRED COMPONENTS core full)   # + file_storage, audit_tool, witness on Linux
 target_link_libraries(application PRIVATE mddlog::mddlog)       # or mddlog::core alone
 ```
 

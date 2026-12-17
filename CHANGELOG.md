@@ -12,6 +12,12 @@ is a certification, a validation for medical-device use, or a production-readine
 
 ## Unreleased
 
+### Added
+
+- The Linux witness service is an optional installed component, `witness` (`mddlog::witness`,
+  `MDDLOG_BUILD_WITNESS`); its source moves to `tools/WitnessService.cpp` and its build-tree
+  binary to the build root. `MDDLOG_INSTALL_EXAMPLES` no longer controls its installation (#177).
+
 ### Deprecated
 
 - Fifteen internal helpers exported by `import mddlog;` (encoders, segment scanner, ledger

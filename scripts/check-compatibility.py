@@ -19,10 +19,12 @@ import sys
 
 TIERS = {'stable-candidate', 'extension', 'format-codec', 'implementation-module',
          'deprecated', 'test-double', 'link-only'}
-COMPONENTS = {'core', 'full', 'file_storage', 'audit_tool'}
+COMPONENTS = {'core', 'full', 'file_storage', 'audit_tool', 'witness'}
 VERSION = re.compile(r'\d+\.\d+\.\d+')
 RELEASE_TAG = re.compile(r'v(\d+)\.(\d+)\.(\d+)')
 SNIPPET = re.compile(r'<!-- snippet: (?P<path>[^#\s]+)#(?P<name>[a-z0-9-]+) -->\n```cpp\n(?P<body>.*?)\n```', re.DOTALL)
+# Documents whose marked snippets must equal compiled code; True: the document must exist and quote.
+SNIPPET_DOCUMENTS = (('docs/migration/v0.2-to-1.0.md', True), ('docs/independent-witness.md', False))
 # Releases from which the audit persistence formats exist (ADR-004 shipped in 0.2.0).
 FIRST_AUDIT_RELEASE = (0, 2, 0)
 
@@ -65,7 +67,7 @@ def cmake_block(text, opening, closing=')'):
 
 def snippet_regions(source):
     regions = {}
-    for match in re.finditer(r'^// \[migration:(?P<name>[a-z0-9-]+)\]\n(?P<body>.*?)^// \[/migration:(?P=name)\]$',
+    for match in re.finditer(r'^// \[(?P<kind>migration|example):(?P<name>[a-z0-9-]+)\]\n(?P<body>.*?)^// \[/(?P=kind):(?P=name)\]$',
                              source, re.MULTILINE | re.DOTALL):
         regions[match.group('name')] = match.group('body').rstrip('\n')
     return regions
@@ -196,12 +198,14 @@ def check(root, use_git=False):
         fail('mddlog_warnings must stay build-only')
     if 'EXPORT_NAME audit_tool' not in cmake or 'list(APPEND _mddlog_installed_targets mddlog_audit)' not in cmake:
         fail('target mddlog::audit_tool: not exported under that name')
-    if set(surface['targets']) != {'mddlog::core', 'mddlog::mddlog', 'mddlog::audit_tool', 'mddlog::mddlog_options'}:
+    if 'EXPORT_NAME witness' not in cmake or 'list(APPEND _mddlog_installed_targets mddlog_witness)' not in cmake:
+        fail('target mddlog::witness: not exported under that name')
+    if set(surface['targets']) != {'mddlog::core', 'mddlog::mddlog', 'mddlog::audit_tool', 'mddlog::witness', 'mddlog::mddlog_options'}:
         fail('targets: inventory differs from the installed export set')
     if set(surface['components']) != COMPONENTS:
         fail('components: inventory differs from the checked set')
     declared = set(re.findall(r'\^\(([a-z_|]+)\)\$', config))
-    if {'|'.join(sorted(COMPONENTS, key=['core', 'full', 'file_storage', 'audit_tool'].index))} != declared:
+    if {'|'.join(sorted(COMPONENTS, key=['core', 'full', 'file_storage', 'audit_tool', 'witness'].index))} != declared:
         fail('mddlogConfig.cmake.in: component list differs from the inventory')
     for component in COMPONENTS:
         if f'mddlog_{component}_FOUND' not in config:
@@ -217,21 +221,23 @@ def check(root, use_git=False):
         if len(found) != 1 or int(found[0]) != entry['version']:
             fail(f'format {format_id}: source declares {found}, inventory says version {entry["version"]}')
 
-    # Migration snippets equal the compiled regions they quote.
-    guide = root / 'docs/migration/v0.2-to-1.0.md'
-    if not guide.is_file():
-        fail('docs/migration/v0.2-to-1.0.md: missing migration guide')
-    else:
+    # Quoted snippets equal the compiled regions they quote.
+    for document, required in SNIPPET_DOCUMENTS:
+        guide = root / document
+        if not guide.is_file():
+            if required:
+                fail(f'{document}: missing guide')
+            continue
         quoted = list(SNIPPET.finditer(guide.read_text(encoding='utf-8')))
-        if not quoted:
-            fail('migration guide: no compiled snippet')
+        if required and not quoted:
+            fail(f'{document}: no compiled snippet')
         for match in quoted:
             source = root / match.group('path')
             regions = snippet_regions(source.read_text(encoding='utf-8')) if source.is_file() else {}
             if match.group('name') not in regions:
-                fail(f'migration guide: region {match.group("path")}#{match.group("name")} not found')
+                fail(f'{document}: region {match.group("path")}#{match.group("name")} not found')
             elif regions[match.group('name')] != match.group('body'):
-                fail(f'migration guide: snippet {match.group("name")} differs from {match.group("path")}')
+                fail(f'{document}: snippet {match.group("name")} differs from {match.group("path")}')
 
     if use_git:
         errors.extend(check_history(root, surface))

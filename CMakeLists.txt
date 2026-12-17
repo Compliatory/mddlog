@@ -384,6 +384,23 @@ if(MDDLOG_BUILD_AUDIT_TOOLS)
     target_link_libraries(mddlog_audit PRIVATE mddlog::mddlog)
 endif()
 
+# The witness service is an optional installed component (#177). Its default follows the examples,
+# which built it before it became a component; it adds nothing to mddlog::core.
+set(_mddlog_witness_default OFF)
+if(MDDLOG_BUILD_EXAMPLES AND MDDLOG_BUILD_FILE_STORAGE)
+    set(_mddlog_witness_default ON)
+endif()
+option(MDDLOG_BUILD_WITNESS "Build and install the Linux witness service" ${_mddlog_witness_default})
+if(MDDLOG_BUILD_WITNESS)
+    if(NOT MDDLOG_BUILD_FILE_STORAGE)
+        message(FATAL_ERROR "MDDLOG_BUILD_WITNESS requires the Linux file adapters (MDDLOG_BUILD_FILE_STORAGE=ON).")
+    endif()
+    add_executable(mddlog_witness tools/WitnessService.cpp)
+    # Installed and exported as mddlog::witness (the witness package component).
+    set_target_properties(mddlog_witness PROPERTIES EXPORT_NAME witness)
+    target_link_libraries(mddlog_witness PRIVATE mddlog::mddlog)
+endif()
+
 # Add subdirectories
 if(MDDLOG_BUILD_EXAMPLES)
     add_subdirectory(examples)
@@ -433,6 +450,7 @@ if(MDDLOG_BUILD_TESTS)
             -D "CONSUMER_KIND=${_mddlog_consumer_kind}"
             -D "FILE_STORAGE=${MDDLOG_BUILD_FILE_STORAGE}"
             -D "AUDIT_TOOL=${MDDLOG_BUILD_AUDIT_TOOLS}"
+            -D "WITNESS=${MDDLOG_BUILD_WITNESS}"
             -D "CACHE_KIND=${MDDLOG_CACHE_KIND}"
             -D "CACHE_OPTION=${CACHE_OPTION}"
             -D "CACHE_BINARY=${MDDLOG_CACHE_BINARY}"
@@ -487,12 +505,15 @@ if(MDDLOG_BUILD_TESTS)
 endif()
 
 # Installation. The package installs mddlog::core, mddlog::mddlog, the link-only mddlog::mddlog_options
-# and, when enabled, mddlog::audit_tool; mddlog_warnings stays build-only. Supported targets,
+# and, when enabled, mddlog::audit_tool and mddlog::witness; mddlog_warnings stays build-only. Supported targets,
 # components and consumer requirements: docs/adr/ADR-007-compatibility-and-distribution.md.
 include(GNUInstallDirs)
 set(_mddlog_installed_targets mddlog mddlog-core mddlog_options)
 if(MDDLOG_BUILD_AUDIT_TOOLS)
     list(APPEND _mddlog_installed_targets mddlog_audit)
+endif()
+if(MDDLOG_BUILD_WITNESS)
+    list(APPEND _mddlog_installed_targets mddlog_witness)
 endif()
 
 install(TARGETS ${_mddlog_installed_targets}
@@ -538,6 +559,9 @@ include(MddlogBuildInfo)
 set(_mddlog_built_targets mddlog mddlog-core)
 if(MDDLOG_BUILD_AUDIT_TOOLS)
     list(APPEND _mddlog_built_targets mddlog_audit)
+endif()
+if(MDDLOG_BUILD_WITNESS)
+    list(APPEND _mddlog_built_targets mddlog_witness)
 endif()
 mddlog_write_build_info("${CMAKE_CURRENT_BINARY_DIR}/mddlog-build-info-$<CONFIG>.json" ${_mddlog_built_targets})
 unset(_mddlog_built_targets)

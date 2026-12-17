@@ -112,7 +112,7 @@ ctest --test-dir build-gcc --output-on-failure --parallel 4 -E '^witness.deploym
 # Pour chacun des deux compilateurs :
 task_witness_dir=$(mktemp -d /tmp/mddlog-witness.XXXXXX)
 chmod 755 "$task_witness_dir"
-cp build-clang/tests/mddlog_witness_deployment build-clang/examples/mddlog_witness "$task_witness_dir/"
+cp build-clang/tests/mddlog_witness_deployment build-clang/mddlog_witness "$task_witness_dir/"
 python3 scripts/run-witness-deployment.py \
   --worker "$task_witness_dir/mddlog_witness_deployment" \
   --service "$task_witness_dir/mddlog_witness" --require-isolation

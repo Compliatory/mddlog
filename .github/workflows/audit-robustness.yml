@@ -80,7 +80,7 @@ jobs:
             --output "$PWD/build-robustness/chain-long" \
             --seeds 32 --boots 24 --records 64 --outage 1000 --timeout 120 \
             --deployment-worker "$PWD/build-robustness/tests/mddlog_witness_deployment" \
-            --witness-service "$PWD/build-robustness/examples/mddlog_witness" --deployment-repetitions 32 --deployment-sudo \
+            --witness-service "$PWD/build-robustness/mddlog_witness" --deployment-repetitions 32 --deployment-sudo \
             --tools-cli "$PWD/build-robustness/mddlog-audit" \
             --tool-reference "$PWD/build-robustness/tests/mddlog_audit_tool_reference"
       - name: Run bounded readers fuzzing and independent digest oracle

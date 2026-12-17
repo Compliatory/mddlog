@@ -10,7 +10,7 @@ avant l’acceptation #122.
 | Niveau | Contenu actuel |
 | --- | --- |
 | stable-candidate | `mddlog`, `mddlog.log`, les 11 modules `mddlog.core.*`, 153 noms du module parapluie, `mddlog::core`, `mddlog::mddlog` |
-| extension | `SegmentOpening` et `ledgerReserveSegments` du parapluie, 12 modules adaptateurs importés directement (stockage, service, vérificateur, liaisons, texte, transport, fichiers Linux) et `mddlog::audit_tool` |
+| extension | `SegmentOpening` et `ledgerReserveSegments` du parapluie, 12 modules adaptateurs importés directement (stockage, service, vérificateur, liaisons, texte, transport, fichiers Linux) `mddlog::audit_tool` et `mddlog::witness` |
 | format-codec | `auditprojection`, `auditevidence`, `witnesscodec` |
 | implementation-module | 16 modules dont seuls les noms repris par le parapluie sont supportés |
 | deprecated | 15 assistants bas niveau du parapluie, marqués `[[deprecated]]`, retirés d’`import mddlog;` en 1.0 ([tri](surface-triage.md)) |

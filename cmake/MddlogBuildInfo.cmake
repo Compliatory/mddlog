@@ -136,7 +136,7 @@ function(mddlog_write_build_info output)
     endif()
 
     string(JSON json SET "${json}" options "{}")
-    foreach(option IN ITEMS MDDLOG_BUILD_FILE_STORAGE MDDLOG_BUILD_AUDIT_TOOLS
+    foreach(option IN ITEMS MDDLOG_BUILD_FILE_STORAGE MDDLOG_BUILD_AUDIT_TOOLS MDDLOG_BUILD_WITNESS
             ENABLE_SANITIZER_ADDRESS ENABLE_SANITIZER_LEAK ENABLE_SANITIZER_UNDEFINED_BEHAVIOR
             ENABLE_SANITIZER_THREAD ENABLE_SANITIZER_MEMORY ENABLE_COVERAGE ENABLE_IPO)
         _mddlog_json_bool(value "${${option}}")
@@ -150,6 +150,10 @@ function(mddlog_write_build_info output)
     if(MDDLOG_BUILD_AUDIT_TOOLS)
         string(JSON count LENGTH "${components}")
         string(JSON components SET "${components}" ${count} "\"audit_tool\"")
+    endif()
+    if(MDDLOG_BUILD_WITNESS)
+        string(JSON count LENGTH "${components}")
+        string(JSON components SET "${components}" ${count} "\"witness\"")
     endif()
     string(JSON json SET "${json}" components "${components}")
 

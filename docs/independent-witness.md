@@ -48,9 +48,83 @@ Modules Linux facultatifs, dans `mddlog::mddlog`, avec `MDDLOG_BUILD_FILE_STORAG
 - `mddlog.adapter.unixanchorprovider` : `UnixAnchorProvider` et `UnixWitnessService`.
 - `mddlog.adapter.witnesscodec` : encodage borné des échanges et de l'état.
 
-`examples/WitnessService.cpp` construit `mddlog_witness` quand les exemples sont activés.
-Avec `MDDLOG_INSTALL_EXAMPLES=ON`, cet exécutable est installé dans `bin`. La bibliothèque
-et ses imports restent utilisables depuis le package installé sans installer l'exécutable.
+## Distribution du service (#177)
+
+Le service `mddlog_witness` est un composant facultatif du paquet, pas un exemple à reprendre.
+`MDDLOG_BUILD_WITNESS=ON` le construit et l'installe dans `bin` (par défaut quand les exemples et
+les adaptateurs fichiers sont activés) ; un consommateur le demande par
+`find_package(mddlog CONFIG REQUIRED COMPONENTS witness)`, cible `mddlog::witness`. Il n'ajoute
+aucune dépendance à `mddlog::core`. Sa ligne de commande (`init`, `serve`, `--help`, codes de
+sortie) a le niveau `extension` de l'inventaire. La bibliothèque cliente reste utilisable sans lui.
+
+## Inscrire les flux avant le service
+
+Le contrat ne change pas : chaque flux est inscrit explicitement au démarrage du service, avec
+les droits par flux, sans préfixe ni joker. Une application dont l'identité de flux change à
+chaque démarrage (`pump/boot-N`, `ledger/boot-N`) procède ainsi :
+
+1. l'hôte conserve son compteur de démarrage et le rend durable avant d'admettre un événement ;
+2. l'administrateur inscrit d'avance une fenêtre d'identités, au-delà du compteur courant, pour
+   le producteur et pour le registre ;
+3. avant l'épuisement de la fenêtre, il arrête le service, retire la socket orpheline et relance
+   `serve` avec la liste élargie ; l'état persistant et les retraits sont conservés ;
+4. une identité non inscrite est refusée : l'hôte garde ses événements non ancrés et le signale,
+   il ne réutilise pas une identité passée.
+
+Une identité inscrite mais jamais avancée n'occupe pas l'état. Chaque identité avancée ou
+retirée y reste, dans la limite de 4096 flux et de 1 Mio : avec deux flux par démarrage, moins de
+2048 démarrages par fournisseur. Au-delà, il faut un nouveau fournisseur par la migration
+administrée décrite plus haut ; reprendre le même flux d'un démarrage à l'autre évite cette
+limite quand l'application sait le faire.
+
+## `Incomplete` et `RolledBack` après une restauration
+
+| Ce qui a été restauré | Verdict du lecteur | Ce qu'il dit |
+| --- | --- | --- |
+| Le journal seul, à un état antérieur | `Incomplete` | le témoin détient une acceptation au-delà de ce que le journal contient |
+| Le journal et le témoin ensemble, lecteur avec position retenue | `RolledBack` | le témoin est passé sous ce que le lecteur avait déjà vu |
+| Le journal et le témoin ensemble, sans position retenue | aucun retour arrière détecté | rien n'a gardé la trace de l'état plus récent |
+
+L'intégrateur traite les deux verdicts de la même façon : des enregistrements couverts par une
+acceptation antérieure manquent. Il conserve les images telles quelles, ne reprend pas l'écriture
+sur ces flux, repart avec de nouvelles identités et réconcilie à partir d'une copie de
+confiance. `Incomplete` peut aussi venir d'une troncature accidentelle ; le verdict ne désigne
+pas une cause. La position retenue du lecteur est la condition de détection de la dernière ligne.
+
+## État de perte entre deux démarrages
+
+mddlog ne le conserve pas : les compteurs de `AuditService::health()` repartent de zéro.
+L'exemple [`PersistentLossState.cpp`](../examples/PersistentLossState.cpp), exécuté par CTest,
+montre la règle de l'hôte : marquer la session ouverte avant d'admettre, ne la marquer propre
+qu'après un arrêt sans refus, perte signalée, attente ni événement non confirmé, et exiger un
+acquittement dans tous les autres cas, fichier illisible compris.
+
+<!-- snippet: examples/PersistentLossState.cpp#loss-state -->
+```cpp
+enum class PreviousSession { None, Clean, Unfinished };
+
+PreviousSession load(const std::filesystem::path& file) {
+    std::ifstream input(file);
+    if (!input)
+        return PreviousSession::None;
+    std::string state;
+    input >> state;
+    // Anything but a complete "clean", including an unreadable or truncated file, is unfinished.
+    return state == "clean" ? PreviousSession::Clean : PreviousSession::Unfinished;
+}
+
+bool save(const std::filesystem::path& file, std::string_view state) {
+    std::ofstream output(file, std::ios::trunc);
+    output << state << '\n';
+    output.close();
+    return !output.fail();
+}
+
+bool finishedWithoutLoss(const mddlog::adapter::AuditServiceStop& stopped, std::uint64_t refusedByHost) {
+    return stopped.closed && refusedByHost == 0 && stopped.health.delivery.reportedLosses == 0
+        && stopped.health.delivery.pendingInRings == 0 && stopped.health.unconfirmed == 0;
+}
+```
 
 L'administrateur provisionne et rend durables les répertoires du service, du journal et du
 lecteur sous leurs UID, avant l'enrôlement. State du témoin et position du lecteur : mode

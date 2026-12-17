@@ -83,7 +83,7 @@ python3 scripts/run-audit-chain-campaign.py \
   --output build-clang/chain-long --seed 120 --seeds 32 \
   --boots 24 --records 64 --outage 1000 --timeout 120 \
   --deployment-worker build-clang/tests/mddlog_witness_deployment \
-  --witness-service build-clang/examples/mddlog_witness --deployment-repetitions 32 \
+  --witness-service build-clang/mddlog_witness --deployment-repetitions 32 \
   --tools-cli build-clang/mddlog-audit \
   --tool-reference build-clang/tests/mddlog_audit_tool_reference
 ```

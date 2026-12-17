@@ -59,11 +59,6 @@ target_compile_features(mddlog_contextual_inventory PRIVATE cxx_std_23)
 set_target_properties(mddlog_contextual_inventory PROPERTIES FOLDER "Examples")
 
 if(MDDLOG_BUILD_FILE_STORAGE)
-    add_executable(mddlog_witness WitnessService.cpp)
-    target_link_libraries(mddlog_witness PRIVATE mddlog::mddlog)
-    if(MDDLOG_INSTALL_EXAMPLES)
-        install(TARGETS mddlog_witness RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-    endif()
     add_executable(mddlog_file_audit FileAudit.cpp)
     target_link_libraries(mddlog_file_audit PRIVATE mddlog::mddlog)
     set_target_properties(mddlog_file_audit PROPERTIES FOLDER "Examples")
@@ -74,6 +69,11 @@ add_executable(mddlog_audit_application AuditApplication.cpp)
 target_link_libraries(mddlog_audit_application PRIVATE mddlog::mddlog)
 target_compile_features(mddlog_audit_application PRIVATE cxx_std_23)
 set_target_properties(mddlog_audit_application PROPERTIES FOLDER "Examples")
+
+# Host-owned loss state across starts (#177).
+add_executable(mddlog_persistent_loss_state PersistentLossState.cpp)
+target_link_libraries(mddlog_persistent_loss_state PRIVATE mddlog::mddlog)
+set_target_properties(mddlog_persistent_loss_state PROPERTIES FOLDER "Examples")
 
 add_executable(mddlog_bounded_diagnostic BoundedDiagnostic.cpp)
 target_link_libraries(mddlog_bounded_diagnostic PRIVATE mddlog::mddlog)

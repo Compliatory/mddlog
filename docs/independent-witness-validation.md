@@ -19,7 +19,7 @@ cmake --build --preset ninja-clang --parallel 6
 ctest --preset ninja-clang --parallel 6
 python3 scripts/run-witness-deployment.py \
   --worker "$PWD/build-clang/tests/mddlog_witness_deployment" \
-  --service "$PWD/build-clang/examples/mddlog_witness" --require-isolation
+  --service "$PWD/build-clang/mddlog_witness" --require-isolation
 scripts/check-format.sh
 python3 scripts/check-development-file.py
 python3 -m unittest discover -s tests/documentation -p 'Test*.py'
