@@ -51,6 +51,17 @@ void check(bool condition, std::string_view what) {
     return out;
 }
 
+/** @brief The first value written after `key` in expected.txt: each release names its own identities. */
+[[nodiscard]] std::string recorded(const std::filesystem::path& file, std::string_view key) {
+    std::ifstream input(file);
+    for (std::string line; std::getline(input, line);)
+        if (const auto at = line.find(key); at != std::string::npos) {
+            const auto from = at + key.size();
+            return line.substr(from, line.find_first_of(" ]", from) - from);
+        }
+    throw std::runtime_error(std::format("{} is missing from {}", key, file.string()));
+}
+
 /** @brief Replace a little-endian version field and reseal the trailing SHA-256, as a newer writer would. */
 [[nodiscard]] Bytes withVersion(Bytes bytes, std::size_t offset, std::uint8_t version) {
     bytes.at(offset) = version;
@@ -105,8 +116,9 @@ void install(const std::filesystem::path& directory, std::string_view name, cons
 void witnessState(const std::filesystem::path& archive, const std::filesystem::path& work) {
     const auto original  = slurp(archive / "witness.bin");
     const auto directory = work / "witness";
+    const auto identity  = recorded(archive / "expected.txt", "provider=");
     const auto open      = [&] {
-        return FileAnchorAuthority::open({.directory = directory, .providerId = "v04-witness"});
+        return FileAnchorAuthority::open({.directory = directory, .providerId = identity});
     };
     install(directory, "witness.bin", original);
     {
@@ -133,9 +145,10 @@ void checkpoint(const std::filesystem::path& archive, const std::filesystem::pat
     const auto original  = slurp(archive / "retained.bin");
     const auto directory = work / "reader";
     install(directory, "retained.bin", original);
-    FileRetainedPosition store{directory, "v04-witness"};
+    FileRetainedPosition store{directory, recorded(archive / "expected.txt", "provider=")};
     const auto           loaded = store.load();
-    check(loaded && loaded->generation == 2 && state_dump::retained(loaded->position) == section(archive / "expected.txt", "retained"),
+    check(loaded && std::to_string(loaded->generation) == recorded(archive / "expected.txt", "[retained generation=")
+              && state_dump::retained(loaded->position) == section(archive / "expected.txt", "retained"),
           "retained position reading");
     constexpr std::size_t versionOffset = 8;
     install(directory, "retained.bin", withVersion(original, versionOffset, 2));

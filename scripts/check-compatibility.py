@@ -208,7 +208,7 @@ def check_state_archives(root, surface, use_git):
             known = surface['formats'].get(format_name, {})
             if files[name].get('format') != format_name:
                 fail(f'{where}/{name}: expected format {format_name}')
-            elif files[name].get('version') not in known.get('reads', [known.get('version')]) + [known.get('version')]:
+            elif files[name].get('version') not in known.get('reads', [known.get('version')]):
                 fail(f'{where}/{name}: {format_name} version {files[name].get("version")} is no longer read')
         archived[tuple(int(part) for part in RELEASE_TAG.fullmatch(release).groups())] = (release, revision, files)
     if not use_git:
