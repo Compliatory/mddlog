@@ -123,6 +123,8 @@ if(MDDLOG_CONSUMER_PROFILE STREQUAL "full")
     add_consumer_program(consumer_context "${consumer_root}/ContextAdapterConsumer.cpp" mddlog::mddlog)
     add_consumer_program(consumer_migration MigrationExamples.cpp mddlog::mddlog)
     add_consumer_program(consumer_reference ReferenceExamples.cpp mddlog::mddlog mddlog::core)
+    add_consumer_program(consumer_readme ReadmeExamples.cpp mddlog::mddlog mddlog::core)
+    add_consumer_program(consumer_quickstart ReadmeQuickstart.cpp mddlog::mddlog)
     # Host implementations of the extension interfaces and the promised operation types (#173).
     add_consumer_program(consumer_extensions HostExtensions.cpp mddlog::mddlog)
     add_consumer_program(consumer_signatures SignaturePins.cpp mddlog::mddlog)

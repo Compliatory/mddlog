@@ -347,8 +347,10 @@ unset(_mddlog_forbidden_link_names)
 unset(_mddlog_forbidden_name)
 
 # Build options
-option(MDDLOG_BUILD_EXAMPLES "Build MddLog examples" ON)
-option(MDDLOG_BUILD_TESTS "Build MddLog tests" ON)
+# Examples and tests are the business of mddlog's own build: a parent project that adds this tree
+# gets the library only, unless it asks for them (#176).
+option(MDDLOG_BUILD_EXAMPLES "Build MddLog examples" ${PROJECT_IS_TOP_LEVEL})
+option(MDDLOG_BUILD_TESTS "Build MddLog tests" ${PROJECT_IS_TOP_LEVEL})
 option(MDDLOG_BUILD_FUZZERS "Build bounded libFuzzer audit-reader harness (Clang only)" OFF)
 if(MDDLOG_BUILD_FUZZERS)
     if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "Clang" OR NOT MDDLOG_BUILD_TESTS)
@@ -467,6 +469,22 @@ if(MDDLOG_BUILD_TESTS)
         endif()
     endforeach()
     unset(_mddlog_consumer_kinds)
+
+    # The documented paths followed as written, from an empty directory (#176). The source paths
+    # need the tracked-file list of scripts/package-source.py.
+    set(_mddlog_documented_paths installed)
+    if(Python3_Interpreter_FOUND AND GIT_FOUND AND EXISTS "${CMAKE_SOURCE_DIR}/.git")
+        list(APPEND _mddlog_documented_paths subdirectory fetchcontent)
+    endif()
+    foreach(_mddlog_path IN LISTS _mddlog_documented_paths)
+        add_test(NAME documentedPath.${_mddlog_path}
+            COMMAND "${CMAKE_COMMAND}" ${_mddlog_consumer_arguments}
+            -D "PATH_KIND=${_mddlog_path}"
+            -P "${CMAKE_SOURCE_DIR}/cmake/TestDocumentedPath.cmake")
+        set_tests_properties(documentedPath.${_mddlog_path} PROPERTIES LABELS "build;consumer;documented" TIMEOUT 1200)
+    endforeach()
+    set_tests_properties(documentedPath.installed PROPERTIES RESOURCE_LOCK mddlog_install_tree)
+    unset(_mddlog_documented_paths)
 
     # The consumer frozen at the previous release (#173), installed package and sources.
     set(_mddlog_previous_consumer "${CMAKE_SOURCE_DIR}/tests/consumer/previous-release/tests/consumer/package")

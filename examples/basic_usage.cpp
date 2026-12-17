@@ -93,27 +93,12 @@ int main() {  // NOLINT(bugprone-exception-escape): example code; an uncaught ex
         thread.join();
     }
 
-    std::cout << "\n5. Performance test:\n";
-
-    // Performance test
-    const int numMessages = 1000;
-    auto      start       = std::chrono::high_resolution_clock::now();
-
-    for (int i = 0; i < numMessages; ++i) {
-        logger->debug("Performance test message " + std::to_string(i), "perf_test");
-    }
-
-    // Ensure all messages are processed
-    logger->flush();
+    // Ensure all messages are processed before reading the sink statistics.
+    if (logger->flushChecked().status != DiagnosticStatus::Success)
+        return 1;
     logger->clearAuditRing();
 
-    auto end      = std::chrono::high_resolution_clock::now();
-    auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
-
-    std::cout << "Logged " << numMessages << " messages in " << duration.count() << " microseconds\n";
-    std::cout << "Average: " << (duration.count() / numMessages) << " microseconds per message\n";
-
-    std::cout << "\n6. Sink statistics:\n";
+    std::cout << "\n5. Sink statistics:\n";
 
     // Display sink statistics
     const auto& stats = consoleSink->getStatistics();
@@ -124,7 +109,7 @@ int main() {  // NOLINT(bugprone-exception-escape): example code; an uncaught ex
     std::cout << "  Flush count: " << stats.flushCount.load() << "\n";
     std::cout << "  Total write time: " << stats.getTotalWriteTime().count() << " ns\n";
 
-    std::cout << "\n7. Logger configuration:\n";
+    std::cout << "\n6. Logger configuration:\n";
 
     // Display logger configuration
     std::cout << "Logger name: " << logger->getName() << "\n";
@@ -132,9 +117,6 @@ int main() {  // NOLINT(bugprone-exception-escape): example code; an uncaught ex
     std::cout << "Minimum level: " << mddlog::toString(logger->getMinLevel()) << "\n";
     std::cout << "Sink count: " << logger->getSinkCount() << "\n";
     std::cout << "Logger enabled: " << (logger->isEnabled() ? "yes" : "no") << "\n";
-
-    // Final flush and cleanup
-    logger->flush();
 
     std::cout << "\nExample completed successfully!\n";
     return 0;
