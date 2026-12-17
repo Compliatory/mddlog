@@ -1,0 +1,12 @@
+{
+  "release": "v0.4.0",
+  "added": [
+    "tests/consumer/package/HostExtensions.cpp",
+    "tests/consumer/package/HostFileCalls.cpp",
+    "tests/consumer/package/SignaturePins.cpp"
+  ],
+  "adjusted": {
+    "tests/consumer/package/CMakeLists.txt": "Builds the three added programs, written against the v0.4.0 API."
+  },
+  "breaks": []
+}

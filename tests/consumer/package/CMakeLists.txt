@@ -122,9 +122,13 @@ if(MDDLOG_CONSUMER_PROFILE STREQUAL "full")
         MDDLOG_CONSUMER_EXPECTED_VERSION="${MDDLOG_CONSUMER_EXPECTED_VERSION}")
     add_consumer_program(consumer_context "${consumer_root}/ContextAdapterConsumer.cpp" mddlog::mddlog)
     add_consumer_program(consumer_migration MigrationExamples.cpp mddlog::mddlog)
+    # Host implementations of the extension interfaces and the promised operation types (#173).
+    add_consumer_program(consumer_extensions HostExtensions.cpp mddlog::mddlog)
+    add_consumer_program(consumer_signatures SignaturePins.cpp mddlog::mddlog)
 endif()
 if(MDDLOG_CONSUMER_FILE_STORAGE)
     add_consumer_program(consumer_file_storage "${consumer_root}/FileStorageConsumer.cpp" mddlog::mddlog)
+    add_consumer_program(consumer_file_calls HostFileCalls.cpp mddlog::mddlog)
 endif()
 
 # Each program's real path per configuration, so no generator-specific layout is guessed.

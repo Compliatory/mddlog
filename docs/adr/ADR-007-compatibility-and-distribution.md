@@ -63,6 +63,10 @@ injected bindings) stay available; the low-level exports were triaged by #171
 - Deprecation: `[[deprecated("...")]]` plus a changelog entry and a migration note in a minor
   release, at least one minor release before removal in the next major. Removal is recorded in
   `removed[]` with the deprecation and removal versions and its migration guide.
+- Evidence and declaration (#173): the consumer frozen at the previous release is compiled and run
+  against every candidate. A deliberate source break is declared in its
+  [manifest](../../tests/consumer/previous-release/manifest.json) with a reason, the changelog and a
+  migration note; from 1.0 the checker refuses any declared break until the major version changes.
 - **No ABI or BMI promise.** Objects, archives and BMIs are compatible only with the exact
   compiler, standard library and ABI-affecting options they were built with. Consumers rebuild
   BMIs from the installed interface units; a different compiler or version must rebuild mddlog.

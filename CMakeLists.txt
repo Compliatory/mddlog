@@ -421,6 +421,30 @@ if(MDDLOG_BUILD_TESTS)
     if(Python3_Interpreter_FOUND AND GIT_FOUND AND EXISTS "${CMAKE_SOURCE_DIR}/.git")
         list(APPEND _mddlog_consumer_kinds archive)
     endif()
+    set(_mddlog_consumer_arguments
+        -D "BUILD_DIR=${CMAKE_BINARY_DIR}"
+        -D "CXX_COMPILER=${CMAKE_CXX_COMPILER}"
+        -D "AR=${CMAKE_AR}"
+        -D "RANLIB=${CMAKE_RANLIB}"
+        -D "STDLIB_MODULES_JSON=${CMAKE_CXX_STDLIB_MODULES_JSON}"
+        -D "OSX_SYSROOT=${CMAKE_OSX_SYSROOT}"
+        # The consumer must select the same standard library as this build, not the compiler's
+        # default: on Linux libc++ is not Clang's default, so a consumer built without this flag
+        # scans libc++'s std.cppm with libstdc++'s include path and fails on a missing '__config'.
+        -D "CXX_FLAGS=${CMAKE_CXX_FLAGS}"
+        # MSVC's runtime-library selection (/MD vs /MT, Release vs Debug) is driven by the
+        # configuration, so the driver keeps it there and varies it elsewhere.
+        -D "CONFIG=$<CONFIG>"
+        -D "GENERATOR=${CMAKE_GENERATOR}"
+        -D "EXPECTED_VERSION=${PROJECT_VERSION}"
+        -D "SOURCE_DIR=${CMAKE_SOURCE_DIR}"
+        -D "FILE_STORAGE=${MDDLOG_BUILD_FILE_STORAGE}"
+        -D "AUDIT_TOOL=${MDDLOG_BUILD_AUDIT_TOOLS}"
+        -D "WITNESS=${MDDLOG_BUILD_WITNESS}"
+        -D "CACHE_KIND=${MDDLOG_CACHE_KIND}"
+        -D "CACHE_OPTION=${CACHE_OPTION}"
+        -D "CACHE_BINARY=${MDDLOG_CACHE_BINARY}"
+        -D "PYTHON=${Python3_EXECUTABLE}")
     foreach(_mddlog_consumer_kind IN LISTS _mddlog_consumer_kinds)
         set(_mddlog_consumer_test_full InstallTreeConsumer)
         set(_mddlog_consumer_test_core InstallTreeCoreConsumer)
@@ -431,30 +455,8 @@ if(MDDLOG_BUILD_TESTS)
         # multi-config generator (Ninja Multi-Config) needs for install, build and run paths.
         add_test(NAME ${_mddlog_consumer_test}
             COMMAND "${CMAKE_COMMAND}"
-            -D "BUILD_DIR=${CMAKE_BINARY_DIR}"
-            -D "CXX_COMPILER=${CMAKE_CXX_COMPILER}"
-            -D "AR=${CMAKE_AR}"
-            -D "RANLIB=${CMAKE_RANLIB}"
-            -D "STDLIB_MODULES_JSON=${CMAKE_CXX_STDLIB_MODULES_JSON}"
-            -D "OSX_SYSROOT=${CMAKE_OSX_SYSROOT}"
-            # The consumer must select the same standard library as this build, not the compiler's
-            # default: on Linux libc++ is not Clang's default, so a consumer built without this flag
-            # scans libc++'s std.cppm with libstdc++'s include path and fails on a missing '__config'.
-            -D "CXX_FLAGS=${CMAKE_CXX_FLAGS}"
-            # MSVC's runtime-library selection (/MD vs /MT, Release vs Debug) is driven by the
-            # configuration, so the driver keeps it there and varies it elsewhere.
-            -D "CONFIG=$<CONFIG>"
-            -D "GENERATOR=${CMAKE_GENERATOR}"
-            -D "EXPECTED_VERSION=${PROJECT_VERSION}"
-            -D "SOURCE_DIR=${CMAKE_SOURCE_DIR}"
+            ${_mddlog_consumer_arguments}
             -D "CONSUMER_KIND=${_mddlog_consumer_kind}"
-            -D "FILE_STORAGE=${MDDLOG_BUILD_FILE_STORAGE}"
-            -D "AUDIT_TOOL=${MDDLOG_BUILD_AUDIT_TOOLS}"
-            -D "WITNESS=${MDDLOG_BUILD_WITNESS}"
-            -D "CACHE_KIND=${MDDLOG_CACHE_KIND}"
-            -D "CACHE_OPTION=${CACHE_OPTION}"
-            -D "CACHE_BINARY=${MDDLOG_CACHE_BINARY}"
-            -D "PYTHON=${Python3_EXECUTABLE}"
             -P "${CMAKE_SOURCE_DIR}/cmake/TestInstallConsumer.cmake"
         )
         # Each consumer compiles mddlog's modules (BMIs, or the whole library from source): give
@@ -465,6 +467,40 @@ if(MDDLOG_BUILD_TESTS)
         endif()
     endforeach()
     unset(_mddlog_consumer_kinds)
+
+    # The consumer frozen at the previous release (#173), installed package and sources.
+    set(_mddlog_previous_consumer "${CMAKE_SOURCE_DIR}/tests/consumer/previous-release/tests/consumer/package")
+    foreach(_mddlog_previous IN ITEMS Install Source)
+        set(_mddlog_previous_name PreviousRelease${_mddlog_previous}Consumer)
+        set(_mddlog_previous_kind source)
+        if(_mddlog_previous STREQUAL "Install")
+            set(_mddlog_previous_kind full)
+        endif()
+        add_test(NAME ${_mddlog_previous_name}
+            COMMAND "${CMAKE_COMMAND}" ${_mddlog_consumer_arguments}
+            -D "CONSUMER_KIND=${_mddlog_previous_kind}"
+            -D "CONSUMER_PROJECT_DIR=${_mddlog_previous_consumer}"
+            -D "TEST_NAME=${_mddlog_previous_name}"
+            -P "${CMAKE_SOURCE_DIR}/cmake/TestInstallConsumer.cmake")
+        set_tests_properties(${_mddlog_previous_name} PROPERTIES LABELS "build;consumer;compatibility" TIMEOUT 1200)
+        if(_mddlog_previous STREQUAL "Install")
+            set_tests_properties(${_mddlog_previous_name} PROPERTIES RESOURCE_LOCK mddlog_install_tree)
+        endif()
+    endforeach()
+    add_test(NAME compatibility.previousRelease.negativeControls
+        COMMAND "${CMAKE_COMMAND}" ${_mddlog_consumer_arguments}
+        -D "WORK_DIR=${CMAKE_BINARY_DIR}/_test_previous_release_controls"
+        -D "CMAKE_AR=${CMAKE_AR}"
+        -D "CMAKE_RANLIB=${CMAKE_RANLIB}"
+        -D "CMAKE_CXX_STDLIB_MODULES_JSON=${CMAKE_CXX_STDLIB_MODULES_JSON}"
+        -D "CMAKE_OSX_SYSROOT=${CMAKE_OSX_SYSROOT}"
+        -D "CMAKE_CXX_FLAGS=${CMAKE_CXX_FLAGS}"
+        -D "CMAKE_BUILD_TYPE=$<CONFIG>"
+        -P "${CMAKE_SOURCE_DIR}/tests/cmake/PreviousReleaseNegativeControls.cmake")
+    set_tests_properties(compatibility.previousRelease.negativeControls PROPERTIES
+        LABELS "build;consumer;compatibility" TIMEOUT 1200)
+    unset(_mddlog_consumer_arguments)
+    unset(_mddlog_previous_consumer)
 
     # Configure-time refusals of the installed package. OTHER_CXX_COMPILER is optional: set
     # MDDLOG_TEST_OTHER_CXX_COMPILER to a second compiler to also check the toolchain refusal.

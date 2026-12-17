@@ -13,6 +13,7 @@
 # Run via: cmake -D BUILD_DIR=... -D CXX_COMPILER=... -D GENERATOR=...
 #              -D EXPECTED_VERSION=... -D SOURCE_DIR=... -D CONSUMER_KIND=full|core|source|archive
 #              [-D CONFIG=<configuration under test>] [-D FILE_STORAGE=ON|OFF] [-D AUDIT_TOOL=ON|OFF] [-D WITNESS=ON|OFF]
+#              [-D CONSUMER_PROJECT_DIR=<frozen consumer> -D TEST_NAME=<name>]
 #              [-D PYTHON=<interpreter, for archive>] [-D CACHE_KIND=... -D CACHE_OPTION=... -D CACHE_BINARY=...]
 #              -P TestInstallConsumer.cmake
 # (see the consumer add_test() calls in the top-level CMakeLists.txt)
@@ -34,6 +35,9 @@ foreach(optional_flag FILE_STORAGE AUDIT_TOOL WITNESS)
     endif()
 endforeach()
 
+if(NOT DEFINED CONSUMER_PROJECT_DIR)
+    set(CONSUMER_PROJECT_DIR "${SOURCE_DIR}/tests/consumer/package")
+endif()
 set(work_dir "${BUILD_DIR}/_test_consumer_${CONSUMER_KIND}")
 set(install_prefix "${work_dir}/prefix")
 set(consumer_build "${work_dir}/build")
@@ -42,6 +46,13 @@ set(test_names_core InstallTreeCoreConsumer)
 set(test_names_source SourceSubdirectoryConsumer)
 set(test_names_archive SourceArchiveConsumer)
 set(test_name "${test_names_${CONSUMER_KIND}}")
+# A second consumer project keeps its own scratch directory and name.
+if(DEFINED TEST_NAME)
+    set(test_name "${TEST_NAME}")
+    set(work_dir "${BUILD_DIR}/_test_consumer_${TEST_NAME}")
+    set(install_prefix "${work_dir}/prefix")
+    set(consumer_build "${work_dir}/build")
+endif()
 
 # Empty for a single-config build without CMAKE_BUILD_TYPE. With a multi-config generator it is
 # the configuration CTest runs (-C), used to install, build and locate that configuration only.
@@ -163,7 +174,7 @@ if(profile STREQUAL "full")
 endif()
 
 message(STATUS "${test_name}: configuring the consumer (${profile}, configuration '${consumer_config}')")
-run_step("consumer configure" "${CMAKE_COMMAND}" -S "${SOURCE_DIR}/tests/consumer/package"
+run_step("consumer configure" "${CMAKE_COMMAND}" -S "${CONSUMER_PROJECT_DIR}"
     -B "${consumer_build}" -G "${GENERATOR}" "-DCMAKE_CXX_COMPILER=${CXX_COMPILER}"
     ${consumer_toolchain_arguments} ${mode_arguments} ${consumer_profile_arguments})
 
