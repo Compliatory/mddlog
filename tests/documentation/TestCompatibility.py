@@ -73,6 +73,13 @@ class CompatibilityTest(unittest.TestCase):
         self.surface(lambda data: data['modules']['mddlog.adapter.filestoragemedium'].update(component='full'))
         self.assertRefused('component is full, CMake says file_storage')
 
+    def test_deprecated_tier_matches_the_umbrella_attributes(self):
+        self.surface(lambda data: data['umbrella']['names']['crc32c'].update(tier='stable-candidate'))
+        self.assertRefused('crc32c: [[deprecated]] in the umbrella but not in the deprecated tier')
+        self.surface(lambda data: data['umbrella']['names']['crc32c'].update(tier='deprecated'))
+        self.surface(lambda data: data['umbrella']['names']['AuditChain'].update(tier='deprecated'))
+        self.assertRefused('AuditChain: deprecated tier without [[deprecated]] in the umbrella')
+
     def test_umbrella_change_is_refused(self):
         self.edit('include/mddlog/mddlog.cppm', 'using adapter::AuditChain;\n', '')
         self.assertRefused('umbrella name AuditChain: inventoried but not exported')

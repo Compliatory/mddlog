@@ -5,6 +5,7 @@
 import std;
 import speclab;
 import mddlog;
+import mddlog.sinks.console;
 
 #include "../framework/RecordingSink.hpp"
 
@@ -12,12 +13,12 @@ namespace {
 
 using mddlog::ConsoleSink;
 using mddlog::fromString;
-using mddlog::getColorCode;
-using mddlog::getResetColorCode;
 using mddlog::isComplianceLevel;
 using mddlog::LogLevel;
 using mddlog::LogRecord;
 using mddlog::SimpleLogger;
+using mddlog::sinks::getColorCode;
+using mddlog::sinks::getResetColorCode;
 using mddlog::spec::RecordingSink;
 using mddlog::toString;
 

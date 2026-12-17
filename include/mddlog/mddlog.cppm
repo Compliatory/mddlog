@@ -67,7 +67,6 @@ using adapter::AuditSinkAdapter;
 using adapter::BoundaryKind;
 using adapter::boundaryName;
 using adapter::BoundaryNote;
-using adapter::buildLedgerEvent;
 using adapter::canonicalContractVersion;
 using adapter::CanonicalRecord;
 using adapter::ChainedRecord;
@@ -77,28 +76,19 @@ using adapter::ChainStateRecovery;
 using adapter::checkMediumAtStart;
 using adapter::CitedPosition;
 using adapter::Continuity;
-using adapter::crc32c;
 using adapter::DiagnosticBinding;
-using adapter::digestFromHex;
-using adapter::encodeCanonical;
-using adapter::encodeRecordFrame;
-using adapter::encodeSegmentOpening;
 using adapter::InMemoryAnchorProvider;
 using adapter::InMemoryStorageMedium;
 using adapter::IntegrityFault;
 using adapter::IntegrityFaultKind;
-using adapter::isLedgerHeadAction;
 using adapter::LatestAnswer;
-using adapter::ledgerActionName;
 using adapter::LedgerCheck;
 using adapter::LedgerChecker;
 using adapter::LedgerConfig;
 using adapter::LedgerEntry;
 using adapter::LedgerFault;
 using adapter::LedgerImage;
-using adapter::ledgerKindOf;
 using adapter::LedgerRecordKind;
-using adapter::LedgerRecordView;
 using adapter::ledgerReserveSegments;
 using adapter::LogAnalysis;
 using adapter::LogImage;
@@ -129,14 +119,11 @@ using adapter::RetireAnswer;
 using adapter::Retirement;
 using adapter::RetireRefusal;
 using adapter::RingSinkAdapter;
-using adapter::ScannedRecord;
-using adapter::scanSegment;
 using adapter::SegmentHeader;
 using adapter::SegmentImage;
 using adapter::SegmentInfo;
 using adapter::SegmentOpening;
 using adapter::SegmentRef;
-using adapter::SegmentScan;
 using adapter::SegmentStatus;
 using adapter::Sha256Digest;
 using adapter::StorageConfig;
@@ -213,12 +200,78 @@ using sinks::AuditSink;
 using sinks::AuditSinkPtr;
 using sinks::ConsoleSink;
 using sinks::createConsoleSink;
-using sinks::getColorCode;
-using sinks::getResetColorCode;
 using sinks::Sink;
 using sinks::SinkPtr;
 using sinks::WeakSinkPtr;
 // NOLINTEND(misc-unused-using-decls)
+
+// Deprecated exports (#171): removed from `import mddlog;` in 1.0, see docs/migration/v0.2-to-1.0.md.
+// The wrappers are templates so that an unqualified call still selects the original function, when
+// argument-dependent lookup or `using namespace mddlog::adapter` finds both, instead of being
+// ambiguous.
+using LedgerRecordView [[deprecated("internal helper of mddlog; removed from import mddlog in 1.0")]]    = adapter::LedgerRecordView;
+using ScannedRecord [[deprecated("format codec internal to mddlog; removed from import mddlog in 1.0")]] = adapter::ScannedRecord;
+using SegmentScan [[deprecated("format codec internal to mddlog; removed from import mddlog in 1.0")]]   = adapter::SegmentScan;
+
+template <typename = void>
+[[nodiscard]] [[deprecated("internal helper of mddlog; removed from import mddlog in 1.0")]] inline auto
+buildLedgerEvent(const adapter::LedgerEntry& entry, std::string_view ledgerStreamId, std::uint64_t sequence, core::RawTime time) {
+    return adapter::buildLedgerEvent(entry, ledgerStreamId, sequence, time);
+}
+template <typename = void>
+[[nodiscard]] [[deprecated("format codec internal to mddlog; removed from import mddlog in 1.0")]] constexpr std::uint32_t
+crc32c(std::span<const std::uint8_t> data, std::uint32_t crc = 0) noexcept {
+    return adapter::crc32c(data, crc);
+}
+template <typename = void>
+[[nodiscard]] [[deprecated("internal helper of mddlog; removed from import mddlog in 1.0")]] constexpr std::optional<adapter::Sha256Digest>
+digestFromHex(std::string_view text) noexcept {
+    return adapter::digestFromHex(text);
+}
+template <typename = void>
+[[nodiscard]] [[deprecated("format codec internal to mddlog; removed from import mddlog in 1.0")]] constexpr std::optional<adapter::CanonicalRecord>
+encodeCanonical(const core::AuditEvent& event) noexcept {
+    return adapter::encodeCanonical(event);
+}
+template <typename = void>
+[[nodiscard]] [[deprecated("format codec internal to mddlog; removed from import mddlog in 1.0")]] inline std::vector<std::uint8_t>
+encodeRecordFrame(std::span<const std::uint8_t> canonical, const adapter::Sha256Digest& digest) {
+    return adapter::encodeRecordFrame(canonical, digest);
+}
+template <typename = void>
+[[nodiscard]] [[deprecated("format codec internal to mddlog; removed from import mddlog in 1.0")]] inline std::vector<std::uint8_t>
+encodeSegmentOpening(std::string_view streamId, std::uint32_t segmentIndex, std::uint64_t firstSequence) {
+    return adapter::encodeSegmentOpening(streamId, segmentIndex, firstSequence);
+}
+template <typename = void>
+[[nodiscard]] [[deprecated("console colour helper; removed from import mddlog in 1.0")]] constexpr std::string_view
+getColorCode(core::LogLevel level) noexcept {
+    return sinks::getColorCode(level);
+}
+template <typename = void>
+[[nodiscard]] [[deprecated("console colour helper; removed from import mddlog in 1.0")]] constexpr std::string_view getResetColorCode() noexcept {
+    return sinks::getResetColorCode();
+}
+template <typename = void>
+[[nodiscard]] [[deprecated("internal helper of mddlog; removed from import mddlog in 1.0")]] constexpr bool
+isLedgerHeadAction(std::string_view action) noexcept {
+    return adapter::isLedgerHeadAction(action);
+}
+template <typename = void>
+[[nodiscard]] [[deprecated("internal helper of mddlog; removed from import mddlog in 1.0")]] constexpr std::string_view
+ledgerActionName(adapter::LedgerRecordKind kind) noexcept {
+    return adapter::ledgerActionName(kind);
+}
+template <typename = void>
+[[nodiscard]] [[deprecated("internal helper of mddlog; removed from import mddlog in 1.0")]] constexpr std::optional<adapter::LedgerRecordKind>
+ledgerKindOf(std::string_view action) noexcept {
+    return adapter::ledgerKindOf(action);
+}
+template <typename = void>
+[[nodiscard]] [[deprecated("format codec internal to mddlog; removed from import mddlog in 1.0")]] inline auto
+scanSegment(std::span<const std::uint8_t> bytes, std::size_t maxRecords = std::numeric_limits<std::size_t>::max()) {
+    return adapter::scanSegment(bytes, maxRecords);
+}
 
 /**
  * @brief Get the library version

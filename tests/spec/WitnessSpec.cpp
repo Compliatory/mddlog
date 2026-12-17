@@ -86,6 +86,7 @@ struct RunningService {
         return {.socketPath = socketPath, .providerId = "witness", .serverUid = ::geteuid(), .timeout = 1s};
     }
     [[nodiscard]] std::unique_ptr<UnixWitnessService> make(AnchorProvider& authority) const {
+        // The deadline covers the durable write: 100 ms lost acknowledgements on loaded runners.
         auto made = UnixWitnessService::create(
             {
                 .socketPath  = socketPath,
@@ -93,7 +94,7 @@ struct RunningService {
                 .readers     = {::geteuid()},
                 .permissions = {{.uid = ::geteuid(), .streamId = "allowed", .advance = true},
                                 {.uid = ::geteuid(), .streamId = "retirable", .advance = true, .retire = true}},
-                .timeout     = 100ms
+                .timeout     = 500ms
         },
             authority);
         require(made.has_value());

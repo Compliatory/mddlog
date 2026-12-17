@@ -7,7 +7,7 @@
     "extension": "Supported building blocks and interfaces an integrator implements or composes; same promise once frozen, and adding a pure virtual member needs a major version.",
     "format-codec": "C++ codecs of versioned byte formats. The formats are governed by their own versions; the C++ API may change in a minor release with a changelog entry.",
     "implementation-module": "Module import name not promised; its exported symbols are supported only through the umbrella names listed below.",
-    "reduction-candidate": "Exported low-level helper kept for compatibility; to be reviewed for removal from the umbrella, with deprecation, before the freeze.",
+    "deprecated": "Exported with [[deprecated]] by the umbrella, without any 1.0 promise; removed from it in 1.0.0 with a removed[] record.",
     "test-double": "In-memory reference implementation for tests and evaluation, never a deployment backend.",
     "link-only": "Installed only because an exported target links it; not for direct use."
   },
@@ -607,7 +607,7 @@
         "since": "0.2.0"
       },
       "buildLedgerEvent": {
-        "tier": "reduction-candidate",
+        "tier": "deprecated",
         "since": "0.2.0"
       },
       "canonicalContractVersion": {
@@ -651,7 +651,7 @@
         "since": "0.2.0"
       },
       "crc32c": {
-        "tier": "reduction-candidate",
+        "tier": "deprecated",
         "since": "0.2.0"
       },
       "createConsoleSink": {
@@ -691,19 +691,19 @@
         "since": "0.4.0"
       },
       "digestFromHex": {
-        "tier": "reduction-candidate",
+        "tier": "deprecated",
         "since": "0.2.0"
       },
       "encodeCanonical": {
-        "tier": "reduction-candidate",
+        "tier": "deprecated",
         "since": "0.2.0"
       },
       "encodeRecordFrame": {
-        "tier": "reduction-candidate",
+        "tier": "deprecated",
         "since": "0.2.0"
       },
       "encodeSegmentOpening": {
-        "tier": "reduction-candidate",
+        "tier": "deprecated",
         "since": "0.2.0"
       },
       "fromString": {
@@ -711,11 +711,11 @@
         "since": "0.1.0"
       },
       "getColorCode": {
-        "tier": "reduction-candidate",
+        "tier": "deprecated",
         "since": "0.1.0"
       },
       "getResetColorCode": {
-        "tier": "reduction-candidate",
+        "tier": "deprecated",
         "since": "0.1.0"
       },
       "getVersion": {
@@ -751,7 +751,7 @@
         "since": "0.1.0"
       },
       "isLedgerHeadAction": {
-        "tier": "reduction-candidate",
+        "tier": "deprecated",
         "since": "0.2.0"
       },
       "isMedicalComplianceEnabled": {
@@ -767,7 +767,7 @@
         "since": "0.2.0"
       },
       "ledgerActionName": {
-        "tier": "reduction-candidate",
+        "tier": "deprecated",
         "since": "0.2.0"
       },
       "LedgerCheck": {
@@ -795,7 +795,7 @@
         "since": "0.2.0"
       },
       "ledgerKindOf": {
-        "tier": "reduction-candidate",
+        "tier": "deprecated",
         "since": "0.2.0"
       },
       "LedgerRecordKind": {
@@ -803,11 +803,11 @@
         "since": "0.2.0"
       },
       "LedgerRecordView": {
-        "tier": "reduction-candidate",
+        "tier": "deprecated",
         "since": "0.2.0"
       },
       "ledgerReserveSegments": {
-        "tier": "reduction-candidate",
+        "tier": "extension",
         "since": "0.2.0"
       },
       "LogAnalysis": {
@@ -959,11 +959,11 @@
         "since": "0.1.0"
       },
       "ScannedRecord": {
-        "tier": "reduction-candidate",
+        "tier": "deprecated",
         "since": "0.2.0"
       },
       "scanSegment": {
-        "tier": "reduction-candidate",
+        "tier": "deprecated",
         "since": "0.2.0"
       },
       "SegmentHeader": {
@@ -979,7 +979,7 @@
         "since": "0.2.0"
       },
       "SegmentOpening": {
-        "tier": "reduction-candidate",
+        "tier": "extension",
         "since": "0.2.0"
       },
       "SegmentRef": {
@@ -987,7 +987,7 @@
         "since": "0.2.0"
       },
       "SegmentScan": {
-        "tier": "reduction-candidate",
+        "tier": "deprecated",
         "since": "0.2.0"
       },
       "SegmentStatus": {
@@ -1099,7 +1099,7 @@
         "since": "0.1.0"
       },
       "TrailingRegion": {
-        "tier": "reduction-candidate",
+        "tier": "stable-candidate",
         "since": "0.2.0"
       },
       "TrimRecord": {

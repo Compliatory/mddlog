@@ -18,7 +18,7 @@ import subprocess
 import sys
 
 TIERS = {'stable-candidate', 'extension', 'format-codec', 'implementation-module',
-         'reduction-candidate', 'test-double', 'link-only'}
+         'deprecated', 'test-double', 'link-only'}
 COMPONENTS = {'core', 'full', 'file_storage', 'audit_tool'}
 VERSION = re.compile(r'\d+\.\d+\.\d+')
 RELEASE_TAG = re.compile(r'v(\d+)\.(\d+)\.(\d+)')
@@ -41,11 +41,19 @@ def module_name(source):
     return match.group(1) if match else None
 
 
+def deprecated_names(source):
+    """Names the umbrella exports as deprecated aliases or wrappers."""
+    names = set(re.findall(r'^using ([A-Za-z0-9_]+) \[\[deprecated\(', source, re.MULTILINE))
+    # clang-format may break between the attribute and the name; `;` keeps aliases out of this pattern.
+    names |= set(re.findall(r'\[\[deprecated\("[^"\n]*"\)\]\]\s+[^(;=]*?\b([A-Za-z0-9_]+)\(', source))
+    return names
+
+
 def umbrella_names(source):
     """Names the umbrella exports: using-declarations and the functions it defines."""
     names = set(re.findall(r'^using [a-z]+::([A-Za-z0-9_]+);', source, re.MULTILINE))
     names |= set(re.findall(r'^constexpr [^\n(]*?\b([A-Za-z0-9_]+)\(\)', source, re.MULTILINE))
-    return names
+    return names | deprecated_names(source)
 
 
 def cmake_block(text, opening, closing=')'):
@@ -136,7 +144,7 @@ def check(root, use_git=False):
         for field in ('file', 'target', 'component'):
             if entry[field] != actual[name][field]:
                 fail(f'module {name}: {field} is {entry[field]}, CMake says {actual[name][field]}')
-        if entry['tier'] not in TIERS - {'reduction-candidate', 'test-double', 'link-only'}:
+        if entry['tier'] not in TIERS - {'deprecated', 'test-double', 'link-only'}:
             fail(f'module {name}: unsupported tier {entry["tier"]}')
         if entry['component'] == 'core' and entry['tier'] != 'stable-candidate':
             fail(f'module {name}: a governed core module is imported directly and must be stable-candidate')
@@ -158,10 +166,16 @@ def check(root, use_git=False):
         if not isinstance(entry, dict) or set(entry) != {'tier', 'since'}:
             fail(f'umbrella name {name}: expected tier and since')
             continue
-        if entry['tier'] not in {'stable-candidate', 'extension', 'reduction-candidate', 'test-double'}:
+        if entry['tier'] not in {'stable-candidate', 'extension', 'deprecated', 'test-double'}:
             fail(f'umbrella name {name}: unsupported tier {entry["tier"]}')
         if entry['since'] != 'unreleased' and not VERSION.fullmatch(str(entry['since'])):
             fail(f'umbrella name {name}: invalid since {entry["since"]}')
+    marked = deprecated_names(umbrella_file.read_text(encoding='utf-8')) if exported else set()
+    listed = {name for name, entry in names.items() if isinstance(entry, dict) and entry.get('tier') == 'deprecated'}
+    for name in sorted(marked - listed):
+        fail(f'umbrella name {name}: [[deprecated]] in the umbrella but not in the deprecated tier')
+    for name in sorted(listed - marked):
+        fail(f'umbrella name {name}: deprecated tier without [[deprecated]] in the umbrella')
     removed = surface['removed']
     if not isinstance(removed, list):
         fail('removed: expected a list')
