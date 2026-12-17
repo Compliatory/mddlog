@@ -71,6 +71,9 @@ void check(bool condition, std::string_view what) {
     return bytes;
 }
 
+/** @brief A version no writer has reached: formats advance by one, so archives of later releases stay below it. */
+constexpr std::uint8_t unknownVersion = 255;
+
 /** @brief Truncations and a single altered byte, none resealed. */
 [[nodiscard]] std::vector<Bytes> damaged(const Bytes& original) {
     auto shortened = original;
@@ -94,7 +97,7 @@ void evidencePackage(const std::filesystem::path& archive) {
         return false;
     };
     constexpr std::size_t versionOffset = 8;
-    check(refused(withVersion(original, versionOffset, 3), "unsupported evidence version"), "unknown evidence version refused");
+    check(refused(withVersion(original, versionOffset, unknownVersion), "unsupported evidence version"), "unknown evidence version refused");
     for (const auto& bytes : damaged(original))
         check(refused(bytes, ""), "damaged evidence package refused");
 }
@@ -132,7 +135,7 @@ void witnessState(const std::filesystem::path& archive, const std::filesystem::p
     // The version follows the length-prefixed "mddlog-witness" tag.
     constexpr std::size_t versionOffset = 22;
     auto                  bad           = damaged(original);
-    bad.push_back(withVersion(original, versionOffset, 3));
+    bad.push_back(withVersion(original, versionOffset, unknownVersion));
     for (const auto& bytes : bad) {
         install(directory, "witness.bin", bytes);
         const auto authority = open();
@@ -151,7 +154,7 @@ void checkpoint(const std::filesystem::path& archive, const std::filesystem::pat
               && state_dump::retained(loaded->position) == section(archive / "expected.txt", "retained"),
           "retained position reading");
     constexpr std::size_t versionOffset = 8;
-    install(directory, "retained.bin", withVersion(original, versionOffset, 2));
+    install(directory, "retained.bin", withVersion(original, versionOffset, unknownVersion));
     const auto unknown = store.load();
     check(!unknown && unknown.error().issue == RetainedFileIssue::UnsupportedVersion, "unknown checkpoint version refused");
     for (const auto& bytes : damaged(original)) {

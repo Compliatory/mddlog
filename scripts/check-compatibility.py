@@ -214,6 +214,15 @@ def check_state_archives(root, surface, use_git):
     if not use_git:
         return errors
     try:
+        # A manifest rewritten with its files would agree with itself: history is the baseline.
+        for path in sorted(base.glob('v*/*')):
+            name = path.relative_to(root).as_posix()
+            added = git_lines(root, 'log', '--no-renames', '--diff-filter=A', '--format=%H', '--', name).split()
+            if not added:
+                continue  # not committed yet
+            first = subprocess.run(['git', '-C', str(root), 'show', f'{added[-1]}:{name}'], capture_output=True)
+            if first.returncode or first.stdout != path.read_bytes():
+                fail(f'{name}: differs from the bytes first committed; an original archive is never replaced')
         for version, tag in released_tags(root):
             if version < FIRST_STATE_RELEASE:
                 continue

@@ -1,6 +1,7 @@
 """Inventory, format, history and snippet controls of scripts/check-compatibility.py (#121)."""
 import importlib.util
 from pathlib import Path
+import hashlib
 import json
 import re
 import shutil
@@ -254,6 +255,21 @@ class CompatibilityTest(unittest.TestCase):
         git(self.root, 'commit', '-q', '-m', 'fixture')
         git(self.root, 'tag', 'v0.5.0')
         self.assertTrue(any('release v0.5.0: no durable state archive' in error
+                            for error in COMPATIBILITY.check_state_archives(self.root, surface, True)))
+
+    @unittest.skipUnless(shutil.which('git'), 'git is required')
+    def test_rewritten_archive_is_refused_even_with_its_manifest(self):
+        surface = json.loads((self.root / 'docs/api/public-surface.json').read_text(encoding='utf-8'))
+        git(self.root, 'init', '-q')
+        git(self.root, 'add', '-A')
+        git(self.root, 'commit', '-q', '-m', 'fixture')
+        archive = self.root / 'tests/archives/state/v0.4.0'
+        original = hashlib.sha256((archive / 'retained.bin').read_bytes()).hexdigest()
+        (archive / 'retained.bin').write_bytes(b'replaced')
+        manifest = archive / 'manifest.json'
+        manifest.write_text(manifest.read_text(encoding='utf-8').replace(
+            original, hashlib.sha256(b'replaced').hexdigest()), encoding='utf-8')
+        self.assertTrue(any('never replaced' in error
                             for error in COMPATIBILITY.check_state_archives(self.root, surface, True)))
 
     def test_snippet_regions_require_matching_markers(self):
