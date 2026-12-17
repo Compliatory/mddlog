@@ -29,8 +29,6 @@ Une anomalie est suivie dans une issue GitHub selon les
 versions touchées, effets, contrôle concerné, correction ou report justifié, vérification et
 décision du mainteneur. Les défauts de sécurité suivent d'abord [SECURITY.md](../SECURITY.md).
 
-Les notes de chaque release listent les anomalies ouvertes connues à sa publication. Les suivis
-ouverts au moment de cette rédaction incluent
-[#147](https://github.com/Compliatory/mddlog/issues/147) (signalement TSan avec libc++ 21).
-L'intégrateur évalue leur effet sur son dispositif ; une absence dans la liste ne prouve pas
-l'absence de défaut.
+Les notes de chaque release reprennent les [anomalies et limites connues](known-anomalies.md) à sa
+publication. L'intégrateur évalue leur effet sur son dispositif ; une absence dans la liste ne
+prouve pas l'absence de défaut.

@@ -363,3 +363,9 @@ add_executable(mddlog_readme_quickstart consumer/package/ReadmeQuickstart.cpp)
 target_link_libraries(mddlog_readme_quickstart PRIVATE mddlog::mddlog)
 add_test(NAME SourceTreeReadmeQuickstart COMMAND mddlog_readme_quickstart)
 set_tests_properties(SourceTreeReadmeQuickstart PROPERTIES LABELS "build;api")
+
+# The installed package's version rule, before and after 1.0 (#178).
+add_test(NAME package.versionCompatibility COMMAND "${CMAKE_COMMAND}"
+    -D "SOURCE_DIR=${PROJECT_SOURCE_DIR}" -D "WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/package-version"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/PackageVersionTest.cmake")
+set_tests_properties(package.versionCompatibility PROPERTIES LABELS "build;api")

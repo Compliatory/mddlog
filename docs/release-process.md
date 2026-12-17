@@ -104,6 +104,9 @@ $ python3 -B scripts/check-compatibility.py --git    # inventory vs. CMake, sour
 limits** section is not optional: a release note that omits the anomalies known at release describes
 a different release. If a limit was discovered after the entry was drafted, it goes in now.
 
+Publish [`known-anomalies.md`](known-anomalies.md) with the release: bring it up to date with the open
+issues and copy it, or link the tagged revision, in the release notes (#178).
+
 ### 5. Check the README against what shipped
 
 Features the release delivers lose their `(planned)` marker; features it does not deliver keep it.

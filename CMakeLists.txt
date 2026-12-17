@@ -586,20 +586,10 @@ install(EXPORT mddlogTargets
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/mddlog
 )
 
-# Create config file. Before 1.0 a minor version may break source compatibility, so a request for
-# 0.Y accepts only 0.Y.*; from 1.0 the major version carries that promise (ADR-007).
+# Create config file; the compatibility rule lives in cmake/PackageVersion.cmake (ADR-007).
 include(CMakePackageConfigHelpers)
-if(PROJECT_VERSION_MAJOR EQUAL 0)
-    set(_mddlog_version_compatibility SameMinorVersion)
-else()
-    set(_mddlog_version_compatibility SameMajorVersion)
-endif()
-write_basic_package_version_file(
-    "${CMAKE_CURRENT_BINARY_DIR}/mddlogConfigVersion.cmake"
-    VERSION ${PROJECT_VERSION}
-    COMPATIBILITY ${_mddlog_version_compatibility}
-)
-unset(_mddlog_version_compatibility)
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/PackageVersion.cmake")
+mddlog_write_package_version("${CMAKE_CURRENT_BINARY_DIR}/mddlogConfigVersion.cmake" "${PROJECT_VERSION}")
 
 configure_package_config_file(
     "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mddlogConfig.cmake.in"

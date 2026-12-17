@@ -21,6 +21,8 @@ is a certification, a validation for medical-device use, or a production-readine
   compiled code (#176).
 - Fixed: a source tree added by a parent project no longer builds mddlog's tests and examples by
   default, which broke the documented `add_subdirectory` configuration (#176).
+- 1.0 freeze preparation: known anomalies published with releases, evidence and pending decisions
+  in `docs/freeze-1.0.md`, and a test of the package version rule before and after 1.0 (#178).
 - CI refuses a compiler or CMake version other than the qualified tuples of
   `docs/qualified-toolchains.json` (#175).
 - Original v0.4.0 witness state, retained position and evidence package, read in CI with their
