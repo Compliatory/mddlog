@@ -19,7 +19,7 @@ jour d’image ou de paquet est qualifiée par une modification revue, jamais ab
 | Linux x86_64 | Clang 20.1.8 amont / libstdc++ de GCC 16.1.0 | 4.3.1 | Release, avertissements en erreurs, exemples et suite complète | installés complet et cœur, sous-répertoire, archive |
 | Linux x86_64 — **profil de référence** | Clang 21.1.8 amont / libc++ (apt.llvm.org, image `ubuntu-24.04`) | 4.3.1 | Release avec outil CLI ; Debug ASan/UBSan ; fuzzing ; campagnes | installés complet et cœur, sous-répertoire, archive |
 | macOS 15 arm64 | Clang 21.1.8 amont / libc++ (Homebrew `llvm@21`) | 4.3.1 | Release ; Debug ASan/UBSan | installés complet et cœur, sous-répertoire, archive |
-| Windows x64 | MSVC 19.52.37029 | 4.3.1 | Release | installés complet et cœur, sous-répertoire, archive |
+| Windows x64 | MSVC 19.52.37029 et 19.52.37032 (images en cours de déploiement) | 4.3.1 | Release | installés complet et cœur, sous-répertoire, archive |
 
 ### Admis mais non qualifié
 
