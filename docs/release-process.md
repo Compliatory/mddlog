@@ -28,8 +28,12 @@ button generates.
 - **`release/vX.Y.Z`** exists so that release-only changes — the version, the changelog date — are
   reviewable as a diff of their own.
 - **`master`** carries releases and nothing else. Its tip is the most recent tag. The
-  [`Branch Topology`](../.github/workflows/branch-topology.yml) check accepts only same-repository
-  `release/vX.Y.Z` pull requests targeting it.
+  [`Branch Topology`](../.github/workflows/branch-topology.yml) check fails any other pull request
+  targeting it; only a same-repository `release/vX.Y.Z` passes. The check runs from the pull request's own merge commit (GitHub blocks
+  `pull_request_target` on public repositories by default, #170), so it catches a mistaken target,
+  not a deliberate bypass: a reviewer of a pull request to `master` refuses any change to
+  `.github/`. Guarding against a bypass needs a setting outside the pull request, such as an Actions
+  policy that allows `pull_request_target` for this repository.
 
 `master` was called `main` until #53 renamed it; GitHub redirects the old name, but a clone made
 before the rename must update its local branch (`git branch -m main master` then
@@ -154,15 +158,26 @@ the changelog entry's highlights *and its known-limits section*.
 
 ### 8. Back-merge, so the histories do not drift
 
+`develop` refuses direct pushes, so the back-merge is a pull request from `master` itself:
+
 ```console
-$ git switch develop && git pull --ff-only && git merge --no-ff origin/master && git push
+$ gh pr create --base develop --head master --title "Back-merge master after vX.Y.Z"
+# after review and a green run - --merge, never --squash, and without --delete-branch:
+$ gh pr merge <pr> --merge
+$ git fetch origin
 $ git rev-list --left-right --count origin/master...origin/develop
 0	N
 ```
 
+A squash would copy the release's changes without its history, so `master` would stay ahead. The
+`master` branch is kept: the repository ruleset forbids deleting it, even though merged head
+branches are otherwise deleted automatically.
+
 The left column must be `0`: `master` carries nothing `develop` lacks. The
 [`Branch Topology`](../.github/workflows/branch-topology.yml) check enforces this on every push to
-`master` or `develop` and once a day. `develop`'s protection must allow this merge commit.
+`master` or `develop` and once a day, so the run triggered by the release merge itself is red until
+the back-merge lands. It does not measure drift on pull requests, including this one. `develop`'s
+ruleset must keep allowing merge commits.
 
 **Merge the release pull request, do not squash it.** A squash gives the release commit a single
 parent, so the back-merge falls back to an older common ancestor and conflicts on every path both
