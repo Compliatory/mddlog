@@ -9,12 +9,12 @@ on:
     # A push to master is what creates drift, so observe it directly rather than waiting for the
     # cron.
     branches: [ master, develop ]
-  pull_request_target:
-    # `pull_request_target`, deliberately not `pull_request`: this workflow polices the pull request
-    # it runs on, so its definition must come from the default branch (`develop`), which a pull
-    # request cannot edit in its own diff. The trigger is privileged, so the job never checks out or
-    # runs pull request code: it only reads branch tips fetched by name and event metadata, and
-    # `permissions` stays read-only.
+  pull_request:
+    # `pull_request`, not `pull_request_target`: GitHub's default Actions policy blocks the latter on
+    # public repositories, so its runs ended in `startup_failure` without a job or a visible check
+    # (#170). The job needs neither secrets nor pull request code: it reads branch tips and event
+    # metadata, and `permissions` stays read-only. The workflow then comes from the pull request's
+    # merge commit, so a change to the rule is part of the diff that review has to accept.
     branches: [ master, develop ]
     types: [ opened, synchronize, reopened, edited ]
   schedule:
@@ -32,8 +32,6 @@ jobs:
 
     steps:
     - name: Checkout repository history
-      # No `ref:`: under `pull_request_target` this checks out the default branch, never the pull
-      # request head.
       uses: actions/checkout@v7
       with:
         fetch-depth: 0
