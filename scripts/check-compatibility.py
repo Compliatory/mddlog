@@ -25,7 +25,11 @@ VERSION = re.compile(r'\d+\.\d+\.\d+')
 RELEASE_TAG = re.compile(r'v(\d+)\.(\d+)\.(\d+)')
 SNIPPET = re.compile(r'<!-- snippet: (?P<path>[^#\s]+)#(?P<name>[a-z0-9-]+) -->\n```cpp\n(?P<body>.*?)\n```', re.DOTALL)
 # Documents whose marked snippets must equal compiled code; True: the document must exist and quote.
-SNIPPET_DOCUMENTS = (('docs/migration/v0.2-to-1.0.md', True), ('docs/independent-witness.md', False))
+SNIPPET_DOCUMENTS = (('docs/migration/v0.2-to-1.0.md', True), ('docs/independent-witness.md', False),
+                     ('docs/api/reference.md', True))
+# One section per promised module, one table row or heading per promised type and name (#172).
+API_REFERENCE = 'docs/api/reference.md'
+PROMISED_TIERS = {'stable-candidate', 'extension'}
 # The consumer frozen at the previous release, mirroring the repository layout (#173).
 PREVIOUS_CONSUMER = 'tests/consumer/previous-release'
 # What the frozen copy holds of a release: the whole consumer project and the sources it compiles.
@@ -243,6 +247,47 @@ def check_state_archives(root, surface, use_git):
     return errors
 
 
+def declared_types(text):
+    """Namespace-level classes, structs and enumerations of an interface, implementation namespaces aside."""
+    names, hidden = [], False
+    for line in text.splitlines():
+        if re.match(r'\s*namespace (detail|witnesstransport)\b.*\{', line):
+            hidden = True
+        elif hidden and re.match(r'\}\s*//\s*namespace .*(detail|witnesstransport)', line):
+            hidden = False
+        elif not hidden:
+            found = re.match(r'(?:export )?(?:class(?: \[\[nodiscard\]\])?|struct|enum class) (\w+)\b(?!\s*;)', line)
+            if found:
+                names.append(found.group(1))
+    return names
+
+
+def check_reference(root, surface):
+    """Every promised module has a section, every promised type and name has a row or heading."""
+    reference = root / API_REFERENCE
+    if not reference.is_file():
+        return [f'{API_REFERENCE}: missing reference']
+    text = reference.read_text(encoding='utf-8')
+    entries = [line for line in text.splitlines() if line.startswith(('|', '#'))]
+    # A row documents what its first cell names; a mention in another cell is not an entry.
+    documented = set()
+    for line in entries:
+        head = line.split('|')[1] if line.startswith('|') else line
+        documented.update(re.findall(r'`([^`]+)`', head))
+    errors = []
+    wanted = {name for name, entry in surface['umbrella']['names'].items() if entry['tier'] in PROMISED_TIERS}
+    for module, entry in sorted(surface['modules'].items()):
+        if entry['tier'] not in PROMISED_TIERS:
+            continue
+        if f'### `{module}`' not in text:
+            errors.append(f'{API_REFERENCE}: no section for module {module}')
+        source = root / entry['file']
+        if source.is_file():
+            wanted.update(declared_types(source.read_text(encoding='utf-8')))
+    errors.extend(f'{API_REFERENCE}: no entry for {name}' for name in sorted(wanted - documented))
+    return errors
+
+
 def check(root, use_git=False):
     """Return a list of errors; an empty list means every checked relation holds."""
     root = root.resolve()
@@ -390,6 +435,7 @@ def check(root, use_git=False):
             elif regions[match.group('name')] != match.group('body'):
                 fail(f'{document}: snippet {match.group("name")} differs from {match.group("path")}')
 
+    errors.extend(check_reference(root, surface))
     errors.extend(check_previous_consumer(root, use_git))
     errors.extend(check_state_archives(root, surface, use_git))
     if use_git:
