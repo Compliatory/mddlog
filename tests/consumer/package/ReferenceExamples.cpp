@@ -62,6 +62,7 @@ namespace {
 
 }  // namespace
 
+// NOLINTNEXTLINE(bugprone-exception-escape): an unexpected exception terminates the example as a failure.
 int main() {
     if (!usualDiagnostic())
         return 1;

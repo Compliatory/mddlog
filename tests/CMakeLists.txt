@@ -335,6 +335,6 @@ set_tests_properties(SourceTreeMigrationExamples PROPERTIES LABELS "build;api")
 
 # The API reference's usual cases (#172), compiled and run in-tree and by every package consumer.
 add_executable(mddlog_reference_examples consumer/package/ReferenceExamples.cpp)
-target_link_libraries(mddlog_reference_examples PRIVATE mddlog::mddlog)
+target_link_libraries(mddlog_reference_examples PRIVATE mddlog::mddlog mddlog::core)
 add_test(NAME SourceTreeReferenceExamples COMMAND mddlog_reference_examples)
 set_tests_properties(SourceTreeReferenceExamples PROPERTIES LABELS "build;api")
