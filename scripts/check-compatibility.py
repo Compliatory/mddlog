@@ -25,6 +25,8 @@ RELEASE_TAG = re.compile(r'v(\d+)\.(\d+)\.(\d+)')
 SNIPPET = re.compile(r'<!-- snippet: (?P<path>[^#\s]+)#(?P<name>[a-z0-9-]+) -->\n```cpp\n(?P<body>.*?)\n```', re.DOTALL)
 # Documents whose marked snippets must equal compiled code; True: the document must exist and quote.
 SNIPPET_DOCUMENTS = (('docs/migration/v0.2-to-1.0.md', True), ('docs/independent-witness.md', False))
+# The consumer frozen at the previous release, mirroring the repository layout (#173).
+PREVIOUS_CONSUMER = 'tests/consumer/previous-release'
 # Releases from which the audit persistence formats exist (ADR-004 shipped in 0.2.0).
 FIRST_AUDIT_RELEASE = (0, 2, 0)
 
@@ -90,6 +92,76 @@ def released_tags(root):
         if match:
             tags.append((tuple(int(part) for part in match.groups()), line.strip()))
     return sorted(tags)
+
+
+def check_previous_consumer(root, use_git):
+    """The frozen consumer is the release's own bytes, except for what its manifest declares."""
+    errors = []
+    fail = errors.append
+    base = root / PREVIOUS_CONSUMER
+    try:
+        manifest = json.loads((base / 'manifest.json').read_text(encoding='utf-8'), object_pairs_hook=unique_pairs)
+    except (OSError, ValueError) as error:
+        return [f'{PREVIOUS_CONSUMER}/manifest.json: {error}']
+    if not isinstance(manifest, dict) or set(manifest) != {'release', 'added', 'adjusted', 'breaks'}:
+        return [f'{PREVIOUS_CONSUMER}/manifest.json: expected release, added, adjusted and breaks']
+    release = RELEASE_TAG.fullmatch(str(manifest['release']))
+    if not release:
+        return [f'{PREVIOUS_CONSUMER}/manifest.json: invalid release {manifest["release"]}']
+    baseline = tuple(int(part) for part in release.groups())
+    current = prepared_version(root)
+    changelog_file = root / 'CHANGELOG.md'
+    changelog = changelog_file.read_text(encoding='utf-8') if changelog_file.is_file() else ''
+    broken = set()
+    for index, entry in enumerate(manifest['breaks']):
+        if not isinstance(entry, dict) or set(entry) != {'file', 'reason', 'migration'} or not entry['reason']:
+            fail(f'previous consumer breaks[{index}]: expected file, reason and migration')
+            continue
+        broken.add(entry['file'])
+        guide = entry['migration'].split('#')[0]
+        if current is not None and current[0] >= 1 and current[0] == baseline[0]:
+            fail(f'previous consumer breaks[{index}]: a source break needs a new major version from 1.0')
+        if not guide or not (root / guide).is_file():
+            fail(f'previous consumer breaks[{index}]: missing migration guide {entry["migration"]}')
+        elif guide not in changelog:
+            fail(f'previous consumer breaks[{index}]: CHANGELOG.md does not point to {guide}')
+    present = {path.relative_to(base).as_posix() for path in base.rglob('*') if path.is_file()}
+    present -= {'manifest.json', 'README.md'}
+    added, adjusted = set(manifest['added']), set(manifest['adjusted'])
+    for name in sorted((added | adjusted | broken) - present):
+        fail(f'previous consumer {name}: declared in the manifest but absent')
+    if not use_git:
+        return errors
+    try:
+        tags = released_tags(root)
+        if not tags:
+            return errors  # check_history reports the missing tags
+        latest = tags[-1][0]
+        # Right after a release is tagged, its version is still the declared one: the frozen copy
+        # may then name the release before it, until the next version is prepared.
+        allowed = {latest}
+        if current == latest and len(tags) > 1:
+            allowed.add(tags[-2][0])
+        if baseline not in allowed:
+            fail(f'previous consumer: frozen at {manifest["release"]}, the latest release is {tags[-1][1]}')
+        if baseline not in {version for version, _ in tags}:
+            fail(f'previous consumer: no release tag {manifest["release"]}')
+            return errors
+        released = set(git_lines(root, 'ls-tree', '-r', '--name-only', manifest['release']).splitlines())
+        for name in sorted(present):
+            if name in added:
+                if name in released:
+                    fail(f'previous consumer {name}: listed as added but part of {manifest["release"]}')
+            elif name not in released:
+                fail(f'previous consumer {name}: neither part of {manifest["release"]} nor listed as added')
+            elif name not in adjusted | broken:
+                result = subprocess.run(['git', '-C', str(root), 'show', f'{manifest["release"]}:{name}'],
+                                        capture_output=True)
+                if result.returncode or result.stdout != (base / name).read_bytes():
+                    fail(f'previous consumer {name}: differs from {manifest["release"]} without a declared break')
+    except RuntimeError as error:
+        fail(str(error))
+    return errors
 
 
 def check(root, use_git=False):
@@ -239,6 +311,7 @@ def check(root, use_git=False):
             elif regions[match.group('name')] != match.group('body'):
                 fail(f'{document}: snippet {match.group("name")} differs from {match.group("path")}')
 
+    errors.extend(check_previous_consumer(root, use_git))
     if use_git:
         errors.extend(check_history(root, surface))
     return errors

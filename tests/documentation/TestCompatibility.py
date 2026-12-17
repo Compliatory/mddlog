@@ -17,7 +17,8 @@ SPEC.loader.exec_module(COMPATIBILITY)
 SUBSET = ('CMakeLists.txt', 'cmake/mddlogConfig.cmake.in', 'cmake/MddlogBuildInfo.cmake', 'include',
           'tools/AuditTool.cpp', 'scripts/package-source.py', 'docs/api/public-surface.json',
           'docs/adr/ADR-007-compatibility-and-distribution.md', 'docs/migration',
-          'tests/consumer/package/MigrationExamples.cpp', 'tests/archives/audit-export')
+          'tests/consumer/package/MigrationExamples.cpp', 'tests/archives/audit-export',
+          'tests/consumer/previous-release', 'CHANGELOG.md')
 
 
 def git(root, *arguments):
@@ -80,6 +81,31 @@ class CompatibilityTest(unittest.TestCase):
         self.surface(lambda data: data['umbrella']['names']['AuditChain'].update(tier='deprecated'))
         self.assertRefused('AuditChain: deprecated tier without [[deprecated]] in the umbrella')
 
+    def declare_break(self, migration='docs/migration/v0.2-to-1.0.md'):
+        def mutate(data):
+            data['breaks'].append({'file': 'tests/consumer/package/FullConsumer.cpp', 'reason': 'renamed', 'migration': migration})
+        file = self.root / 'tests/consumer/previous-release/manifest.json'
+        data = json.loads(file.read_text(encoding='utf-8'))
+        mutate(data)
+        file.write_text(json.dumps(data), encoding='utf-8')
+
+    def test_declared_break_needs_guide_changelog_and_a_version_that_allows_it(self):
+        self.declare_break('docs/migration/absent.md')
+        self.assertRefused('missing migration guide')
+        self.setUp()
+        self.declare_break()
+        (self.root / 'CHANGELOG.md').write_text('# Changelog\n', encoding='utf-8')
+        self.assertRefused('CHANGELOG.md does not point to')
+        self.setUp()
+        self.declare_break()
+        self.assertEqual(COMPATIBILITY.check(self.root), [])
+        manifest = self.root / 'tests/consumer/previous-release/manifest.json'
+        manifest.write_text(manifest.read_text(encoding='utf-8').replace('v0.4.0', 'v1.0.0'), encoding='utf-8')
+        text = (self.root / 'CMakeLists.txt').read_text(encoding='utf-8')
+        (self.root / 'CMakeLists.txt').write_text(re.sub(r'(project\(\s*mddlog\s+VERSION\s+)[0-9.]+', r'\g<1>1.1.0', text),
+                                                 encoding='utf-8')
+        self.assertRefused('a source break needs a new major version from 1.0')
+
     def test_umbrella_change_is_refused(self):
         self.edit('include/mddlog/mddlog.cppm', 'using adapter::AuditChain;\n', '')
         self.assertRefused('umbrella name AuditChain: inventoried but not exported')
@@ -106,8 +132,43 @@ class CompatibilityTest(unittest.TestCase):
         file.write_text(file.read_text(encoding='utf-8').replace('{', '{"status": "candidate", ', 1), encoding='utf-8')
         self.assertRefused('duplicate JSON key')
 
+    def without_previous_consumer_check(self):
+        """The history fixtures tag invented releases; the frozen consumer has its own test."""
+        original = COMPATIBILITY.check_previous_consumer
+        COMPATIBILITY.check_previous_consumer = lambda root, use_git: []
+        self.addCleanup(setattr, COMPATIBILITY, 'check_previous_consumer', original)
+
+    @unittest.skipUnless(shutil.which('git'), 'git is required')
+    def test_frozen_consumer_must_match_the_latest_release(self):
+        frozen = 'tests/consumer/previous-release/tests/consumer/package/FullConsumer.cpp'
+        base = self.root / 'tests/consumer/previous-release'
+        manifest = json.loads((base / 'manifest.json').read_text(encoding='utf-8'))
+        git(self.root, 'init', '-q')
+        # The fixture release holds every file the manifest does not list as added.
+        for path in sorted(base.rglob('*')):
+            name = path.relative_to(base).as_posix()
+            if path.is_file() and name not in {'manifest.json', 'README.md', *manifest['added']}:
+                target = self.root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if not target.exists():
+                    shutil.copy2(path, target)
+                else:
+                    target.write_bytes(path.read_bytes())
+        git(self.root, 'add', '-A')
+        git(self.root, 'commit', '-q', '-m', 'release')
+        git(self.root, 'tag', manifest['release'])
+        self.assertEqual(COMPATIBILITY.check_previous_consumer(self.root, True), [])
+        self.edit(frozen, 'return 1;', 'return 11;')
+        self.assertTrue(any('without a declared break' in error
+                            for error in COMPATIBILITY.check_previous_consumer(self.root, True)))
+        self.edit(frozen, 'return 11;', 'return 1;')
+        git(self.root, 'tag', 'v9.0.0')
+        self.assertTrue(any('the latest release is v9.0.0' in error
+                            for error in COMPATIBILITY.check_previous_consumer(self.root, True)))
+
     @unittest.skipUnless(shutil.which('git'), 'git is required')
     def test_release_history_controls(self):
+        self.without_previous_consumer_check()
         git(self.root, 'init', '-q')
         git(self.root, 'add', '-A')
         git(self.root, 'commit', '-q', '-m', 'fixture')
@@ -132,6 +193,7 @@ class CompatibilityTest(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which('git'), 'git is required')
     def test_version_in_preparation_is_accepted_only_once_declared(self):
+        self.without_previous_consumer_check()
         git(self.root, 'init', '-q')
         git(self.root, 'add', '-A')
         git(self.root, 'commit', '-q', '-m', 'fixture')
@@ -158,6 +220,7 @@ class CompatibilityTest(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which('git'), 'git is required')
     def test_release_without_umbrella_is_reported_not_raised(self):
+        self.without_previous_consumer_check()
         git(self.root, 'init', '-q')
         (self.root / 'README').write_text('pre-module release\n')
         git(self.root, 'add', 'README')

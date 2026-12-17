@@ -184,6 +184,25 @@ parent, so the back-merge falls back to an older common ancestor and conflicts o
 sides changed since. If it was squashed anyway, resolve per path against the commit the release
 branched from, as MduX's procedure describes; never resolve globally to one side.
 
+### 9. Freeze the consumer of the release
+
+After the tag and the back-merge, a pull request to `develop` replaces
+[`tests/consumer/previous-release`](../tests/consumer/previous-release/README.md) with the
+consumer of the new tag, so that the next release is compiled against it:
+
+```console
+$ rm -rf tests/consumer/previous-release/{tests,examples}
+$ git archive vX.Y.Z tests/consumer/package tests/consumer/CoreConsumer.cpp \
+    tests/consumer/ContextAdapterConsumer.cpp tests/consumer/FileStorageConsumer.cpp \
+    examples/ContextualInventory.cpp examples/InventoryWorker.hpp \
+    | tar -x -C tests/consumer/previous-release
+# manifest.json: "release": "vX.Y.Z", "added": [], "adjusted": {}, "breaks": []
+$ python3 -B scripts/check-compatibility.py --git
+```
+
+The checker accepts the previous copy only while the declared version is still the released one; the
+next version bump fails until this step is done.
+
 ## What is deliberately not automated
 
 No workflow cuts a release. Whether an epic is genuinely complete and whether the known-limits

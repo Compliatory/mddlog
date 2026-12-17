@@ -31,6 +31,15 @@ différent de sa région compilée. Avec `--git`, il vérifie aussi le champ `si
 module. Il refuse l’absence d’un nom publié sans enregistrement `removed[]`, comme celle de
 l’archive d’audit d’une release depuis v0.2.0. La CI documentaire l’exécute avec tout l’historique.
 
+Le [consommateur figé de la dernière release](../../tests/consumer/previous-release/README.md) est
+compilé et exécuté contre la révision courante, paquet installé et sources ; le contrôle vérifie
+que ses fichiers sont ceux du tag, sauf les ajouts et ruptures déclarés. Un contrôle négatif injecte
+une fonction virtuelle pure et un paramètre par défaut et exige que sa construction échoue.
+
+Les signatures sont contrôlées par compilation (`SignaturePins.cpp`, implémentations hôte des
+interfaces d’extension) plutôt que par un relevé textuel ou un AST : le compilateur qualifié est
+alors juge, sans dépendre d’un format interne. La couverture est celle des opérations qui y figurent.
+
 Ce contrôle ne prouve pas la compatibilité source : ce sont les consommateurs compilés
 (`SourceTreeMigrationExamples`, `InstallTreeConsumer`, `InstallTreeCoreConsumer`,
 `SourceSubdirectoryConsumer`, `SourceArchiveConsumer`) qui l’établissent pour leurs usages.
