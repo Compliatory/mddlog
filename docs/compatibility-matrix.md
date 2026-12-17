@@ -6,24 +6,33 @@ MSVC 19.40, CMake 4.0–4.3, Ninja) sont des conditions d’admission plus large
 admise n’est pas qualifiée. Politique : [ADR-007](adr/ADR-007-compatibility-and-distribution.md),
 candidate jusqu’au gel 1.0 après #122.
 
-## Combinaisons exercées par la CI
+## Combinaisons qualifiées
 
-| Plateforme | Compilateur / bibliothèque standard | CMake | Configurations | Consommateurs indépendants | Épinglage |
-| --- | --- | --- | --- | --- | --- |
-| Linux x86_64 | GCC 16.1.0 / libstdc++ (conteneur `gcc:16.1.0`) | 4.3.1 | Release (suite complète) ; Debug ASan/UBSan et TSan (`sanitizers.yml`) | installés complet et cœur, sous-répertoire, archive | exact |
-| Linux x86_64 | Clang 20 amont / libstdc++ de GCC 16.1.0 (conteneur `gcc:16.1.0`) | 4.3.1 | Release, avertissements en erreurs, exemples et suite complète (`clang-build.yml`) | installés complet et cœur, sous-répertoire, archive | majeure Clang 20 contrôlée, GCC exact |
-| Linux x86_64 — **profil de référence** | Clang 21 amont / libc++ (apt.llvm.org, image `ubuntu-24.04`) | 4.3.1 | Release avec outil CLI ; Debug ASan/UBSan ; fuzzing ; campagnes | installés complet et cœur, sous-répertoire, archive | majeure 21 contrôlée, correctif flottant |
-| macOS 15 arm64 | Clang 21.1.8 amont / libc++ (Homebrew `llvm@21`) | 4.3.1 | Release ; Debug ASan/UBSan | installés complet et cœur, sous-répertoire, archive | exact (refus sinon) |
-| Windows x64 | MSVC de l’image `windows-latest` | 4.3.1 | Release | installés complet et cœur, sous-répertoire, archive | version de l’image flottante |
+Les versions exactes sont dans [`qualified-toolchains.json`](qualified-toolchains.json). Chaque job
+de construction compare son relevé de construction (`mddlog-build-info`) à ce fichier
+([`check-toolchain.py`](../scripts/check-toolchain.py)) et échoue sur une autre version : une mise à
+jour d’image ou de paquet est qualifiée par une modification revue, jamais absorbée.
 
-Les jobs Linux Clang 21 et Windows conservent en artefact le `mddlog-build-info.json` du paquet
-testé (rétention limitée de GitHub : à archiver avec les preuves d’une release).
-Les combinaisons à correctif ou image flottants sont **exercées**, non figées. Avant le
-gel 1.0, il reste à épingler leur version exacte ou à archiver durablement ce relevé. Le signalement
-TSan de Clang/libc++ ([#147](https://github.com/Compliatory/mddlog/issues/147),
-[décision conservée](validation/audit-robustness/tsan-libcxx/2026-12-03/README.md)) est classé en
-limitation d’instrumentation : Clang/libc++ sous TSan n’est revendiqué qu’avec une libc++
-instrumentée ; le TSan qualifié reste GCC/libstdc++.
+| Plateforme | Compilateur / bibliothèque standard | CMake | Configurations | Consommateurs indépendants |
+| --- | --- | --- | --- | --- |
+| Linux x86_64 | GCC 16.1.0 / libstdc++ (conteneur `gcc:16.1.0`) | 4.3.1 | Release (suite complète) ; Debug ASan/UBSan et TSan (`sanitizers.yml`) | installés complet et cœur, sous-répertoire, archive |
+| Linux x86_64 | Clang 20.1.8 amont / libstdc++ de GCC 16.1.0 | 4.3.1 | Release, avertissements en erreurs, exemples et suite complète | installés complet et cœur, sous-répertoire, archive |
+| Linux x86_64 — **profil de référence** | Clang 21.1.8 amont / libc++ (apt.llvm.org, image `ubuntu-24.04`) | 4.3.1 | Release avec outil CLI ; Debug ASan/UBSan ; fuzzing ; campagnes | installés complet et cœur, sous-répertoire, archive |
+| macOS 15 arm64 | Clang 21.1.8 amont / libc++ (Homebrew `llvm@21`) | 4.3.1 | Release ; Debug ASan/UBSan | installés complet et cœur, sous-répertoire, archive |
+| Windows x64 | MSVC 19.52.37029 et 19.52.37032 (images en cours de déploiement) | 4.3.1 | Release | installés complet et cœur, sous-répertoire, archive |
+
+### Admis mais non qualifié
+
+`CMakeLists.txt` admet davantage que ce qui est qualifié. Restent **non qualifiés** : toute autre
+version de GCC (à partir de 16.1, hors 16.2 refusée), de Clang (à partir de 20) et de MSVC (à partir
+de 19.40) ; CMake 4.0 à 4.3 autre que 4.3.1 ; une autre architecture ; **Windows Debug** (preset
+disponible, non exercé : proposition de le déclarer non qualifié dans l’énoncé 1.0, à accepter par
+le mainteneur) ; Clang/libc++ sous TSan sans libc++ instrumentée ([#147](https://github.com/Compliatory/mddlog/issues/147),
+[décision](validation/audit-robustness/tsan-libcxx/2026-12-03/README.md)) : **TSan est qualifié avec
+GCC/libstdc++ seulement**.
+
+Le refus par le paquet installé d’un compilateur différent de celui de sa construction est exercé
+par le job Clang 20 (`MDDLOG_TEST_OTHER_CXX_COMPILER`, `build.package.refusals`).
 
 Le preset `ninja-clang20-libstdcxx` couvre le plancher Clang et la bibliothèque standard
 qui déclenchait #150. Il sélectionne explicitement GCC 16.1 et son manifeste de modules ;

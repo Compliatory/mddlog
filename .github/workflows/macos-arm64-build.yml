@@ -62,6 +62,9 @@ jobs:
     - name: Configure
       run: cmake --preset ninja-macos-clang
 
+    - name: Refuse an unqualified toolchain
+      run: python3 scripts/check-toolchain.py macos-clang21-libcxx build-macos-clang
+
     - name: Build
       run: cmake --build --preset ninja-macos-clang --parallel 4
 

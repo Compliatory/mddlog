@@ -75,3 +75,21 @@ Contrôles sans compilation C++ :
 - Les sources consommateurs (`tests/consumer/`) restent hors du périmètre clang-tidy, comme avant.
 - Les niveaux restent candidats ; les `reduction-candidate`, l’épinglage des jobs Clang Linux et
   MSVC et le signalement #147 sont ouverts (GAP-014).
+
+## Essai de la procédure sur CMake 4.5.1 (#175, 2026-12-17)
+
+Essai local sur macOS arm64, Clang 21.1.8, Ninja 1.13.2, SDK 26, sur une copie jetable du dépôt.
+Aucune borne n’est élargie.
+
+| Étape | Résultat |
+| --- | --- |
+| Configuration sans modification | refusée comme prévu (toolchain macOS : 4.3.1 exact) |
+| Contrôles de version levés dans la copie | refus suivant : `CMAKE_CXX_COMPILER_IMPORT_STD` vide |
+| Lecture des notes de version 4.5 | `import std` n’est plus expérimental |
+| Condition remplacée par `CMAKE_CXX_MODULE_STD ON` | configuration et construction des bibliothèques réussies |
+| Tests et exemples | **non exécutés** : SpecLab épinglé refuse CMake 4.5 à la configuration |
+| Consommateur indépendant | **non exécuté** : sa porte refuse CMake 4.5 à la configuration |
+
+Qualifier 4.5 demande d’abord une révision de SpecLab qui l’admet, puis d’adapter les contrôles
+`import std` (bibliothèque, consommateurs) et la toolchain macOS. Chaque point à changer s’est
+signalé par un refus explicite.

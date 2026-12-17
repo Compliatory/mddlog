@@ -159,6 +159,11 @@ squashed. `master`'s protection must therefore allow merge commits.
 theme the version closes (`v0.1.0 — Epic #8: Allocation-free governed logging core`). Its notes are
 the changelog entry's highlights *and its known-limits section*.
 
+**Attach the build records.** Download the `build-info-*` artifacts of the release commit's runs and
+attach them to the GitHub release: GitHub deletes workflow artifacts after its retention period, and
+they state the exact toolchain behind the published evidence (with
+[`qualified-toolchains.json`](qualified-toolchains.json)).
+
 ### 8. Back-merge, so the histories do not drift
 
 `develop` refuses direct pushes, so the back-merge is a pull request from `master` itself:
