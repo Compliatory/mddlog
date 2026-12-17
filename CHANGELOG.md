@@ -14,6 +14,8 @@ is a certification, a validation for medical-device use, or a production-readine
 
 ### Added
 
+- Original v0.4.0 witness state, retained position and evidence package, read in CI with their
+  refusals (#174).
 - The consumer of the previous release is compiled against every candidate, with host
   implementations of the extension interfaces and compiled signature pins (#173).
 - The Linux witness service is an optional installed component, `witness` (`mddlog::witness`,

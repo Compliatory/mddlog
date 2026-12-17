@@ -1,6 +1,7 @@
 """Inventory, format, history and snippet controls of scripts/check-compatibility.py (#121)."""
 import importlib.util
 from pathlib import Path
+import hashlib
 import json
 import re
 import shutil
@@ -18,7 +19,7 @@ SUBSET = ('CMakeLists.txt', 'cmake/mddlogConfig.cmake.in', 'cmake/MddlogBuildInf
           'tools/AuditTool.cpp', 'scripts/package-source.py', 'docs/api/public-surface.json',
           'docs/adr/ADR-007-compatibility-and-distribution.md', 'docs/migration',
           'tests/consumer/package/MigrationExamples.cpp', 'tests/archives/audit-export',
-          'tests/consumer/previous-release', 'CHANGELOG.md')
+          'tests/consumer/previous-release', 'tests/archives/state', 'CHANGELOG.md')
 
 
 def git(root, *arguments):
@@ -137,6 +138,9 @@ class CompatibilityTest(unittest.TestCase):
         original = COMPATIBILITY.check_previous_consumer
         COMPATIBILITY.check_previous_consumer = lambda root, use_git: []
         self.addCleanup(setattr, COMPATIBILITY, 'check_previous_consumer', original)
+        states = COMPATIBILITY.check_state_archives
+        COMPATIBILITY.check_state_archives = lambda root, surface, use_git: []
+        self.addCleanup(setattr, COMPATIBILITY, 'check_state_archives', states)
 
     @unittest.skipUnless(shutil.which('git'), 'git is required')
     def test_frozen_consumer_must_match_the_latest_release(self):
@@ -235,6 +239,38 @@ class CompatibilityTest(unittest.TestCase):
         # Both git show (no umbrella) and git grep (no module) fail for this tag: one checker error.
         self.assertRefused('release v0.0.1: git show', use_git=True)
         self.assertEqual(COMPATIBILITY.git_lines(self.root, 'grep', '-h', 'no-such-text', 'v0.0.1'), '')
+
+    def test_state_archive_bytes_are_immutable(self):
+        archive = self.root / 'tests/archives/state/v0.4.0'
+        (archive / 'retained.bin').write_bytes((archive / 'retained.bin').read_bytes()[:-1])
+        self.assertRefused('retained.bin: SHA-256 differs from the manifest')
+        (archive / 'witness.bin').unlink()
+        self.assertRefused('expected exactly')
+
+    @unittest.skipUnless(shutil.which('git'), 'git is required')
+    def test_release_without_state_archive_is_refused(self):
+        surface = json.loads((self.root / 'docs/api/public-surface.json').read_text(encoding='utf-8'))
+        git(self.root, 'init', '-q')
+        git(self.root, 'add', '-A')
+        git(self.root, 'commit', '-q', '-m', 'fixture')
+        git(self.root, 'tag', 'v0.5.0')
+        self.assertTrue(any('release v0.5.0: no durable state archive' in error
+                            for error in COMPATIBILITY.check_state_archives(self.root, surface, True)))
+
+    @unittest.skipUnless(shutil.which('git'), 'git is required')
+    def test_rewritten_archive_is_refused_even_with_its_manifest(self):
+        surface = json.loads((self.root / 'docs/api/public-surface.json').read_text(encoding='utf-8'))
+        git(self.root, 'init', '-q')
+        git(self.root, 'add', '-A')
+        git(self.root, 'commit', '-q', '-m', 'fixture')
+        archive = self.root / 'tests/archives/state/v0.4.0'
+        original = hashlib.sha256((archive / 'retained.bin').read_bytes()).hexdigest()
+        (archive / 'retained.bin').write_bytes(b'replaced')
+        manifest = archive / 'manifest.json'
+        manifest.write_text(manifest.read_text(encoding='utf-8').replace(
+            original, hashlib.sha256(b'replaced').hexdigest()), encoding='utf-8')
+        self.assertTrue(any('never replaced' in error
+                            for error in COMPATIBILITY.check_state_archives(self.root, surface, True)))
 
     def test_snippet_regions_require_matching_markers(self):
         regions = COMPATIBILITY.snippet_regions('// [migration:a]\nx\n// [/migration:b]\n// [migration:c]\ny\n// [/migration:c]\n')

@@ -92,6 +92,9 @@ $ python3 -B scripts/check-compatibility.py --git    # inventory vs. CMake, sour
 - When the version produces audit journals, add `tests/archives/audit-export/vX.Y.Z.json` with
   its generator and provenance, from the release revision, as v0.2.0/v0.3.0 were. After tagging,
   `check-compatibility.py --git` refuses a release tag without its fixture.
+- Add `tests/archives/state/vX.Y.Z` (witness state, retained position, evidence package), produced
+  by the release revision as [its README](../tests/archives/state/README.md) describes, on Linux.
+  The same checker refuses a tag without it, a changed byte, or a version the release does not write.
 - Before 1.0 the package accepts only the same minor version (`SameMinorVersion`); say so in the
   changelog when a minor version breaks source compatibility.
 

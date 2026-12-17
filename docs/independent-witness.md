@@ -208,13 +208,15 @@ oubliés ni réactivés, même après redémarrage. Un retrait répété reste u
 Un avancement à une position supérieure sur un flux retiré renvoie `Conflict` ;
 un avancement à sa position finale ou en dessous renvoie `PositionNotIncreasing`.
 
-Le format d'état v1 contient une chaîne magic `mddlog-witness`, la version uint64 1,
+Le format d'état écrit, version 2, contient une chaîne magic `mddlog-witness`, la version uint64 2,
 un inventaire complet, puis SHA-256 de tous les octets précédents. Entiers uint64 little
 endian, textes de 1 à 1024 octets avec longueur uint64, aucun NUL. L'inventaire contient
 providerId, head, nombre d'entrées, puis pour chaque entrée : tag de retrait uint64 0/1,
-anchor et, si retirée, counter/time de retrait. Anchor : formats uint16 encodés en uint64,
+anchor et, si retirée, counter/time de retrait. La version 1, écrite par aucune release, reste lue ;
+elle n'admet pas la disponibilité 2. L'[archive originale](../tests/archives/state/README.md) de la
+v0.4.0 est relue en CI. Anchor : formats uint16 encodés en uint64,
 streamId, position, digest de 32 octets, providerId, counter, time. Time : disponibilité
-uint64 0/1, puis représentation uint64 des nanosecondes signées depuis l'époque Unix ;
+uint64 0/1/2 (2 : heure douteuse), puis représentation uint64 des nanosecondes signées depuis l'époque Unix ;
 indisponible exige zéro. La clock murale du service donne une date, pas l'ordre : le counter
 reste la valeur monotone. Les identités, positions/counters, unicité des flux/counters,
 head maximal et ordre counter d'anchor/retrait sont validés avant restitution.

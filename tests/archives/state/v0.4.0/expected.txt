@@ -1,0 +1,23 @@
+[witness]
+provider=v04-witness head=4
+active v04/producer format=1 canonical=2 position=3 digest=2d8aa670c6d56aadf75d05c5a2174980d3e370f4ca712fb54fda9a60430a853a provider=v04-witness counter=1 accepted=0:1797506634937354000
+active v04/ledger format=1 canonical=2 position=4 digest=a17e7a29015946d4feb55f4be8e4dde22a5d70c27e8e366c54348955566ac494 provider=v04-witness counter=2 accepted=0:1797506634937704000
+retired v04/retired format=1 canonical=2 position=7 digest=0000000000000000000000000000000000000000000000000000000000000000 provider=v04-witness counter=3 accepted=0:1797506634938042000 retirement=4 at=0:1797506634938371000
+[retained generation=2]
+head v04-witness=4
+anchor v04/ledger position=4 counter=2 retired=false digest=a17e7a29015946d4feb55f4be8e4dde22a5d70c27e8e366c54348955566ac494
+anchor v04/producer position=3 counter=1 retired=false digest=2d8aa670c6d56aadf75d05c5a2174980d3e370f4ca712fb54fda9a60430a853a
+anchor v04/retired position=7 counter=4 retired=true digest=0000000000000000000000000000000000000000000000000000000000000000
+[evidence]
+source=archive.v0.4.0 provenance=archive-generator
+provider=v04-witness head=2
+active v04/producer format=1 canonical=2 position=3 digest=2d8aa670c6d56aadf75d05c5a2174980d3e370f4ca712fb54fda9a60430a853a provider=v04-witness counter=1 accepted=0:1797506634937354000
+active v04/ledger format=1 canonical=2 position=4 digest=a17e7a29015946d4feb55f4be8e4dde22a5d70c27e8e366c54348955566ac494 provider=v04-witness counter=2 accepted=0:1797506634937704000
+head v04-witness=2
+anchor v04/ledger position=4 counter=2 retired=false digest=a17e7a29015946d4feb55f4be8e4dde22a5d70c27e8e366c54348955566ac494
+anchor v04/producer position=3 counter=1 retired=false digest=2d8aa670c6d56aadf75d05c5a2174980d3e370f4ca712fb54fda9a60430a853a
+segment 1 size=563 sha256=cf9f03f4fdee3dec8197c08701211c01152fd819b142636c7ede9ab109816c73
+segment 2 size=485 sha256=7cf2a4986ace156ff0874f0c0d60ef6dcc014633b669c6b22f357bea2bb6bbb2
+verdict v04/ledger 7 cause=0 first=1 last=4 anchored=4
+verdict v04/producer 7 cause=0 first=1 last=3 anchored=3
+resource=0 unreadable=false
