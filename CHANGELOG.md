@@ -18,6 +18,8 @@ is a certification, a validation for medical-device use, or a production-readine
   builders, console colour codes) are `[[deprecated]]` and leave the umbrella in 1.0; see the
   [triage](docs/api/surface-triage.md). `SegmentOpening`, `TrailingRegion` and
   `ledgerReserveSegments` are kept with a promised tier; `logMedical` and `Log` stay (#171).
+  **Source break:** `auto fn = &mddlog::crc32c;` and the like no longer deduce; give the pointer
+  its function type.
 
 ## 0.4.0 — 17 December 2026
 

@@ -29,6 +29,9 @@ const speclab::Register deprecatedExportsStillWork{
                       speclab::core::Checks                 checks;
                       constexpr std::array<std::uint8_t, 3> bytes{1, 2, 3};
                       checks.expect(mddlog::crc32c(bytes) == mddlog::adapter::crc32c(bytes), "crc32c");
+                      // Taking the address needs the target type, as the migration guide says.
+                      std::uint32_t (*checksum)(std::span<const std::uint8_t>, std::uint32_t) noexcept = &mddlog::crc32c;
+                      checks.expect(checksum(bytes, 0) == mddlog::adapter::crc32c(bytes), "typed function pointer");
                       checks.expect(mddlog::getResetColorCode() == mddlog::sinks::getResetColorCode(), "reset colour");
                       checks.expect(mddlog::getColorCode(mddlog::LogLevel::Error) == mddlog::sinks::getColorCode(mddlog::LogLevel::Error), "level colour");
                       checks.expect(mddlog::scanSegment(bytes).status == mddlog::SegmentStatus::NoValidPreamble, "segment scan");
