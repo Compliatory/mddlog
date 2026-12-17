@@ -51,16 +51,18 @@ if(NOT result EQUAL 0)
     message(FATAL_ERROR "the mutated sources must still configure:\n${output}\n${error}")
 endif()
 
-# Keep going after the first failure (mddlog requires Ninja), so both controls are observed.
-execute_process(COMMAND "${CMAKE_COMMAND}" --build "${WORK_DIR}/build"
-    --target consumer_extensions consumer_signatures -- -k 0
-    RESULT_VARIABLE result OUTPUT_VARIABLE output ERROR_VARIABLE error)
-if(result EQUAL 0)
-    message(FATAL_ERROR "the frozen consumer still builds against an incompatible candidate")
-endif()
-foreach(expected IN ITEMS HostExtensions.cpp SignaturePins.cpp)
-    if(NOT "${output}${error}" MATCHES "${expected}[^\n]*(error|C[0-9][0-9][0-9][0-9])")
-        message(FATAL_ERROR "no diagnostic from ${expected}:\n${output}\n${error}")
+# Each program must fail on its own, naming what was injected: compilers report an abstract class
+# from a library header, so the diagnostic is matched on its content, not on the source file.
+function(expect_failure target pattern)
+    execute_process(COMMAND "${CMAKE_COMMAND}" --build "${WORK_DIR}/build" --target ${target}
+        RESULT_VARIABLE result OUTPUT_VARIABLE output ERROR_VARIABLE error)
+    if(result EQUAL 0)
+        message(FATAL_ERROR "${target} still builds against an incompatible candidate")
     endif()
-endforeach()
+    if(NOT "${output}${error}" MATCHES "${pattern}")
+        message(FATAL_ERROR "${target} failed for another reason:\n${output}\n${error}")
+    endif()
+endfunction()
+expect_failure(consumer_extensions "negativeControl")
+expect_failure(consumer_signatures "static_cast")
 message(STATUS "frozen consumer: both incompatible changes are refused")
