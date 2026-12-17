@@ -51,13 +51,9 @@ if(NOT result EQUAL 0)
     message(FATAL_ERROR "the mutated sources must still configure:\n${output}\n${error}")
 endif()
 
-# Keep going after the first failure, so that each control is observed in one build.
-set(keep_going -k 0)
-if(NOT GENERATOR MATCHES "Ninja")
-    message(FATAL_ERROR "The negative controls need a Ninja generator.")
-endif()
+# Keep going after the first failure (mddlog requires Ninja), so both controls are observed.
 execute_process(COMMAND "${CMAKE_COMMAND}" --build "${WORK_DIR}/build"
-    --target consumer_extensions consumer_signatures -- ${keep_going}
+    --target consumer_extensions consumer_signatures -- -k 0
     RESULT_VARIABLE result OUTPUT_VARIABLE output ERROR_VARIABLE error)
 if(result EQUAL 0)
     message(FATAL_ERROR "the frozen consumer still builds against an incompatible candidate")

@@ -27,6 +27,11 @@ SNIPPET = re.compile(r'<!-- snippet: (?P<path>[^#\s]+)#(?P<name>[a-z0-9-]+) -->\
 SNIPPET_DOCUMENTS = (('docs/migration/v0.2-to-1.0.md', True), ('docs/independent-witness.md', False))
 # The consumer frozen at the previous release, mirroring the repository layout (#173).
 PREVIOUS_CONSUMER = 'tests/consumer/previous-release'
+# What the frozen copy holds of a release: the whole consumer project and the sources it compiles.
+PREVIOUS_CONSUMER_PROJECT = 'tests/consumer/package/'
+PREVIOUS_CONSUMER_SOURCES = ('tests/consumer/CoreConsumer.cpp', 'tests/consumer/ContextAdapterConsumer.cpp',
+                             'tests/consumer/FileStorageConsumer.cpp', 'examples/ContextualInventory.cpp',
+                             'examples/InventoryWorker.hpp')
 # Releases from which the audit persistence formats exist (ADR-004 shipped in 0.2.0).
 FIRST_AUDIT_RELEASE = (0, 2, 0)
 
@@ -128,7 +133,7 @@ def check_previous_consumer(root, use_git):
     present = {path.relative_to(base).as_posix() for path in base.rglob('*') if path.is_file()}
     present -= {'manifest.json', 'README.md'}
     added, adjusted = set(manifest['added']), set(manifest['adjusted'])
-    for name in sorted((added | adjusted | broken) - present):
+    for name in sorted((added | adjusted) - present):
         fail(f'previous consumer {name}: declared in the manifest but absent')
     if not use_git:
         return errors
@@ -148,6 +153,10 @@ def check_previous_consumer(root, use_git):
             fail(f'previous consumer: no release tag {manifest["release"]}')
             return errors
         released = set(git_lines(root, 'ls-tree', '-r', '--name-only', manifest['release']).splitlines())
+        expected = {name for name in released
+                    if name.startswith(PREVIOUS_CONSUMER_PROJECT) or name in PREVIOUS_CONSUMER_SOURCES}
+        for name in sorted(expected - present - broken):
+            fail(f'previous consumer {name}: part of {manifest["release"]} but removed without a declared break')
         for name in sorted(present):
             if name in added:
                 if name in released:

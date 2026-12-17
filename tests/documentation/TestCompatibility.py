@@ -162,6 +162,12 @@ class CompatibilityTest(unittest.TestCase):
         self.assertTrue(any('without a declared break' in error
                             for error in COMPATIBILITY.check_previous_consumer(self.root, True)))
         self.edit(frozen, 'return 11;', 'return 1;')
+        removed = base / 'tests/consumer/package/FullConsumer.cpp'
+        kept = removed.read_bytes()
+        removed.unlink()
+        self.assertTrue(any('removed without a declared break' in error
+                            for error in COMPATIBILITY.check_previous_consumer(self.root, True)))
+        removed.write_bytes(kept)
         git(self.root, 'tag', 'v9.0.0')
         self.assertTrue(any('the latest release is v9.0.0' in error
                             for error in COMPATIBILITY.check_previous_consumer(self.root, True)))
