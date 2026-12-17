@@ -26,5 +26,7 @@ jobs:
         run: python3 scripts/check-development-file.py
       - name: Check public surface, formats, release archives and migration snippets
         run: python3 -B scripts/check-compatibility.py --git
+      - name: Check that examples have tests and guide blocks match their code
+        run: python3 -B scripts/check-examples.py
       - name: Test rejection of inconsistent dossiers
         run: python3 -m unittest discover -s tests/documentation -p 'Test*.py'

@@ -228,6 +228,22 @@ if(TARGET mddlog_persistent_loss_state)
     set_tests_properties(examples.persistentLossState PROPERTIES LABELS "examples;integration" TIMEOUT 30)
 endif()
 
+# Public examples without a dedicated scenario driver (#176): exit code and output are both checked.
+function(mddlog_run_example name target expected)
+    if(TARGET ${target})
+        add_test(NAME examples.${name} COMMAND "${CMAKE_COMMAND}"
+            -D "PROGRAM=$<TARGET_FILE:${target}>" -D "EXPECTED=${expected}"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunExample.cmake")
+        set_tests_properties(examples.${name} PROPERTIES LABELS "examples" TIMEOUT 60)
+    endif()
+endfunction()
+mddlog_run_example(basicUsage mddlog_basic_usage
+    "Medical device system started successfully|Thread 2 message 4|Example completed successfully")
+mddlog_run_example(simpleUsage mddlog_simple_usage
+    "Medical device system ready|Database connection lost|Simple logging example completed")
+mddlog_run_example(boundedDiagnostic mddlog_bounded_diagnostic
+    "admitted=1 refused=0 write_failures=0 flush_failures=0 internal_failures=0")
+
 # Run the executable before/after usage study when examples are enabled.
 if(TARGET mddlog_contextual_usage)
     add_test(NAME examples.contextualUsage COMMAND mddlog_contextual_usage)
@@ -338,3 +354,12 @@ add_executable(mddlog_reference_examples consumer/package/ReferenceExamples.cpp)
 target_link_libraries(mddlog_reference_examples PRIVATE mddlog::mddlog mddlog::core)
 add_test(NAME SourceTreeReferenceExamples COMMAND mddlog_reference_examples)
 set_tests_properties(SourceTreeReferenceExamples PROPERTIES LABELS "build;api")
+
+add_executable(mddlog_readme_examples consumer/package/ReadmeExamples.cpp)
+target_link_libraries(mddlog_readme_examples PRIVATE mddlog::mddlog mddlog::core)
+add_test(NAME SourceTreeReadmeExamples COMMAND mddlog_readme_examples)
+set_tests_properties(SourceTreeReadmeExamples PROPERTIES LABELS "build;api")
+add_executable(mddlog_readme_quickstart consumer/package/ReadmeQuickstart.cpp)
+target_link_libraries(mddlog_readme_quickstart PRIVATE mddlog::mddlog)
+add_test(NAME SourceTreeReadmeQuickstart COMMAND mddlog_readme_quickstart)
+set_tests_properties(SourceTreeReadmeQuickstart PROPERTIES LABELS "build;api")

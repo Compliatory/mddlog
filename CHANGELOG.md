@@ -16,6 +16,11 @@ is a certification, a validation for medical-device use, or a production-readine
 
 - API contract reference (`docs/api/reference.md`) with compiled usual cases and a check that every
   promised module and type has an entry (#172).
+- Every public example is run by CTest, and the documented consumer paths are followed from an
+  empty directory; `scripts/check-examples.py` keeps README and consumer-guide blocks equal to
+  compiled code (#176).
+- Fixed: a source tree added by a parent project no longer builds mddlog's tests and examples by
+  default, which broke the documented `add_subdirectory` configuration (#176).
 - CI refuses a compiler or CMake version other than the qualified tuples of
   `docs/qualified-toolchains.json` (#175).
 - Original v0.4.0 witness state, retained position and evidence package, read in CI with their

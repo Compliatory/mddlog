@@ -4,6 +4,7 @@
 
 🇫🇷 Français · [🇬🇧 English](README.en-GB.md) · [🇪🇸 Español](README.es.md)
 
+<!-- snippet: tests/consumer/package/ReadmeQuickstart.cpp#quickstart -->
 ```cpp
 import std;
 import mddlog;
@@ -12,16 +13,17 @@ int main() {
     // Configuration au point de composition de l’application.
     mddlog::SimpleLogger destination("pump", false);
     destination.addSink(mddlog::createConsoleSink());
-    const auto context = mddlog::DiagnosticContext::create({
-        .component = "pump", .operationId = "prime", .correlationId = "call-7"
-    });
-    if (!context) return 1; // Traiter le refus de construction avant de créer la liaison.
+    const auto context = mddlog::DiagnosticContext::create({.component = "pump", .operationId = "prime", .correlationId = "call-7"});
+    if (!context)
+        return 1;  // Traiter le refus de construction avant de créer la liaison.
     mddlog::DiagnosticBinding logger(destination, *context);
 
     // Dans le code métier : le contexte n’est plus répété.
     logger.info("Pompe prête");
     logger.error("Occlusion détectée sur la voie A");
-    logger.debugLazy([] { return std::format("state={}", 42); });
+    logger.debugLazy([] {
+        return std::format("state={}", 42);
+    });
 }
 ```
 
@@ -111,32 +113,31 @@ le service. La qualification du support et l’acceptation du profil restent à 
 
 ### Admettre un événement d’audit avec un contexte réutilisable
 
+Avec `import mddlog.core.auditbinding;` et `using namespace mddlog::core;`, en liant `mddlog::core` :
+
+<!-- snippet: tests/consumer/package/ReadmeExamples.cpp#admit -->
 ```cpp
-import mddlog.core.auditbinding;
+[[nodiscard]] int admitShutdown(AuditRing<64>& audit) {
+    const auto description = AuditDescription::create({
+        .category = AuditCategory::RiskControl,
+        .action   = "EMERGENCY_SHUTDOWN",
+        .riskRef  = "RISK_17",
+    });
+    const auto context     = AuditContext::create({
+            .actor         = "operator_42",
+            .target        = "pump_7",
+            .correlationId = "device_789:boot_42:input:41",
+    });
+    if (!description || !context) {
+        return 1;  // Traiter les identifiants refusés avant toute émission.
+    }
+    AuditBinding events(audit, *description, *context);
 
-using namespace mddlog::core;
-
-AuditRing<64> audit{"device_789:boot_42:operator"};
-const auto description = AuditDescription::create({
-    .category = AuditCategory::RiskControl,
-    .action = "EMERGENCY_SHUTDOWN",
-    .riskRef = "RISK_17",
-});
-const auto context = AuditContext::create({
-    .actor = "operator_42", .target = "pump_7",
-    .correlationId = "device_789:boot_42:input:41",
-});
-if (!description || !context) {
-    // Traiter les identifiants refusés avant toute émission.
-    return 1;
-}
-AuditBinding events(audit, *description, *context);
-
-const auto result = events.record(AuditPhase::Requested, RawTime::unavailable(),
-                                 {.detail = "Shutdown requested", .sourceSequence = 41});
-if (!result.wasAdmitted()) {
-    // Appliquer la politique de refus de l’hôte ; consulter result.refusal().
-    return 2;
+    const auto result = events.record(AuditPhase::Requested, RawTime::unavailable(), {.detail = "Shutdown requested", .sourceSequence = 41});
+    if (!result.wasAdmitted()) {
+        return 2;  // Appliquer la politique de refus de l’hôte ; consulter result.refusal().
+    }
+    return 0;
 }
 ```
 
@@ -144,45 +145,47 @@ La description et le contexte sont copiés ; la liaison emprunte l’anneau. Pha
 
 ### Persister et vérifier
 
-Le support et le fournisseur d'ancrage sont fournis par l'intégrateur : le support doit respecter le contrat de stockage d'ADR-004 (décision 9), et le fournisseur doit être indépendant du journal (décision 7).
+Avec `mddlog.adapter.auditdrain`, `auditstore` et `auditlogverifier` importés. Le support et le fournisseur d'ancrage sont fournis par l'intégrateur : le support doit respecter le contrat de stockage d'ADR-004 (décision 9), et le fournisseur doit être indépendant du journal (décision 7).
 
+<!-- snippet: tests/consumer/package/ReadmeExamples.cpp#persist -->
 ```cpp
-import mddlog.adapter.auditdrain;
-import mddlog.adapter.auditstore;
-import mddlog.adapter.auditlogverifier;
+[[nodiscard]] int persistAndVerify(AuditRing<64>& audit) {
+    // Doubles de test : un dispositif implémente StorageMedium et AnchorProvider (hors du journal).
+    InMemoryStorageMedium  medium{256};
+    InMemoryAnchorProvider provider{"demonstration"};
 
-using namespace mddlog::adapter;
+    StorageConfig config;
+    config.segmentSize        = 4096;
+    config.segmentCount       = 256;
+    config.maxProducerStreams = 4;
+    config.ledger             = LedgerConfig{.streamId = "device_789:boot_42:ledger", .time = {}};
+    config.provider           = &provider;
 
-MyStorageMedium medium;    // implémente StorageMedium
-MyAnchorProvider provider; // implémente AnchorProvider, hors du journal
+    auto sink = PersistingAuditSink::create(medium, std::move(config));
+    if (!sink) {
+        return 1;  // Configuration refusée : consulter sink.error().
+    }
 
-StorageConfig config;
-config.segmentSize        = 4096;
-config.segmentCount       = 256;
-config.maxProducerStreams = 4;
-config.ledger             = LedgerConfig{.streamId = "device_789:boot_42:ledger"};
-config.provider           = &provider;
+    AuditSinkAdapter adapter;
+    if (adapter.addRing(audit) != AuditRingRegistration::Registered) {
+        return 2;
+    }
+    adapter.setSink(*sink);
+    (void)adapter.drainOnce();  // sur le thread consommateur
+    (void)(*sink)->advanceAnchor("device_789:boot_42:operator");
 
-auto sink = PersistingAuditSink::create(medium, std::move(config));
-if (!sink) {
-    // Configuration refusée : consulter sink.error().
+    RetainedPosition retained;  // conservée par le lecteur, hors de l'appareil
+    LogVerifier      verifier{medium, provider, retained};
+    const LogReport  report = verifier.verify();
+    return report.find("device_789:boot_42:operator") != nullptr ? 0 : 3;
 }
-
-AuditSinkAdapter adapter;
-(void)adapter.addRing(audit); // l'AuditRing de l'exemple précédent
-adapter.setSink(*sink);
-(void)adapter.drainOnce();    // sur le thread consommateur
-(void)(*sink)->advanceAnchor("device_789:boot_42:operator");
-
-RetainedPosition retained; // conservée par le lecteur, hors de l'appareil
-LogVerifier verifier{medium, provider, retained};
-const LogReport report = verifier.verify();
 ```
 
 Un consommateur CMake qui n'a besoin que du cœur se lie à `mddlog::core` ; pour l'audit transmis et persisté, la journalisation de diagnostic et l'intégration, à `mddlog::mddlog`. La cible complète dépend du cœur ; le cœur n'importe ni adaptateur ni sink.
 
 Depuis les sources (`add_subdirectory` ou `FetchContent`), trois réglages appartiennent au projet parent et doivent précéder son `project()` ; mddlog ne peut plus les appliquer ensuite. Après les avoir ajoutés, configurez un répertoire de build neuf : la détection de la chaîne est mise en cache.
 
+<!-- snippet: tests/consumer/documented/subdirectory/CMakeLists.txt#subdirectory -->
 ```cmake
 cmake_minimum_required(VERSION 4.0.0)
 # Identifiant propre à la série de CMake : celui-ci vaut pour 4.3.
@@ -272,9 +275,13 @@ Les tests récupèrent une révision figée de [SpecLab](https://github.com/Comp
 
 ### Consommer mddlog
 
+Paquet installé (ajoutez les composants `file_storage`, `audit_tool` ou `witness` sous Linux ; `mddlog::core` seul suffit au cœur) :
+
+<!-- snippet: tests/consumer/documented/installed/CMakeLists.txt#find-package -->
 ```cmake
-find_package(mddlog 0.4 CONFIG REQUIRED COMPONENTS core full)   # + file_storage, audit_tool, witness sous Linux
-target_link_libraries(application PRIVATE mddlog::mddlog)       # ou mddlog::core seul
+find_package(mddlog 0.4 CONFIG REQUIRED COMPONENTS core full)
+add_executable(application main.cpp)
+target_link_libraries(application PRIVATE mddlog::mddlog)
 ```
 
 Le consommateur fixe lui-même C++23 sans extensions et la porte `import std` avant `project()`, avec le même compilateur que la construction du paquet. Le paquet ne modifie plus son répertoire et refuse explicitement une combinaison qu’il ne sert pas. Voir les [exigences du consommateur](docs/consumer-requirements.md), la [matrice et l’archive source](docs/compatibility-matrix.md), la [politique de compatibilité candidate](docs/adr/ADR-007-compatibility-and-distribution.md) et la [migration depuis v0.2](docs/migration/v0.2-to-1.0.md). La CI exécute aussi les sanitizers et les contrôles du cœur gouverné ; voir [la note de preuves](docs/governed-evidence.md) pour leur portée. Une configuration réussie n'est ni une compilation ni un résultat de test.
