@@ -2,7 +2,7 @@
 #
 # Proves that mddlog is consumable as a package, not just that `cmake --install` exits 0: it
 # configures, builds and RUNS the independent consumer project tests/consumer/package against
-#   full     the installed package, components core+full (+file_storage/audit_tool when built);
+#   full     the installed package, components core+full (+file_storage/audit_tool/witness when built);
 #   core     the installed package, component core only, linking mddlog::core alone;
 #   source   this source tree, added by the consumer with add_subdirectory();
 #   archive  a source archive made by scripts/package-source.py from the tracked files, extracted
@@ -12,7 +12,7 @@
 #
 # Run via: cmake -D BUILD_DIR=... -D CXX_COMPILER=... -D GENERATOR=...
 #              -D EXPECTED_VERSION=... -D SOURCE_DIR=... -D CONSUMER_KIND=full|core|source|archive
-#              [-D CONFIG=<configuration under test>] [-D FILE_STORAGE=ON|OFF] [-D AUDIT_TOOL=ON|OFF]
+#              [-D CONFIG=<configuration under test>] [-D FILE_STORAGE=ON|OFF] [-D AUDIT_TOOL=ON|OFF] [-D WITNESS=ON|OFF]
 #              [-D PYTHON=<interpreter, for archive>] [-D CACHE_KIND=... -D CACHE_OPTION=... -D CACHE_BINARY=...]
 #              -P TestInstallConsumer.cmake
 # (see the consumer add_test() calls in the top-level CMakeLists.txt)
@@ -28,7 +28,7 @@ endif()
 if(CONSUMER_KIND STREQUAL "archive" AND (NOT DEFINED PYTHON OR PYTHON STREQUAL ""))
     message(FATAL_ERROR "CONSUMER_KIND=archive needs -D PYTHON=<interpreter>")
 endif()
-foreach(optional_flag FILE_STORAGE AUDIT_TOOL)
+foreach(optional_flag FILE_STORAGE AUDIT_TOOL WITNESS)
     if(NOT DEFINED ${optional_flag})
         set(${optional_flag} OFF)
     endif()
@@ -158,7 +158,8 @@ set(consumer_profile_arguments "-DMDDLOG_CONSUMER_PROFILE=${profile}"
     "-DMDDLOG_CONSUMER_EXPECTED_VERSION=${EXPECTED_VERSION}")
 if(profile STREQUAL "full")
     list(APPEND consumer_profile_arguments "-DMDDLOG_CONSUMER_FILE_STORAGE=${FILE_STORAGE}"
-        "-DMDDLOG_CONSUMER_AUDIT_TOOL=${AUDIT_TOOL}")
+        "-DMDDLOG_CONSUMER_AUDIT_TOOL=${AUDIT_TOOL}"
+        "-DMDDLOG_CONSUMER_WITNESS=${WITNESS}")
 endif()
 
 message(STATUS "${test_name}: configuring the consumer (${profile}, configuration '${consumer_config}')")
@@ -188,7 +189,7 @@ foreach(entry IN LISTS consumer_paths)
         message(FATAL_ERROR "${test_name}: ${program} was not built (path: '${executable}')")
     endif()
     set(program_arguments)
-    if(program STREQUAL "audit_tool")
+    if(program MATCHES "^(audit_tool|witness)$")
         set(program_arguments --help)
     endif()
     message(STATUS "${test_name}: running ${program}")

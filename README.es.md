@@ -245,7 +245,7 @@ Las pruebas descargan una revisión fijada de [SpecLab](https://github.com/Compl
 ### Consumir mddlog
 
 ```cmake
-find_package(mddlog 0.4 CONFIG REQUIRED COMPONENTS core full)   # + file_storage, audit_tool en Linux
+find_package(mddlog 0.4 CONFIG REQUIRED COMPONENTS core full)   # + file_storage, audit_tool, witness en Linux
 target_link_libraries(application PRIVATE mddlog::mddlog)       # o solo mddlog::core
 ```
 

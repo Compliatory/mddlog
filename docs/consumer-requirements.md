@@ -39,7 +39,7 @@ il compile aussi en mode source avec `-DMDDLOG_CONSUMER_MODE=source -DMDDLOG_SOU
 | Même compilateur, même version et même bibliothèque standard que la construction | BMIs reconstruits et objets liés ; aucune ABI/BMI n’est promise entre compilateurs | « build mddlog from source with the consumer's toolchain » ; contournement non qualifié : `MDDLOG_ACCEPT_UNQUALIFIED_TOOLCHAIN=ON` |
 | Mêmes options affectant l’ABI de la bibliothèque standard (`-stdlib=libc++`, `_GLIBCXX_DEBUG`, `_LIBCPP_ABI_*`, `/MD` vs `/MT`) | Les objets installés supposent ces choix | Non détecté par le paquet : erreur d’édition de liens ou comportement indéfini |
 | Version demandée de la même mineure avant 1.0 | `SameMinorVersion` tant que la majeure vaut 0 | `find_package(mddlog 0.4)` refuse un paquet 0.3 |
-| Composants optionnels demandés explicitement | `file_storage` et `audit_tool` n’existent que si la construction les a activés (Linux) | « component ... was not enabled » ou « Unknown mddlog component » |
+| Composants optionnels demandés explicitement | `file_storage`, `audit_tool` et `witness` n’existent que si la construction les a activés (Linux) | « component ... was not enabled » ou « Unknown mddlog component » |
 
 `mddlog-build-info.json`, installé à côté de `mddlogConfig.cmake`, consigne la révision source
 (relevée à chaque construction),
@@ -47,7 +47,7 @@ la chaîne exacte (compilateur, CMake, générateur, `CMAKE_CXX_FLAGS` et ceux d
 construite, runtime MSVC sous MSVC, manifeste des modules std), la configuration, les options et
 les dépendances liées. Le runtime MSVC y est consigné mais pas comparé à celui du consommateur. Les variables
 `mddlog_BUILD_CXX_COMPILER_ID`, `mddlog_BUILD_CXX_COMPILER_VERSION`, `mddlog_BUILD_INFO_FILE`,
-`mddlog_FILE_STORAGE` et `mddlog_AUDIT_TOOL` en exposent l’essentiel après `find_package`.
+`mddlog_FILE_STORAGE`, `mddlog_AUDIT_TOOL` et `mddlog_WITNESS` en exposent l’essentiel après `find_package`.
 
 ## Ce que le paquet ne modifie plus
 

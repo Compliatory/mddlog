@@ -93,8 +93,8 @@ build-info and source manifests (inventory section `formats`). Rules:
 ### 4. Distribution: targets, components and consumer requirements
 
 The installed package provides `mddlog::core` (governed modules only), `mddlog::mddlog` and, when
-built, the Linux file adapters and `mddlog::audit_tool`, selectable as components `core`, `full`,
-`file_storage` and `audit_tool`. Optional components never add a dependency to `mddlog::core`
+built, the Linux file adapters, `mddlog::audit_tool` and `mddlog::witness`, selectable as
+components `core`, `full`, `file_storage`, `audit_tool` and `witness`. Optional components never add a dependency to `mddlog::core`
 (ADR-001 decision 6, ADR-006). The package states its build in `mddlog-build-info.json` (source
 revision, toolchain, options, components, link dependencies) and changes no consumer variable,
 directory option or standard. Project warnings, MSVC exception/conformance options and version

@@ -90,7 +90,17 @@ une coupure.
 | mddlog ne conserve pas l'état de perte entre deux démarrages ; la pompe a dû l'écrire (défaut relevé en relecture) | à documenter dans le guide d'intégration |
 | Sur l'image `ubuntu-26.04`, les en-têtes libc++ 21.1.8 arrivent avec le runtime 22.1.2. La CI de référence de mddlog, sur `ubuntu-latest`, a ce mélange | **ouvert** : le consommateur est épinglé à 24.04 ; la CI de mddlog n'est pas corrigée ici |
 
-Aucun de ces points n'a encore d'issue propre.
+Les quatre premiers points sont repris par [#177](https://github.com/Compliatory/mddlog/issues/177),
+avec les décisions proposées suivantes, à accepter par le mainteneur avant le gel :
+
+| Point | Décision ou documentation | Reste à faire dans l'application de référence |
+| --- | --- | --- |
+| Inscription des flux | contrat inchangé ; [procédure de fenêtre d'identités](../independent-witness.md#inscrire-les-flux-avant-le-service) | appliquer la procédure |
+| Témoin en exemple | [composant `witness`](../independent-witness.md#distribution-du-service-177) | remplacer `MDDLOG_BUILD_EXAMPLES` par `MDDLOG_BUILD_WITNESS` |
+| `Incomplete` face à `RolledBack` | [documenté](../independent-witness.md#incomplete-et-rolledback-après-une-restauration) | traiter les deux |
+| État de perte | [documenté, avec exemple](../independent-witness.md#état-de-perte-entre-deux-démarrages) | rapprocher de la règle existante |
+
+Le mélange d'en-têtes et de runtime libc++ n'a pas d'issue propre ici.
 
 ## 7. Enregistrement de décision
 

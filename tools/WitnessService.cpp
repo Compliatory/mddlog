@@ -1,4 +1,4 @@
-/** @brief Reference Linux witness executable with explicit enrolment and separate UID authorities (#115). */
+/** @brief Linux witness service (mddlog::witness) with explicit enrolment and separate UID authorities (#115, #177). */
 #include <csignal>
 
 #include <unistd.h>
@@ -24,7 +24,13 @@ int main(int argc, const char* argv[]) {  // NOLINT(bugprone-exception-escape,cp
                                           // below; main is the platform entry point.
     using namespace mddlog::adapter;
     try {
-        const std::span args{argv, static_cast<std::size_t>(argc)};
+        const std::span            args{argv, static_cast<std::size_t>(argc)};
+        constexpr std::string_view usage = "usage: mddlog_witness init DIRECTORY PROVIDER\n"
+                                           "       mddlog_witness serve DIRECTORY SOCKET PROVIDER WRITER_UID RETIRE_UID READER_UID STREAM...\n";
+        if (argc == 2 && std::string_view(args[1]) == "--help") {
+            std::cout << usage;
+            return 0;
+        }
         if (argc == 4 && std::string_view(args[1]) == "init") {
             const auto initialized = FileAnchorAuthority::initialize({.directory = args[2], .providerId = args[3]});
             if (!initialized) {
@@ -33,9 +39,9 @@ int main(int argc, const char* argv[]) {  // NOLINT(bugprone-exception-escape,cp
             }
             return 0;
         }
-        if (argc < 9 || std::string_view(args[1]) != "serve") {
-            std::cerr << "usage: witness init DIRECTORY PROVIDER\n"
-                         "       witness serve DIRECTORY SOCKET PROVIDER WRITER_UID RETIRE_UID READER_UID STREAM...\n";
+        constexpr int serveArguments = 9;  // program, "serve", six values and at least one stream
+        if (argc < serveArguments || std::string_view(args[1]) != "serve") {
+            std::cerr << usage;
             return 1;
         }
         const auto writer  = parseUid(args[5]);

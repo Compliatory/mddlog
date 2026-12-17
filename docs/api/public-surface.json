@@ -30,6 +30,12 @@
       "kind": "executable",
       "note": "Optional Linux CLI mddlog-audit (MDDLOG_BUILD_AUDIT_TOOLS)."
     },
+    "mddlog::witness": {
+      "component": "witness",
+      "tier": "extension",
+      "kind": "executable",
+      "note": "Optional Linux witness service mddlog_witness (MDDLOG_BUILD_WITNESS)."
+    },
     "mddlog::mddlog_options": {
       "component": "core",
       "tier": "link-only",
@@ -63,6 +69,18 @@
       "option": "MDDLOG_BUILD_AUDIT_TOOLS",
       "targets": [
         "mddlog::audit_tool"
+      ],
+      "platforms": [
+        "Linux"
+      ],
+      "requires": [
+        "file_storage"
+      ]
+    },
+    "witness": {
+      "option": "MDDLOG_BUILD_WITNESS",
+      "targets": [
+        "mddlog::witness"
       ],
       "platforms": [
         "Linux"

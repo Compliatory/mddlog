@@ -141,7 +141,7 @@ jobs:
         trap 'rm -rf "$witness_bin_dir"' EXIT
         chmod 755 "$witness_bin_dir"
         install -m 755 build-clang/tests/mddlog_witness_deployment "$witness_bin_dir/"
-        install -m 755 build-clang/examples/mddlog_witness "$witness_bin_dir/"
+        install -m 755 build-clang/mddlog_witness "$witness_bin_dir/"
         sudo python3 scripts/run-witness-deployment.py \
           --worker "$witness_bin_dir/mddlog_witness_deployment" \
           --service "$witness_bin_dir/mddlog_witness" --require-isolation

@@ -43,7 +43,7 @@ multi-UID a également été exécutée en mode requis avec :
 unshare --user --map-auto --setuid 0 --setgid 0 \
   python3 scripts/run-witness-deployment.py --require-isolation --outer-uid-start 5 \
   --worker build-clang/tests/mddlog_witness_deployment \
-  --service build-clang/examples/mddlog_witness
+  --service build-clang/mddlog_witness
 ```
 
 Résultat : `PASS`, processus/UID séparés, deux producteurs, budget global,

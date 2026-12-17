@@ -10,7 +10,8 @@
 #   - every file in the scope has an entry in compile_commands.json.
 # Any diagnostic at all (findings are promoted to errors) or any per-file tool failure fails the run.
 #
-# Scope (translation units): include/mddlog/**/*.cppm, tests/spec/*.cpp, examples/*.cpp.
+# Scope (translation units): include/mddlog/**/*.cppm, tests/spec/*.cpp, examples/*.cpp, and the
+# tools/*.cpp that the build enables.
 # tests/framework/*.hpp is a header, not a translation unit: it is analysed through the spec files
 # that include it (see HeaderFilterRegex in .clang-tidy).
 #
@@ -77,7 +78,10 @@ collect_scope tests/spec '*.cpp'
 collect_scope tests/bench '*.cpp'
 collect_scope examples '*.cpp'
 if grep -q '^MDDLOG_BUILD_AUDIT_TOOLS:BOOL=ON$' "$build_dir/CMakeCache.txt"; then
-    collect_scope tools '*.cpp'
+    collect_scope tools 'AuditTool.cpp'
+fi
+if grep -q '^MDDLOG_BUILD_WITNESS:BOOL=ON$' "$build_dir/CMakeCache.txt"; then
+    collect_scope tools 'WitnessService.cpp'
 fi
 if ! grep -q '^MDDLOG_BUILD_FUZZERS:BOOL=ON$' "$build_dir/CMakeCache.txt"; then
     enabled_scope=()
@@ -96,7 +100,7 @@ if grep -q '^MDDLOG_BUILD_FILE_STORAGE:BOOL=OFF$' "$build_dir/CMakeCache.txt"; t
     enabled_scope=()
     for f in "${scope[@]}"; do
         case "$f" in
-            include/mddlog/adapter/FileStorageMedium.cppm|include/mddlog/adapter/FileRetainedPosition.cppm|include/mddlog/adapter/FileAnchorAuthority.cppm|include/mddlog/adapter/UnixAnchorProvider.cppm|tests/spec/WitnessSpec.cpp|tests/spec/WitnessDeployment.cpp|tests/spec/AuditChainCampaign.cpp|examples/WitnessService.cpp|tests/spec/FileRetainedPositionSpec.cpp|tests/spec/FileStorageSpec.cpp|tests/spec/FileStorageCampaign.cpp|examples/FileAudit.cpp)
+            include/mddlog/adapter/FileStorageMedium.cppm|include/mddlog/adapter/FileRetainedPosition.cppm|include/mddlog/adapter/FileAnchorAuthority.cppm|include/mddlog/adapter/UnixAnchorProvider.cppm|tests/spec/WitnessSpec.cpp|tests/spec/WitnessDeployment.cpp|tests/spec/AuditChainCampaign.cpp|tests/spec/FileRetainedPositionSpec.cpp|tests/spec/FileStorageSpec.cpp|tests/spec/FileStorageCampaign.cpp|examples/FileAudit.cpp)
                 echo "run-clang-tidy: excluded disabled file backend: $f" ;;
             *) enabled_scope+=("$f") ;;
         esac
