@@ -14,6 +14,8 @@ is a certification, a validation for medical-device use, or a production-readine
 
 ### Added
 
+- API contract reference (`docs/api/reference.md`) with compiled usual cases and a check that every
+  promised module and type has an entry (#172).
 - CI refuses a compiler or CMake version other than the qualified tuples of
   `docs/qualified-toolchains.json` (#175).
 - Original v0.4.0 witness state, retained position and evidence package, read in CI with their

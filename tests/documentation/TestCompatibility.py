@@ -19,7 +19,8 @@ SUBSET = ('CMakeLists.txt', 'cmake/mddlogConfig.cmake.in', 'cmake/MddlogBuildInf
           'tools/AuditTool.cpp', 'scripts/package-source.py', 'docs/api/public-surface.json',
           'docs/adr/ADR-007-compatibility-and-distribution.md', 'docs/migration',
           'tests/consumer/package/MigrationExamples.cpp', 'tests/archives/audit-export',
-          'tests/consumer/previous-release', 'tests/archives/state', 'CHANGELOG.md')
+          'tests/consumer/previous-release', 'tests/archives/state', 'CHANGELOG.md',
+          'docs/api/reference.md', 'tests/consumer/package/ReferenceExamples.cpp')
 
 
 def git(root, *arguments):
@@ -148,7 +149,11 @@ class CompatibilityTest(unittest.TestCase):
         base = self.root / 'tests/consumer/previous-release'
         manifest = json.loads((base / 'manifest.json').read_text(encoding='utf-8'))
         git(self.root, 'init', '-q')
-        # The fixture release holds every file the manifest does not list as added.
+        # The fixture release holds every file the manifest does not list as added, and no other
+        # consumer file of the current tree.
+        for path in sorted((self.root / 'tests/consumer/package').glob('*')):
+            if not (base / path.relative_to(self.root)).is_file():
+                path.unlink()
         for path in sorted(base.rglob('*')):
             name = path.relative_to(base).as_posix()
             if path.is_file() and name not in {'manifest.json', 'README.md', *manifest['added']}:
@@ -214,6 +219,7 @@ class CompatibilityTest(unittest.TestCase):
         self.edit('include/mddlog/mddlog.cppm', 'using core::WriteResult;\n', 'using core::WriteResult;\nusing core::Prepared;\n')
         self.surface(lambda data: data['umbrella']['names'].update(
             Prepared={'tier': 'stable-candidate', 'since': '9.9.0'}))
+        self.edit('docs/api/reference.md', '## Extensions', '| `Prepared` | fixture |\n\n## Extensions')
         # Step 3a before step 3: 9.9.0 is neither tagged nor declared.
         self.assertRefused('umbrella name Prepared: since 9.9.0, but absent from every release tag', use_git=True)
         cmake = (self.root / 'CMakeLists.txt').read_text(encoding='utf-8')
@@ -271,6 +277,14 @@ class CompatibilityTest(unittest.TestCase):
             original, hashlib.sha256(b'replaced').hexdigest()), encoding='utf-8')
         self.assertTrue(any('never replaced' in error
                             for error in COMPATIBILITY.check_state_archives(self.root, surface, True)))
+
+    def test_promised_type_or_module_without_reference_entry_is_refused(self):
+        reference = self.root / 'docs/api/reference.md'
+        text = reference.read_text(encoding='utf-8')
+        reference.write_text(text.replace('| `SinkRegistry` |', '| `Registry` |'), encoding='utf-8')
+        self.assertRefused('no entry for SinkRegistry')
+        reference.write_text(text.replace('### `mddlog.adapter.textlogger`', '### Text logger'), encoding='utf-8')
+        self.assertRefused('no section for module mddlog.adapter.textlogger')
 
     def test_snippet_regions_require_matching_markers(self):
         regions = COMPATIBILITY.snippet_regions('// [migration:a]\nx\n// [/migration:b]\n// [migration:c]\ny\n// [/migration:c]\n')

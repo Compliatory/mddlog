@@ -17,6 +17,9 @@ avant l’acceptation #122.
 | test-double | `InMemoryStorageMedium`, `InMemoryAnchorProvider` |
 | link-only | `mddlog::mddlog_options` |
 
+La [référence des contrats](reference.md) donne, pour chaque module et type promis, les refus, les
+threads, la durée de vie et l'allocation.
+
 ## Contrôle
 
 ```bash
