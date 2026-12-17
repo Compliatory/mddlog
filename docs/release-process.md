@@ -29,7 +29,11 @@ button generates.
   reviewable as a diff of their own.
 - **`master`** carries releases and nothing else. Its tip is the most recent tag. The
   [`Branch Topology`](../.github/workflows/branch-topology.yml) check fails any other pull request
-  targeting it; only a same-repository `release/vX.Y.Z` passes.
+  targeting it; only a same-repository `release/vX.Y.Z` passes. The check runs from the pull request's own merge commit (GitHub blocks
+  `pull_request_target` on public repositories by default, #170), so it catches a mistaken target,
+  not a deliberate bypass: a reviewer of a pull request to `master` refuses any change to
+  `.github/`. Guarding against a bypass needs a setting outside the pull request, such as an Actions
+  policy that allows `pull_request_target` for this repository.
 
 `master` was called `main` until #53 renamed it; GitHub redirects the old name, but a clone made
 before the rename must update its local branch (`git branch -m main master` then
