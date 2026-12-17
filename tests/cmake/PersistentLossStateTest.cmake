@@ -26,3 +26,6 @@ start(0 --acknowledge)
 file(REMOVE "${WORK_DIR}/state")
 file(MAKE_DIRECTORY "${WORK_DIR}/state")   # present but not readable as a state
 start(3)
+file(REMOVE_RECURSE "${WORK_DIR}/state")
+file(WRITE "${WORK_DIR}/state" "clean\nand more\n")   # not exactly what a clean stop writes
+start(3)

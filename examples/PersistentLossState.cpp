@@ -22,12 +22,15 @@ PreviousSession load(const std::filesystem::path& file) {
     const bool      present = std::filesystem::exists(file, error);
     if (!present && !error)
         return PreviousSession::None;
-    std::ifstream input(file);
-    std::string   state;
-    input >> state;
-    // Only an absent file is a first start. Anything but a complete "clean", including a file that
-    // cannot be examined or read and a truncated one, is unfinished.
-    return state == "clean" ? PreviousSession::Clean : PreviousSession::Unfinished;
+    // Only an absent file is a first start. The whole file must be the "clean" line written by save():
+    // anything else, a partial or failed read included, is unfinished.
+    constexpr std::string_view            expected = "clean\n";
+    std::ifstream                         input(file);
+    std::array<char, expected.size() + 1> content{};
+    input.read(content.data(), content.size());
+    const auto length = static_cast<std::size_t>(input.gcount());
+    const bool whole  = input.eof() && !input.bad();
+    return whole && std::string_view{content.data(), length} == expected ? PreviousSession::Clean : PreviousSession::Unfinished;
 }
 
 bool save(const std::filesystem::path& file, std::string_view state) {
