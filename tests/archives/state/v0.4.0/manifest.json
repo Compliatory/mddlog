@@ -1,0 +1,13 @@
+{
+  "release": "v0.4.0",
+  "revision": "99d759cc3b926d51c522d237ef2820b54be13dbd",
+  "producedOn": "2026-12-17",
+  "toolchain": "Ubuntu clang 21.1.8 (libc++), CMake 4.3.1, Ninja, Linux x86_64, Release",
+  "generator": "tests/archives/state/GenerateStateV04.cpp",
+  "files": {
+    "evidence.bin": {"format": "evidence-package", "version": 2, "sha256": "468783089f8fb8769e45f9f83ae01fae7bf77a8b6056ec2cd1b31026ca76e189"},
+    "retained.bin": {"format": "retained-position", "version": 1, "sha256": "0d1ea82ca0f6e140138f2ad0e9a266d064c7bd143c05f68811f4727f7473719f"},
+    "witness.bin": {"format": "witness-protocol", "version": 2, "sha256": "ce4f469f1ab48a9bebb2ad1d44420aa71b26515d76ea7e750a681edd88092bc1"},
+    "expected.txt": {"sha256": "30aca7c0fa4970c8aebacd38a39dc793e2037b6dbaf2051d60499852bde3a092"}
+  }
+}

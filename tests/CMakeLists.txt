@@ -313,6 +313,20 @@ if(MDDLOG_BUILD_AUDIT_TOOLS)
     set_tests_properties(audit.tools.v0.4.0 PROPERTIES LABELS "audit;integration;robustness" TIMEOUT 60)
 endif()
 
+# The durable state written by each published release, read by this revision (#174).
+add_executable(mddlog_state_archive consumer/StateArchiveConsumer.cpp)
+target_include_directories(mddlog_state_archive PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/archives/state)
+target_link_libraries(mddlog_state_archive PRIVATE mddlog::mddlog)
+if(MDDLOG_BUILD_FILE_STORAGE)
+    target_compile_definitions(mddlog_state_archive PRIVATE MDDLOG_STATE_FILE_ADAPTERS)
+endif()
+file(GLOB _mddlog_state_archives CONFIGURE_DEPENDS LIST_DIRECTORIES true ${CMAKE_CURRENT_SOURCE_DIR}/archives/state/v*)
+foreach(_mddlog_state_archive IN LISTS _mddlog_state_archives)
+    get_filename_component(_mddlog_state_release ${_mddlog_state_archive} NAME)
+    add_test(NAME archives.durableState.${_mddlog_state_release} COMMAND mddlog_state_archive ${_mddlog_state_archive})
+    set_tests_properties(archives.durableState.${_mddlog_state_release} PROPERTIES LABELS "audit;compatibility" TIMEOUT 60)
+endforeach()
+
 # The migration guide's compiled before/after examples (#121), also run by every package consumer.
 add_executable(mddlog_migration_examples consumer/package/MigrationExamples.cpp)
 target_link_libraries(mddlog_migration_examples PRIVATE mddlog::mddlog)

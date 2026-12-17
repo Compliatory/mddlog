@@ -11,6 +11,7 @@ region it quotes. It does not prove source compatibility by itself: compiled con
 """
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -32,6 +33,10 @@ PREVIOUS_CONSUMER_PROJECT = 'tests/consumer/package/'
 PREVIOUS_CONSUMER_SOURCES = ('tests/consumer/CoreConsumer.cpp', 'tests/consumer/ContextAdapterConsumer.cpp',
                              'tests/consumer/FileStorageConsumer.cpp', 'examples/ContextualInventory.cpp',
                              'examples/InventoryWorker.hpp')
+# Original bytes of the durable states of each release, and the formats they hold (#174).
+STATE_ARCHIVES = 'tests/archives/state'
+STATE_FORMATS = {'evidence.bin': 'evidence-package', 'retained.bin': 'retained-position', 'witness.bin': 'witness-protocol'}
+FIRST_STATE_RELEASE = (0, 4, 0)
 # Releases from which the audit persistence formats exist (ADR-004 shipped in 0.2.0).
 FIRST_AUDIT_RELEASE = (0, 2, 0)
 
@@ -168,6 +173,62 @@ def check_previous_consumer(root, use_git):
                                         capture_output=True)
                 if result.returncode or result.stdout != (base / name).read_bytes():
                     fail(f'previous consumer {name}: differs from {manifest["release"]} without a declared break')
+    except RuntimeError as error:
+        fail(str(error))
+    return errors
+
+
+def check_state_archives(root, surface, use_git):
+    """Each archive is intact, and each release from the first that wrote durable state has one."""
+    errors = []
+    fail = errors.append
+    base = root / STATE_ARCHIVES
+    archived = {}
+    for directory in sorted(path for path in base.glob('v*') if path.is_dir()):
+        where = f'{STATE_ARCHIVES}/{directory.name}'
+        try:
+            manifest = json.loads((directory / 'manifest.json').read_text(encoding='utf-8'), object_pairs_hook=unique_pairs)
+            release, revision, files = manifest['release'], manifest['revision'], manifest['files']
+            digests = {name: entry['sha256'] for name, entry in files.items()}
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+            fail(f'{where}/manifest.json: {error!r}')
+            continue
+        if release != directory.name or not RELEASE_TAG.fullmatch(directory.name):
+            fail(f'{where}: manifest release {release} does not name the directory')
+            continue
+        expected = set(STATE_FORMATS) | {'expected.txt'}
+        present = {path.name for path in directory.iterdir()} - {'manifest.json'}
+        if set(digests) != expected or present != expected:
+            fail(f'{where}: expected exactly {sorted(expected)}')
+            continue
+        for name, digest in sorted(digests.items()):
+            if hashlib.sha256((directory / name).read_bytes()).hexdigest() != digest:
+                fail(f'{where}/{name}: SHA-256 differs from the manifest; an original archive is never regenerated')
+        for name, format_name in STATE_FORMATS.items():
+            known = surface['formats'].get(format_name, {})
+            if files[name].get('format') != format_name:
+                fail(f'{where}/{name}: expected format {format_name}')
+            elif files[name].get('version') not in known.get('reads', [known.get('version')]) + [known.get('version')]:
+                fail(f'{where}/{name}: {format_name} version {files[name].get("version")} is no longer read')
+        archived[tuple(int(part) for part in RELEASE_TAG.fullmatch(release).groups())] = (release, revision, files)
+    if not use_git:
+        return errors
+    try:
+        for version, tag in released_tags(root):
+            if version < FIRST_STATE_RELEASE:
+                continue
+            if version not in archived:
+                fail(f'release {tag}: no durable state archive {STATE_ARCHIVES}/{tag}')
+                continue
+            _, revision, files = archived[version]
+            # The archive may come from the release revision before its tag: same library sources.
+            git_lines(root, 'diff', '--exit-code', '--name-only', revision, tag, '--', 'include')
+            for name, format_name in STATE_FORMATS.items():
+                known = surface['formats'][format_name]
+                text = git_lines(root, 'show', f'{tag}:{known["file"]}')
+                written = re.search(known['pattern'], text)
+                if not written or int(written.group(1)) != files[name].get('version'):
+                    fail(f'release {tag}: {name} does not hold the {format_name} version the release writes')
     except RuntimeError as error:
         fail(str(error))
     return errors
@@ -321,6 +382,7 @@ def check(root, use_git=False):
                 fail(f'{document}: snippet {match.group("name")} differs from {match.group("path")}')
 
     errors.extend(check_previous_consumer(root, use_git))
+    errors.extend(check_state_archives(root, surface, use_git))
     if use_git:
         errors.extend(check_history(root, surface))
     return errors

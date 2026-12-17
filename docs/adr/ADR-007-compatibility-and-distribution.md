@@ -89,6 +89,9 @@ build-info and source manifests (inventory section `formats`). Rules:
   release of the next major. Dropping read support needs a major version, announced one minor
   release earlier, with an export or conversion path published before the removal.
 - Writers emit only the current version of each format.
+- Durable states (witness state, retained position, evidence package) have original bytes per
+  release from v0.4.0 under [`tests/archives/state`](../../tests/archives/state/README.md), with the
+  scope of the promise for each of the ten formats and the refusal of unknown versions (#174).
 - Every published release that produces audit journals adds an immutable archive fixture with
   its generator and provenance under [`tests/archives/audit-export`](../../tests/archives/audit-export/README.md);
   `check-compatibility.py --git` fails when a release tag from v0.2.0 on has none. v0.2.0 and
