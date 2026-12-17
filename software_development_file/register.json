@@ -142,7 +142,7 @@
       "status": "open",
       "issue": 121,
       "owner": "Ambroise Leclerc",
-      "closure": "Matrice exacte, compatibilité, migrations et consommateurs source/installés validés. Lot #121 livré pour revue : ADR-007 candidate (niveaux de surface, SemVer, dépréciation, absence de promesse ABI/BMI, durée de lecture et refus des formats inconnus), inventaire docs/api/public-surface.json contrôlé, paquet assaini avec composants et refus, consommateurs indépendants installés/sources/archive, guide de migration compilé, archive source reproductible, matrice et procédure de qualification (VER-073–077). Reste ouvert jusqu’au gel : décisions sur les reduction-candidate, épinglage exact des jobs Clang Linux et MSVC, évaluation #147, acceptation des engagements après #122."
+      "closure": "Matrice exacte, compatibilité, migrations et consommateurs source/installés validés. Lot #121 livré pour revue : ADR-007 candidate (niveaux de surface, SemVer, dépréciation, absence de promesse ABI/BMI, durée de lecture et refus des formats inconnus), inventaire docs/api/public-surface.json contrôlé, paquet assaini avec composants et refus, consommateurs indépendants installés/sources/archive, guide de migration compilé, archive source reproductible, matrice et procédure de qualification (VER-073–077). Reste ouvert jusqu’au gel : acceptation du tri de la surface (#171, docs/api/surface-triage.md), épinglage exact des jobs Clang Linux et MSVC, évaluation #147, acceptation des engagements après #122."
     },
     {
       "id": "GAP-015",

@@ -42,14 +42,14 @@ in a tag disappears without a `removed[]` record.
 | extension | Supported building blocks (audit store/service/drain/verifier, contextual and text adapters, transport, Linux file adapters, the CLI): same promise; adding a pure virtual member to an interface an integrator implements needs a major version |
 | format-codec | C++ codecs of versioned byte formats: the format is governed by its own version (section 3); the C++ API may change in a minor release with a changelog entry |
 | implementation-module | Import name not promised; its symbols are supported only through the umbrella names |
-| reduction-candidate | Low-level helpers still exported by the umbrella (encoders, layout scanners, colour codes): kept now, to be reviewed for deprecation before the freeze |
+| deprecated | Low-level helpers the umbrella still exports with `[[deprecated]]`: no 1.0 promise, removed from the umbrella in 1.0.0 with a `removed[]` record ([triage](../api/surface-triage.md)) |
 | test-double | `InMemoryStorageMedium`, `InMemoryAnchorProvider`: for tests and evaluation, never a deployment backend |
 | link-only | `mddlog::mddlog_options`: installed because an exported target links it |
 
 The SpecLab doubles of `tests/framework/` are not installed and are not part of any tier.
 Duplicates identified with #113 (`logMedical` next to contexts, the global `Log` facade next to
-injected bindings, low-level exports) stay available; any reduction is decided after #122 and
-follows section 2.
+injected bindings) stay available; the low-level exports were triaged by #171
+([record](../api/surface-triage.md)). Any later reduction follows section 2.
 
 ### 2. Source and behavior compatibility, deprecation, versioning
 
@@ -138,7 +138,7 @@ and request the minor version they use ([migration](../migration/v0.2-to-1.0.md)
 entries build and run the independent consumer of `tests/consumer/package` against the installed
 full and core packages, a source subdirectory and an extracted source archive, with the
 consumer's own strict warnings. The inventory and its checker run in the documentation CI. Open
-before 1.0: tier decisions on reduction candidates, the pinned patch versions of the Linux Clang
+before 1.0: maintainer acceptance of the #171 triage, the pinned patch versions of the Linux Clang
 and Windows MSVC CI legs, the #147 TSan/libc++ observation, and acceptance by #122.
 
 ## References

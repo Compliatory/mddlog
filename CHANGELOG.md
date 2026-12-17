@@ -10,6 +10,15 @@ is a certification, a validation for medical-device use, or a production-readine
 
 ---
 
+## Unreleased
+
+### Deprecated
+
+- Fifteen internal helpers exported by `import mddlog;` (encoders, segment scanner, ledger
+  builders, console colour codes) are `[[deprecated]]` and leave the umbrella in 1.0; see the
+  [triage](docs/api/surface-triage.md). `SegmentOpening`, `TrailingRegion` and
+  `ledgerReserveSegments` are kept with a promised tier; `logMedical` and `Log` stay (#171).
+
 ## 0.4.0 — 17 December 2026
 
 Operability release towards 1.0: a Linux file storage adapter, an independent witness, a
