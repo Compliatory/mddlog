@@ -76,6 +76,9 @@ jobs:
     - name: Configure CMake
       run: cmake --preset ninja-gcc
 
+    - name: Refuse an unqualified toolchain
+      run: python3 scripts/check-toolchain.py linux-gcc16 build-gcc
+
     - name: Build
       run: cmake --build --preset ninja-gcc
 

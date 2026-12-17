@@ -74,7 +74,11 @@ jobs:
         cache-key: clang20-libstdcxx
 
     - name: Configure CMake with warnings as errors
-      run: cmake --preset ninja-clang20-libstdcxx
+      # g++ is the other compiler the installed package must refuse (#175).
+      run: cmake --preset ninja-clang20-libstdcxx -DMDDLOG_TEST_OTHER_CXX_COMPILER=/usr/local/bin/g++
+
+    - name: Refuse an unqualified toolchain
+      run: python3 scripts/check-toolchain.py linux-clang20-libstdcxx build-clang20-libstdcxx
 
     - name: Build both libraries, examples and tests
       run: cmake --build --preset ninja-clang20-libstdcxx
@@ -118,6 +122,9 @@ jobs:
     # description exists precisely to keep the preset and CI from drifting apart.
     - name: Configure CMake
       run: cmake --preset ninja-clang -DMDDLOG_BUILD_AUDIT_TOOLS=ON
+
+    - name: Refuse an unqualified toolchain
+      run: python3 scripts/check-toolchain.py linux-clang21-libcxx build-clang
 
     - name: Build
       run: cmake --build --preset ninja-clang

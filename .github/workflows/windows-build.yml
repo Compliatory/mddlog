@@ -73,6 +73,9 @@ jobs:
       run: cmake --preset ninja-msvc
       shell: cmd
 
+    - name: Refuse an unqualified toolchain
+      run: python scripts/check-toolchain.py windows-msvc build
+
     - name: Build
       run: cmake --build --preset ninja-msvc
       shell: cmd

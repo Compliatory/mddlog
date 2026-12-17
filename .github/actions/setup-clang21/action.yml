@@ -56,9 +56,11 @@ runs:
       set -euo pipefail
       clangxx=/usr/lib/llvm-21/bin/clang++
       "$clangxx" --version
-      major="$("$clangxx" --version | sed -n 's/.*clang version \([0-9]*\).*/\1/p' | head -1)"
-      if [ "$major" != "21" ]; then
-        echo "::error::${clangxx} reports major version ${major}, expected 21."
+      # The exact patch of docs/qualified-toolchains.json: a new one is qualified, not absorbed.
+      version="$("$clangxx" --version | sed -n 's/.*clang version \([0-9.]*\).*/\1/p' | head -1)"
+      qualified="$(python3 -c 'import json; print(*json.load(open("docs/qualified-toolchains.json"))["legs"]["linux-clang21-libcxx"]["compilerVersions"])')"
+      if ! printf '%s\n' $qualified | grep -qx "$version"; then
+        echo "::error::${clangxx} reports ${version}, qualified ${qualified}."
         exit 1
       fi
       ccache_version="$(ccache --version | sed -n 's/^ccache version \([0-9][0-9.]*\).*/\1/p' | head -1)"

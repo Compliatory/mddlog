@@ -112,7 +112,8 @@ the BMI-rebuild constraints are in [the consumer requirements](../consumer-requi
 ### 5. Matrix and reference profile
 
 The **qualified** matrix is the set of exact tuples a release's CI exercises with build, test and
-consumer runs, listed in [the compatibility matrix](../compatibility-matrix.md); the admission
+consumer runs, listed in [the compatibility matrix](../compatibility-matrix.md) with exact versions
+that CI enforces (#175); the admission
 floors of `CMakeLists.txt` are wider and are not a qualification. The reference profile for the
 full feature set (file adapters, CLI, sanitizers, fuzzing) is Linux x86_64 with upstream Clang 21
 and libc++. Debug and Release are both exercised; an installed Release library serves a Debug
@@ -145,8 +146,8 @@ and request the minor version they use ([migration](../migration/v0.2-to-1.0.md)
 entries build and run the independent consumer of `tests/consumer/package` against the installed
 full and core packages, a source subdirectory and an extracted source archive, with the
 consumer's own strict warnings. The inventory and its checker run in the documentation CI. Open
-before 1.0: maintainer acceptance of the #171 triage, the pinned patch versions of the Linux Clang
-and Windows MSVC CI legs, the #147 TSan/libc++ observation, and acceptance by #122.
+before 1.0: maintainer acceptance of the #171 triage and of Windows Debug being declared
+unqualified, the #147 TSan/libc++ observation, and acceptance by #122.
 
 ## References
 
