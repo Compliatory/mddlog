@@ -18,7 +18,7 @@ namespace {
 using namespace mddlog::adapter;
 using Bytes = std::vector<std::uint8_t>;
 
-int failures = 0;
+int failures = 0;  // NOLINT(cppcoreguidelines-avoid-non-const-global-variables): the program's verdict
 
 void check(bool condition, std::string_view what) {
     if (!condition) {
@@ -96,8 +96,8 @@ void evidencePackage(const std::filesystem::path& archive) {
         }
         return false;
     };
-    constexpr std::size_t versionOffset = 8;
-    check(refused(withVersion(original, versionOffset, unknownVersion), "unsupported evidence version"), "unknown evidence version refused");
+    constexpr std::size_t position = 8;
+    check(refused(withVersion(original, position, unknownVersion), "unsupported evidence version"), "unknown evidence version refused");
     for (const auto& bytes : damaged(original))
         check(refused(bytes, ""), "damaged evidence package refused");
 }
@@ -133,9 +133,9 @@ void witnessState(const std::filesystem::path& archive, const std::filesystem::p
     }
     check(slurp(directory / "witness.bin") == original, "reading leaves the witness state unchanged");
     // The version follows the length-prefixed "mddlog-witness" tag.
-    constexpr std::size_t versionOffset = 22;
-    auto                  bad           = damaged(original);
-    bad.push_back(withVersion(original, versionOffset, unknownVersion));
+    constexpr std::size_t position = 22;
+    auto                  bad      = damaged(original);
+    bad.push_back(withVersion(original, position, unknownVersion));
     for (const auto& bytes : bad) {
         install(directory, "witness.bin", bytes);
         const auto authority = open();
@@ -153,8 +153,8 @@ void checkpoint(const std::filesystem::path& archive, const std::filesystem::pat
     check(loaded && std::to_string(loaded->generation) == recorded(archive / "expected.txt", "[retained generation=")
               && state_dump::retained(loaded->position) == section(archive / "expected.txt", "retained"),
           "retained position reading");
-    constexpr std::size_t versionOffset = 8;
-    install(directory, "retained.bin", withVersion(original, versionOffset, unknownVersion));
+    constexpr std::size_t position = 8;
+    install(directory, "retained.bin", withVersion(original, position, unknownVersion));
     const auto unknown = store.load();
     check(!unknown && unknown.error().issue == RetainedFileIssue::UnsupportedVersion, "unknown checkpoint version refused");
     for (const auto& bytes : damaged(original)) {
@@ -168,10 +168,11 @@ void checkpoint(const std::filesystem::path& archive, const std::filesystem::pat
 
 }  // namespace
 
+// NOLINTNEXTLINE(bugprone-exception-escape): an unreadable archive terminates the test as a failure.
 int main(int argc, char** argv) {
     if (argc != 2)
         return 2;
-    const std::filesystem::path archive(argv[1]);
+    const std::filesystem::path archive(argv[1]);  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic): argc is checked above
     evidencePackage(archive);
 #ifdef MDDLOG_STATE_FILE_ADAPTERS
     std::string pattern = (std::filesystem::temp_directory_path() / "mddlog-state-XXXXXX").string();
