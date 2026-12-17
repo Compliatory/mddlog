@@ -73,6 +73,7 @@ namespace {
 
 }  // namespace
 
+// NOLINTNEXTLINE(bugprone-exception-escape): an unexpected exception terminates the example as a failure.
 int main() {
     AuditRing<64> audit{"device_789:boot_42:operator"};
     if (const int admitted = admitShutdown(audit); admitted != 0)

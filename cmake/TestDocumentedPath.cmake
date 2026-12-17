@@ -3,13 +3,17 @@
 #   installed     the package installed from BUILD_DIR, found through CMAKE_PREFIX_PATH;
 #   subdirectory  a source archive extracted as ./mddlog, added with add_subdirectory();
 #   fetchcontent  the same archive, fetched with FetchContent.
-foreach(required_var PATH_KIND BUILD_DIR SOURCE_DIR CXX_COMPILER GENERATOR PYTHON)
+foreach(required_var PATH_KIND BUILD_DIR SOURCE_DIR CXX_COMPILER GENERATOR)
     if(NOT DEFINED ${required_var} OR "${${required_var}}" STREQUAL "")
         message(FATAL_ERROR "TestDocumentedPath.cmake: ${required_var} must be set with -D")
     endif()
 endforeach()
 if(NOT PATH_KIND MATCHES "^(installed|subdirectory|fetchcontent)$")
     message(FATAL_ERROR "PATH_KIND must be installed, subdirectory or fetchcontent")
+endif()
+# Only the source paths package an archive.
+if(NOT PATH_KIND STREQUAL "installed" AND "${PYTHON}" STREQUAL "")
+    message(FATAL_ERROR "PATH_KIND=${PATH_KIND} needs -D PYTHON=<interpreter>")
 endif()
 
 set(work_dir "${BUILD_DIR}/_test_documented_${PATH_KIND}")

@@ -1,4 +1,5 @@
 // First block of README.md, quoted verbatim (#176).
+// NOLINTBEGIN(bugprone-exception-escape): a README quick start, not a shipped program.
 // [example:quickstart]
 import std;
 import mddlog;
@@ -19,3 +20,4 @@ int main() {
     logger.debugLazy([] { return std::format("state={}", 42); });
 }
 // [/example:quickstart]
+// NOLINTEND(bugprone-exception-escape)
