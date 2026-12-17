@@ -104,12 +104,15 @@ acquittement dans tous les autres cas, fichier illisible compris.
 enum class PreviousSession { None, Clean, Unfinished };
 
 PreviousSession load(const std::filesystem::path& file) {
-    std::ifstream input(file);
-    if (!input)
+    std::error_code error;
+    const bool      present = std::filesystem::exists(file, error);
+    if (!present && !error)
         return PreviousSession::None;
-    std::string state;
+    std::ifstream input(file);
+    std::string   state;
     input >> state;
-    // Anything but a complete "clean", including an unreadable or truncated file, is unfinished.
+    // Only an absent file is a first start. Anything but a complete "clean", including a file that
+    // cannot be examined or read and a truncated one, is unfinished.
     return state == "clean" ? PreviousSession::Clean : PreviousSession::Unfinished;
 }
 
